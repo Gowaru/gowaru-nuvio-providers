@@ -15,7 +15,10 @@
  *      selon l'ID), bysedikamoum (Byse AES-GCM → resolveByse), sendvid, ...
  *
  * Langue : le site n'expose PAS la langue par player → détection sur le titre
- * sibnet (« ... VOSTFR » dans shell.php) ; défaut VF (majorité du catalogue).
+ * de l'embed ("… VOSTFR" / "… VF", sibnet ou sendvid). Byse, Uqload, Vidmoly
+ * et certains « Player » n'ont AUCUN titre exploitable → défaut VOSTFR
+ * (catalogue du site majoritairement sous-titré ; l'ancien commentaire « défaut
+ * VF » ne reflétait plus le code).
  */
 import { fetchPage, resolveStreamSrc, fetchStreamToken, isRateLimited, BASE, USER_AGENT } from './http.js';
 import { resolveByse, isByseUrl } from '../jetanimes/byse.js';
@@ -286,10 +289,28 @@ function langFromTitle(title) {
   return null;
 }
 
-/** Numéro d'épisode lu dans le titre d'un embed ("… S1 02 VOSTFR", "… 1 VF 720p"). */
+/**
+ * Numéro d'épisode lu dans le titre d'un embed ("… S1 02 VOSTFR", "… Episode 2", "… 1 VF 720p").
+ * Attention : le premier nombre est souvent la SAISON ("Saison 1 Episode 2") ou
+ * l'année ("One Piece 1999") — les prendre pour l'épisode faisait rejeter un
+ * VF valide par la garde anti-mauvais-épisode ci-dessous.
+ */
 function episodeFromTitle(title) {
-  const t = String(title || '').replace(/\b(?:2160|1080|720|480|360)p\b/gi, ' ');
-  const m = /\b0*(\d{1,4})\b/.exec(t);
+  const t = String(title || '')
+    .replace(/\b(?:2160|1080|720|480|360)p\b/gi, ' ')
+    .replace(/\b(?:19|20)\d{2}\b/g, ' ');
+  // "S01E02", "S1 E2"
+  let m = /\bS\d{1,2}\s*[._-]?\s*E\s*0*(\d{1,4})\b/i.exec(t);
+  if (m) return parseInt(m[1], 10);
+  // "épisode 2", "ep. 2", "ep 2"
+  m = /(?:épisode|episode|ep\.?)\s*[._-]?\s*0*(\d{1,4})\b/i.exec(t);
+  if (m) return parseInt(m[1], 10);
+  // "E02" (sans S devant)
+  m = /\bE\s*0*(\d{1,4})\b/i.exec(t);
+  if (m) return parseInt(m[1], 10);
+  // Repli : premier nombre restant, marqueurs de saison retirés ("S1 02", "Saison 1 - 02")
+  const cleaned = t.replace(/\b(?:saison|season|s)\s*\.?\s*\d{1,3}\b/gi, ' ');
+  m = /\b0*(\d{1,4})\b/.exec(cleaned);
   return m ? parseInt(m[1], 10) : null;
 }
 
@@ -356,7 +377,10 @@ async function sibnetProbe(embedUrl) {
     timeout: 10000,
   }).catch(() => null);
   const text = meta ? await meta.text().catch(() => '') : '';
-  if (!text) return {};
+  // 403 "forbidden by administrative rules" = IP bloquée côté sibnet (datacenter) :
+  // ce n'est PAS une vidéo morte, le log doit le dire (diagnostic 2026-11).
+  const blocked = !!meta && (meta.status === 403 || meta.status === 451);
+  if (!text) return { blocked };
   const epM = /episode\s*(\d+)/i.exec(text);
   const ogM = /og:title" content="([^"]*)"/.exec(text);
   return {
@@ -365,6 +389,7 @@ async function sibnetProbe(embedUrl) {
     ep: epM ? parseInt(epM[1], 10) : null,
     ogTitle: ogM ? decodeEntities(ogM[1]).trim() : '',
     hasSrc: /player\.src\s*\(\s*\[\s*\{\s*src\s*:\s*["'][^"']+\.mp4/.test(text),
+    blocked,
   };
 }
 
@@ -392,8 +417,12 @@ async function resolveEmbed(embed, episode, signal, seriesTitle) {
     let qualityHint = null;
     if (/sibnet/.test(embedUrl)) {
       const probe = await sibnetProbe(embedUrl);
+      if (probe.blocked) {
+        console.log(`[${PROVIDER}] sibnet: accès refusé (HTTP 403, IP bloquée) → rejet (${embedUrl})`);
+        return null;
+      }
       if (probe.hasSrc === false) {
-        console.log(`[${PROVIDER}] sibnet: vidéo morte (pas de player.src) → rejet`);
+        console.log(`[${PROVIDER}] sibnet: vidéo morte (pas de player.src) → rejet (${embedUrl})`);
         return null;
       }
       if (isForeignSibnet(probe.ogTitle, seriesTitle || '')) {

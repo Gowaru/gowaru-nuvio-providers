@@ -67,11 +67,31 @@ function normalizeKey(raw) {
 function tokenSet(raw) {
     const out = new Set();
     for (const w of normalizeKey(raw).split(' ')) {
-        if (w.length < 2) continue;
+        if (!w) continue;
+        // Un chiffre seul porte du sens (suites, volumes, saisons) : le jeter
+        // faisait matcher « Hamka: Awal Mula Vol. 3 » avec « Buya Hamka Vol. 1 ».
+        if (w.length < 2 && !/^\d+$/.test(w)) continue;
         if (STOP_WORDS.has(w)) continue;
         out.add(w);
     }
     return out;
+}
+
+/**
+ * Un numéro présent d'un seul côté désigne une autre œuvre : « Vol. 3 » n'est
+ * pas « Vol. 1 », « Avatar 2 » n'est pas « Avatar ». Simple pondération
+ * insuffisante (3 mots sur 4 = 0,75 passait le seuil).
+ */
+function numericConflict(wanted, candidate) {
+    for (const t of wanted) {
+        if (/^\d+$/.test(t) && !candidate.has(t)) return true;
+    }
+    // Sens inverse : le candidat numéroté n'est pas l'œuvre demandée (le titre
+    // TMDB peut écrire « Vol. III » là où le site écrit « Vol. 1 »).
+    for (const t of candidate) {
+        if (/^\d+$/.test(t) && !wanted.has(t)) return true;
+    }
+    return false;
 }
 
 function yearOf(value) {
@@ -107,6 +127,7 @@ function scoreItem(item, wantedTitleSets, wantedYear, wantedMovie) {
         // requête (0,75 dès 2 mots) et du titre de l'item (0,5 minimum).
         if (inWanted < (wanted.size >= 2 ? 0.75 : 0.5)) continue;
         if (inTitle < 0.5) continue;
+        if (numericConflict(wanted, titleTokens)) continue;
 
         let score = inWanted * 60 + inTitle * 20;
         best = Math.max(best, score);
@@ -199,6 +220,7 @@ function matchCatalogSlugs(entries, wantedTitleSets, isMovie) {
             // Un slug qui ajoute des mots non demandés désigne une autre œuvre :
             // `avengers-endgame-encore-…` n'est pas « Avengers: Endgame ».
             if (inSlug < 0.75) continue;
+            if (numericConflict(wanted, tokens)) continue;
             best = Math.max(best, inWanted * 60 + inSlug * 20 - i * 2);
         }
         if (!best) continue;
@@ -277,42 +299,65 @@ async function rankCandidates({ titles, isMovie, wantedYear, signal }) {
 
 /**
  * Construit la liste des pistes à interroger : VF d'abord, puis la langue
- * originale, puis l'anglais. Chaque piste a son propre `subjectId` — ignorer
- * `dubs` est la cause des « VF qui n'apparaissent pas ».
+ * originale, puis l'anglais. Chaque piste a son propre `subjectId` ET son
+ * propre `detailPath` — `/subject/play` sélectionne le FICHIER par le
+ * `detailPath` : avec un slug unique, toutes les pistes renvoient le même
+ * média (mesuré : même fichier, seul le `sign` diffère).
  */
-function buildAudioTracks(subject, primaryId) {
+function buildAudioTracks(subject, primaryId, basePath) {
     const tracks = [];
     // Langue originale de la fiche : évite de classer la VO d'un anime en `en`
     // (l'app l'afficherait alors comme une VA anglaise).
     const originLang = String(subject.language || '').toLowerCase().slice(0, 2);
-    const push = (id, code, label) => {
+    const push = (id, code, label, path) => {
         if (!id) return;
         if (tracks.some(t => t.id === String(id))) return;
-        tracks.push({ id: String(id), code: (code || '').toLowerCase(), label });
+        tracks.push({ id: String(id), code: (code || '').toLowerCase(), label, detailPath: path || null });
     };
+    const pathOf = (d) => (d && d.detailPath) || null;
 
     const dubs = Array.isArray(subject.dubs) ? subject.dubs : [];
     for (const d of dubs) {
         if (!d) continue;
         const code = String(d.lanCode || '').toLowerCase();
-        if (code === 'fr') push(d.subjectId, 'fr', 'VF');
+        if (code === 'fr') push(d.subjectId, 'fr', 'VF', pathOf(d));
     }
     for (const d of dubs) {
         if (!d) continue;
-        if (d.original) push(d.subjectId, String(d.lanCode || originLang || '').toLowerCase(), 'VO');
+        if (d.original) push(d.subjectId, String(d.lanCode || originLang || '').toLowerCase(), 'VO', pathOf(d));
     }
-    push(primaryId, originLang, 'VO');
-    for (const d of dubs) {
-        if (!d) continue;
-        const code = String(d.lanCode || '').toLowerCase();
-        if (code === 'en') push(d.subjectId, 'en', 'VA');
-    }
+    push(primaryId, originLang, 'VO', basePath);
     for (const d of dubs) {
         if (!d) continue;
         const code = String(d.lanCode || '').toLowerCase();
-        if (code === 'ja' || code === 'ko') push(d.subjectId, code, code.toUpperCase());
+        if (code === 'en') push(d.subjectId, 'en', 'VA', pathOf(d));
+    }
+    for (const d of dubs) {
+        if (!d) continue;
+        const code = String(d.lanCode || '').toLowerCase();
+        if (code === 'ja' || code === 'ko') push(d.subjectId, code, code.toUpperCase(), pathOf(d));
     }
     return tracks.slice(0, MAX_AUDIO_TRACKS);
+}
+
+/**
+ * Slug du média d'une piste. Les `dubs` du BFF web le portent déjà ; côté API
+ * mobile il faut interroger la fiche du doublage (`detailUrl`), une requête par
+ * piste — d'où le cache local.
+ */
+async function trackDetailPath(track, basePath, cache, { signal } = {}) {
+    if (track.detailPath) return track.detailPath;
+    if (cache.has(track.id)) return cache.get(track.id);
+    let path = basePath;
+    try {
+        const sub = await getMobileSubject(track.id, { signal });
+        const dp = sub && detailPathFrom({ detailUrl: sub.detailUrl });
+        if (dp) path = dp;
+    } catch (e) {
+        if (String(e && e.message).includes('AbortError')) throw e;
+    }
+    cache.set(track.id, path);
+    return path;
 }
 
 function languageFor(track) {
@@ -470,6 +515,9 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
     let detailPath = null;
     let primaryId = '';
     let matchedTitle = '';
+    // Candidat dont le slug est refusé par `/detail` : la fiche reste jouable
+    // (voir le repli plus bas), on la garde au lieu de la jeter.
+    let slugFallback = null;
 
     // Le slug "Version française" renvoyé par la recherche mobile est souvent
     // inconnu du BFF web (404) : on essaie les candidats suivants jusqu'à
@@ -491,6 +539,7 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
                 console.log(`[MovieBox] fiche ${slug}`);
                 break;
             }
+            if (!slugFallback) slugFallback = { slug, item: cand.item };
         } catch (e) {
             if (String(e && e.message).includes('AbortError')) throw e;
         }
@@ -524,6 +573,30 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
                     matchedTitle = subject.title || slugTitle(slug);
                     console.log(`[MovieBox] fiche via index web: ${slug}`);
                     break;
+                }
+            } catch (e) {
+                if (String(e && e.message).includes('AbortError')) throw e;
+            }
+        }
+    }
+
+    // Repli « slug refusé par /detail » : le BFF web n'indexe `/detail` que sur
+    // les pages PUBLIÉES, alors que `/subject/play` accepte en plus les fiches
+    // présentes dans le registre média (vérifié : slug en 404 → 4 flux 1080p).
+    // Les pistes audio viennent donc de l'API mobile, la lecture du BFF web.
+    if (!subject && slugFallback) {
+        const sid = subjectIdOf(slugFallback.item);
+        if (sid) {
+            try {
+                const mobile = await getMobileSubject(sid, { signal });
+                if (mobile) {
+                    subject = mobile;
+                    resource = {};
+                    detailPath = slugFallback.slug;
+                    h5Ready = true;
+                    primaryId = String(mobile.subjectId || sid);
+                    matchedTitle = slugFallback.item.title || mobile.title || '';
+                    console.log(`[MovieBox] fiche via API mobile, lecture web: ${detailPath}`);
                 }
             } catch (e) {
                 if (String(e && e.message).includes('AbortError')) throw e;
@@ -570,7 +643,7 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
         se = siteSeasons[0];
     }
 
-    const tracks = buildAudioTracks(subject, subject.subjectId || primaryId);
+    const tracks = buildAudioTracks(subject, subject.subjectId || primaryId, detailPath);
     if (!tracks.length) {
         console.log('[MovieBox] aucune piste audio');
         return [];
@@ -579,6 +652,10 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
     const hasStreams = (p) => !!(p && ((p.streams || []).length || (p.hls || []).length || (p.dash || []).length));
 
     const streams = [];
+    // Une même page média peut servir plusieurs pistes (doublage absent du
+    // registre) : on réutilise la réponse au lieu de la redemander.
+    const playCache = new Map();
+    const pathCache = new Map();
     for (const track of tracks) {
         if (isAborted(signal) || isBudgetExhausted(t0, BUDGET_MS)) break;
         // Une fiche sans ressource enchaîne 3 tentatives lentes par piste (web
@@ -591,13 +668,16 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
         try {
             let playData = null;
             if (h5Ready) {
-                playData = await getPlay({ detailPath, subjectId: track.id, se, ep }, { token: h5Token, signal });
+                const trackPath = await trackDetailPath(track, detailPath, pathCache, { signal });
+                const key = `${trackPath}|${se}|${ep}`;
+                if (playCache.has(key)) {
+                    playData = playCache.get(key);
+                } else {
+                    playData = await getPlay({ detailPath: trackPath, subjectId: track.id, se, ep }, { token: h5Token, signal });
+                    if (hasStreams(playData)) playCache.set(key, playData);
+                }
             }
             if (!hasStreams(playData)) {
-                const alt = await getMobilePlay({ subjectId: track.id, se, ep }, { signal });
-                if (hasStreams(alt)) playData = alt;
-            }
-            if (!hasStreams(playData) && h5Ready) {
                 const alt = await getMobilePlay({ subjectId: track.id, se, ep }, { signal });
                 if (hasStreams(alt)) playData = alt;
             }
@@ -615,12 +695,12 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
         }
     }
 
-    // Dédup par URL : le site renvoie souvent le MÊME fichier pour la piste
-    // VF et la piste originale (doublon strictement inutile dans l'UI).
+    // Dédup par FICHIER : `sign` (et le reste de la query) change à chaque
+    // requête pour un même média, ce qui faisait survivre des doublons stricts.
     const seen = new Set();
     const unique = [];
     for (const s of streams) {
-        const key = s.url;
+        const key = String(s.url).split('?')[0];
         if (seen.has(key)) continue;
         seen.add(key);
         unique.push(s);

@@ -362,6 +362,11 @@ async function getTMDBTitlesById(tmdbId, mediaType, opts = {}) {
         const deadline = Date.now() + METADATA_BUDGET_MS;
         // mainRes d'abord (priorité) : titres EN/original + métadonnées + saisons
         const mainRes = await fetchTmdb(mainUrl, 2, deadline);
+        // 404 = l'ID n'existe pas pour ce type (ex. tv/21 = film "The Endless
+        // Summer"). Sans ce log, l'échec était muet : "Titles for 21:" vide.
+        if (!mainRes) {
+            console.warn(`[Metadata] TMDB ${type}/${tmdbId} introuvable — 0 titre (ID invalide pour ce type ou réseau)`);
+        }
         // alt/trans = enrichissements : 1 seule tentative chacun, best-effort.
         // ⚠️ Sur NuvioTV ils s'exécutent SÉQUENTIELLEMENT (fetch bloquant) :
         // 2 RTT de plus sur le chemin critique pour des titres secondaires.

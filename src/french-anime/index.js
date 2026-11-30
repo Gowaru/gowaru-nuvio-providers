@@ -2,7 +2,10 @@ import { extractStreams } from './extractor.js';
 import { createProvider, createSettingsLayout } from '../utils/resolvers.js';
 
 module.exports = {
-    getStreams: createProvider('FrenchAnime', extractStreams),
+    // probePlayable : sonde l'URL finale après expansion et écarte les CDN
+    // qui répondent 403 (tnmr / cdn-tnmr selon le réseau), au lieu de servir
+    // un bouton qui ne démarre jamais.
+    getStreams: createProvider('FrenchAnime', extractStreams, { probePlayable: true }),
     // UI de réglages — NuvioMobile uniquement (NuvioTV ignore le hook mais
     // injecte quand même SCRAPER_SETTINGS si sauvegardés ailleurs).
     onSettings: createSettingsLayout([

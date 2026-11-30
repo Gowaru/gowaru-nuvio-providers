@@ -82,6 +82,17 @@ function extractSeason(title) {
   return m ? parseInt(m[1]) : null
 }
 
+/**
+ * Saison lue dans l'URL d'une fiche (`1498390-one-piece-saison-19-2024.html`).
+ * Indispensable : certaines fiches n'ont AUCUNE saison dans leur titre
+ * (« One Piece Fan Letter (2024) », slug `…-saison-19-…`) et passaient donc
+ * pour « saison inconnue » → servies pour S2 (mauvais épisode).
+ */
+function seasonFromUrl(url) {
+  const m = String(url || '').match(/-saison-(\d+)(?:-|\.html|$)/i)
+  return m ? parseInt(m[1], 10) : null
+}
+
 function scoreCandidate(item, title, targetSeason) {
   let score = scoreMatch(item.title || item.name, title)
   // Only apply season bonus/penalty if there's already some title similarity
@@ -92,10 +103,12 @@ function scoreCandidate(item, title, targetSeason) {
     const ts = parseInt(targetSeason)
     const rs = item.season
     if (rs === ts) {
-      // Bonus saison uniquement pour un match "propre" (≥ STRONG_MATCH) :
-      // un résultat dérivé déjà pénalisé par scoreMatch (fan-edit, mots en
-      // trop) ne doit pas être rehaussé au-dessus du titre exact.
-      if (score >= SCORES.STRONG_MATCH) score += 40
+      // Bonus saison INCONDITIONNEL (score > 0 déjà garanti) : la saison est
+      // le discriminant le plus fiable du catalogue. Ex « One Piece » S2 :
+      // « One Piece - Saison 2 : Into the Grand Line (62-77) » était pénalisé
+      // par les mots en trop (35 pts) et perdait contre des dérivés sans
+      // saison (« One Piece Fan Letter », 50 pts) → mauvais épisode servi.
+      score += 40
     }
     else if (rs && Math.abs(rs - ts) === 1) {
       // Adjacent seasons: only slight bonus if within 1, but heavy penalty if wrong
@@ -190,7 +203,8 @@ function parseSearchResults(html) {
     if (!href || !title) return
 
     const newsidMatch = href.match(PATTERNS.NEWSID)
-    const season = extractSeason(title) || extractSeason(altTitle)
+    const seasonFromTitle = extractSeason(title) || extractSeason(altTitle)
+    const season = seasonFromTitle || seasonFromUrl(href)
 
     results.push({
       url: href.startsWith('http') ? href : `${SITE.BASE_URL}${href}`,
@@ -199,6 +213,7 @@ function parseSearchResults(html) {
       altTitle,
       version,
       season,
+      seasonFromTitle,
     })
   })
 
@@ -214,8 +229,9 @@ function parseSearchResults(html) {
     if (!href || !title) return
 
     const newsidMatch = href.match(/(\d+)-/)
-    const season = extractSeason(title) || extractSeason(poster)
-
+    const seasonFromTitle = extractSeason(title) || extractSeason(poster)
+    const season = seasonFromTitle || seasonFromUrl(href)
+    
     results.push({
       url: href.startsWith('http') ? href : `${SITE.BASE_URL}${href}`,
       newsid: newsidMatch ? newsidMatch[1] : null,
@@ -223,6 +239,7 @@ function parseSearchResults(html) {
       altTitle: poster,
       version: 'VF',
       season,
+      seasonFromTitle,
     })
   })
 
@@ -568,19 +585,11 @@ async function resolveWithTimeout(stream) {
         const elapsed = Date.now() - start;
 
         if (resolved && resolved.url && resolved.isDirect) {
-            // CDN tnmr.org : 403 vérifié live 2026-10-10 sur URL complète
-            // tokenisée (luluvdo e/8rmimt1fi8a6 → htvpd1vylmox.tnmr.org/
-            // .../master.m3u8?t=...&s=1791634206&e=28800 ; idem lulust
-            // Keroro e/xnf2gcpkgplv → dsq11fdokomd.tnmr.org/...). 403 avec
-            // Referer https://luluvdo.com/, page embed, w16.french-manga.net,
-            // sans Referer, et Origin+Referer combinés. GARDÉ : servir ces
-            // URL produit un flux qui ne lance jamais.
-            const urlLower = (resolved.url || '').toLowerCase();
-            if (urlLower.includes('tnmr.org') && !urlLower.includes('cdn-tnmr.org')) {
-                console.log(`[FrenchManga] ✗ Blocked CDN tnmr.org (${elapsed}ms): ${resolved.url.slice(0, 60)}... - skipping`);
-                return null;
-            }
-
+            // Plus de filtrage statique « tnmr = mort » : le blocage dépend du
+            // réseau (403 nginx constatés sur *.tnmr.org ET cdn-tnmr.org depuis
+            // une IP datacenter, alors que le même CDN est parfois servi aux IP
+            // résidentielles). La décision se prend désormais sur une sonde
+            // réelle (verifyPlayableUrl) au moment d'exposer le flux.
             if (resolved.url !== stream.url) {
                 console.log(`[FrenchManga] Resolved OK (${elapsed}ms): ${stream.url.slice(0, 60)}... → ${resolved.url.slice(0, 60)}...`);
             } else {
@@ -600,6 +609,50 @@ async function resolveWithTimeout(stream) {
         console.log(`[FrenchManga] ✗ Resolve ERROR: ${(stream.url || '').slice(0, 60)}... - ${e.message} - rejeté`)
         return null
     }
+}
+
+const TMDB_KEY =
+  (typeof globalThis !== 'undefined' && globalThis.TMDB_API_KEY) || '8265bd1679663a7ea12ac168da84d2e8'
+
+/**
+ * Nom TMDB (en-US) d'un épisode — sert de référence pour détecter un décalage
+ * de numérotation côté site (les titres d'épisode de l'API sont en anglais,
+ * comme les noms TMDB en-US : « I'm Used to It », « If I Had One More Chance »).
+ */
+async function getTmdbEpisodeName(tmdbId, season, episode) {
+  return cached(`tmdbep_${tmdbId}_${season}_${episode}`, async () => {
+    const names = []
+    // en-US ET fr-FR : le site publie ses titres en français pour les séries
+    // (« Le premier obstacle ? Laboon, la baleine géante ! »), et en anglais
+    // pour d'autres (« I'm Used to It ») — une seule langue produisait des
+    // faux « décalages ».
+    for (const langCode of ['en-US', 'fr-FR']) {
+      try {
+        const res = await safeFetch(
+          `https://api.themoviedb.org/3/tv/${tmdbId}/season/${season}/episode/${episode}?api_key=${TMDB_KEY}&language=${langCode}`
+        )
+        const text = res ? await res.text().catch(() => '') : ''
+        if (!text) continue
+        const j = JSON.parse(text)
+        if (typeof j.name === 'string' && j.name.trim()) names.push(j.name.trim())
+      } catch (e) { /* langue suivante */ }
+    }
+    return names.length ? names : null
+  })
+}
+
+/** Titre d'épisode déclaré par l'API du site ('' si absent). */
+function infoTitleFor(apiData, num) {
+  const it = apiData && apiData.info && apiData.info[String(num)]
+  return (it && it.title) || ''
+}
+
+/** Recouvrement de tokens (0..1) entre deux titres d'épisode. */
+function titleOverlap(a, b) {
+  const ta = normalize(a).split(' ').filter(w => w.length > 2)
+  const tb = new Set(normalize(b).split(' ').filter(w => w.length > 2))
+  if (ta.length === 0 || tb.size === 0) return 0
+  return ta.filter(w => tb.has(w)).length / ta.length
 }
 
 async function detectSubType(tmdbId, mediaType) {
@@ -725,11 +778,27 @@ async function extractSeries(tmdbId, mediaType, titles, season, episode, subType
   // résultat déjà en main). Un candidat rejeté par la garde, ou de mauvaise
   // saison connue, est sauté (continue) — jamais fatal.
   // ═══════════════════════════════════════════════════════════════════════════
+  // Un FILM ne répond jamais à une demande de série : le site suffixe ses
+  // fiches film d'un `-saison-1-…` (slug) et le titre perd son marqueur de
+  // saison, donc « One Piece Film - Red » passait pour la S1 de la série.
+  const isFilmTitle = (t) => /(^|[\s:-])(film|movie|oav|ova|sp[ée]cial)([\s:-]|$)/i.test(String(t || ''))
+  // La série est-elle découpée en saisons explicites sur le site ? Si oui,
+  // une fiche sans saison dans son TITRE est une spéciale/one-shot (« One
+  // Piece : Heroines », « One Piece Fan Letter ») — jamais la saison demandée.
+  const seriesHasSeasons = candidates.some((c) => c.seasonFromTitle != null)
   const exactSeason = []
   const unknownSeason = []
   let sawWrongSeason = false
   for (const cand of candidates) {
     if (!passesTitleGuard(cand.title, titles)) continue
+    if (mediaType !== 'movie' && isFilmTitle(cand.title)) {
+      console.log(`[FrenchManga] Skipping film "${cand.title}" (demande série)`)
+      continue
+    }
+    if (targetSeasonNum >= 1 && seriesHasSeasons && cand.seasonFromTitle == null) {
+      console.log(`[FrenchManga] Skipping spéciale sans saison "${cand.title}"`)
+      continue
+    }
     if (targetSeasonNum >= 1 && cand.season != null && cand.season !== targetSeasonNum) {
       sawWrongSeason = true
       console.log(`[FrenchManga] Skipping "${cand.title}" (S${cand.season} ≠ S${targetSeasonNum})`)
@@ -830,12 +899,22 @@ async function extractSeries(tmdbId, mediaType, titles, season, episode, subType
     // For series, find the right episode across all languages
     const streams = []
     const seenLangUrls = new Set()
+    // URL résolue → index du stream déjà émis. Le site sert FRÉQUEMMENT la
+    // même vidéo sous `vf` ET `vostfr` (vérifié live : newsid 1498157, 12/12
+    // épisodes identiques). Émettre deux fois la même URL ne sert à rien :
+    // NuvioTV dédoublonne par URL et supprime la seconde entrée (VF ou VOSTFR
+    // « disparaît » au hasard de l'ordre). On fusionne en un seul flux
+    // [VF/VOSTFR] `multi`, qui joue toujours.
+    const resolvedByUrl = new Map()
     const resolveCache = new Map()
     const targetEp = targetEpisodeNums[0]
     // 2e critère : numéro absolu (pages à numérotation absolue). resolveTargetEpisodes
     // renvoie [ep] ou [ep, absolu].
     const targetAbs = targetEpisodeNums.length > 1 ? targetEpisodeNums[1] : null
     const MAX_SERVERS_PER_LANG = 3  // Early-exit: resolve max 3 servers per language
+    // Noms TMDB (en-US + fr-FR) de l'épisode demandé, utilisés pour valider le
+    // candidat AVANT de résoudre des lecteurs.
+    const tmdbNamesBefore = await getTmdbEpisodeName(tmdbId, targetSeasonNum, targetEp)
 
     for (const [lang, episodes] of Object.entries(apiData.versions)) {
       // PAS de fallback par index episodes[N-1] : quand la numérotation
@@ -850,10 +929,51 @@ async function extractSeries(tmdbId, mediaType, titles, season, episode, subType
         continue
       }
 
-      // Log episode title if available from API info
-      const epInfo = apiData.info && apiData.info[String(ep.num)]
-      if (epInfo && epInfo.title) {
-        console.log(`[FrenchManga] Episode ${ep.num}: "${epInfo.title}" (${lang})`)
+      // Validation du CANDIDAT (avant résolution) : si le titre de l'épisode
+      // demandé ne ressemble en rien au nom TMDB et qu'aucun autre numéro de
+      // la fiche ne correspond, ce n'est pas la bonne série/saison → on passe
+      // au candidat suivant au lieu de servir un contenu étranger.
+      if (tmdbNamesBefore && infoTitleFor(apiData, ep.num)) {
+        const names = tmdbNamesBefore
+        const best = Math.max(...names.map((n) => titleOverlap(infoTitleFor(apiData, ep.num), n)))
+        if (best === 0) {
+          const anyOther = episodes.some((e) => e.num !== ep.num && Math.max(...names.map((n) => titleOverlap(infoTitleFor(apiData, e.num), n))) >= 0.34)
+          if (!anyOther) {
+            console.log(`[FrenchManga] ✗ Candidat écarté : épisode ${ep.num} "${infoTitleFor(apiData, ep.num)}" ne correspond pas à TMDB "${names[0]}"`)
+            continue
+          }
+        }
+      }
+
+      const infoTitle = (num) => {
+        const it = apiData.info && apiData.info[String(num)]
+        return (it && it.title) || ''
+      }
+      // Garde anti-mauvais épisode : le numéro du site ne suit pas toujours
+      // TMDB (saisons à numérotation locale ou décalée). On confronte le titre
+      // de l'épisode site au nom TMDB (en-US) : si le titre du numéro demandé
+      // ne correspond pas et qu'un AUTRE numéro correspond fortement, c'est un
+      // décalage → on prend le bon.
+      if (infoTitle(ep.num)) {
+        console.log(`[FrenchManga] Episode ${ep.num}: "${infoTitle(ep.num)}" (${lang})`)
+      }
+      const tmdbEpNames = await getTmdbEpisodeName(tmdbId, targetSeasonNum, targetEp)
+      if (tmdbEpNames && tmdbEpNames.length) {
+        const bestOf = (num) => Math.max(...tmdbEpNames.map(n => titleOverlap(infoTitle(num), n)))
+        const sim = bestOf(ep.num)
+        if (sim < 0.34) {
+          let alt = null
+          for (const candEp of episodes) {
+            if (candEp.num === ep.num) continue
+            if (bestOf(candEp.num) >= 0.6) { alt = candEp; break }
+          }
+          if (alt) {
+            console.log(`[FrenchManga] Décalage détecté (${lang}) : ép.${ep.num} "${infoTitle(ep.num)}" ≠ TMDB "${tmdbEpNames[0]}" → ép.${alt.num} "${infoTitle(alt.num)}"`)
+            ep = alt
+          } else {
+            console.log(`[FrenchManga] ⚠ Titre ép.${ep.num} "${infoTitle(ep.num)}" ≠ TMDB "${tmdbEpNames[0]}" (aucun meilleur numéro — conservé)`)
+          }
+        }
       }
       console.log(`[FrenchManga] Found episode ${ep.num} (${lang}) with ${ep.servers.length} server(s)`)      
       let resolvedCount = 0
@@ -873,10 +993,23 @@ async function extractSeries(tmdbId, mediaType, titles, season, episode, subType
         if (subType) stream.subType = subType
 
         const resolved = await resolveCached(resolveCache, stream)
-        if (resolved && resolved.url && resolved.isDirect) {
-          streams.push({ ...resolved, provider: 'french-manga' })
-          resolvedCount++
+        if (!resolved || !resolved.url || !resolved.isDirect) continue
+
+        // Déjà émis sous l'autre label : fusion, pas de doublon.
+        if (resolvedByUrl.has(resolved.url)) {
+          const prev = streams[resolvedByUrl.get(resolved.url)]
+          if (prev && prev.language !== resolved.language) {
+            prev.language = 'multi'
+            prev.name = 'FrenchManga (VF/VOSTFR)'
+            prev.title = prev.title.replace(/^\[(VF|VOSTFR)\]/, '[VF/VOSTFR]')
+            console.log(`[FrenchManga] Fusion VF/VOSTFR (même URL) : ${prev.title}`)
+          }
+          continue
         }
+
+        resolvedByUrl.set(resolved.url, streams.length)
+        streams.push({ ...resolved, provider: 'french-manga' })
+        resolvedCount++
       }
     }
 
@@ -895,6 +1028,7 @@ async function extractStreamsFromApi(apiData, name, subType) {
   // (page HTML d'hébergeur) n'est jamais jouable dans les apps.
   const streams = []
   const seenLangUrls = new Set()
+  const resolvedByUrl = new Map()
   const resolveCache = new Map()
   const MAX_SERVERS_PER_LANG = 3
 
@@ -918,10 +1052,22 @@ async function extractStreamsFromApi(apiData, name, subType) {
       if (subType) stream.subType = subType
 
       const resolved = await resolveCached(resolveCache, stream)
-      if (resolved && resolved.url && resolved.isDirect) {
-        streams.push({ ...resolved, provider: 'french-manga' })
-        resolvedCount++
+      if (!resolved || !resolved.url || !resolved.isDirect) continue
+
+      // Fusion VF/VOSTFR quand le site sert la même vidéo sous les deux labels.
+      if (resolvedByUrl.has(resolved.url)) {
+        const prev = streams[resolvedByUrl.get(resolved.url)]
+        if (prev && prev.language !== resolved.language) {
+          prev.language = 'multi'
+          prev.name = 'FrenchManga (VF/VOSTFR)'
+          prev.title = prev.title.replace(/^\[(VF|VOSTFR)\]/, '[VF/VOSTFR]')
+        }
+        continue
       }
+
+      resolvedByUrl.set(resolved.url, streams.length)
+      streams.push({ ...resolved, provider: 'french-manga' })
+      resolvedCount++
     }
   }
 

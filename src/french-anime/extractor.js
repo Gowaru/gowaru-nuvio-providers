@@ -67,7 +67,7 @@ async function fetchLocalizedTitles(tmdbId, mediaType, signal) {
 }
 // 2 lecteurs/langue : l'ordre d'hôtes est trié (vidzy/uqload d'abord), donc
 // 2 essais suffisent. Au-delà on ne faisait que payer des CDN muets.
-const MAX_EMBEDS_PER_LANG = 2;
+const MAX_EMBEDS_PER_LANG = 3;
 
 // Lecteurs qui passent systématiquement par le CDN tnmr.org (403) ou par une
 // SPA JS : sondés pour rien (12 s chacun, vérifié 2026-11).

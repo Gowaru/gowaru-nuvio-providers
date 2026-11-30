@@ -409,6 +409,14 @@ const WEB_CATALOG_PATHS = [
     '/fr/web/animated-series',
     '/fr/web/film',
     '/fr/web/midnight',
+    // Routes secondaires : chacune recoupe partiellement les précédentes mais
+    // apporte des fiches absentes (mesuré : +20 upcoming, +18 classement,
+    // +93 via les listings `/newWeb/*`, qui diffèrent des `/fr/web/*`).
+    '/fr/upcoming',
+    '/fr/ranking-list',
+    '/newWeb/tv-series',
+    '/newWeb/animated-series',
+    '/newWeb/film',
 ];
 
 // Un slug web = titre lisible + suffixe base62 (`-eJtQlwysSv4`).
@@ -478,16 +486,20 @@ let _webCatalog = null;
 export async function getWebCatalog({ signal = null } = {}) {
     if (_webCatalog) return _webCatalog;
     const out = new Map();
-    for (const path of WEB_CATALOG_PATHS) {
-        if (isAborted(signal)) break;
-        try {
-            const html = await webGetHtml(path, { signal });
-            if (!html) continue;
-            catalogFromPayload(html, out);
-            catalogFromLinks(html, out);
-        } catch (e) {
-            if (String(e && e.message).includes('AbortError')) throw e;
+    // En parallèle : 10 pages séquentielles coûteraient ~5 s de réseau à elles
+    // seules. `allSettled` tolère les pages en échec sans perdre les autres.
+    const results = await Promise.allSettled(
+        WEB_CATALOG_PATHS.map((path) => webGetHtml(path, { signal }))
+    );
+    for (const res of results) {
+        if (res.status === 'rejected') {
+            if (String(res.reason && res.reason.message).includes('AbortError')) throw res.reason;
+            continue;
         }
+        const html = res.value;
+        if (!html) continue;
+        catalogFromPayload(html, out);
+        catalogFromLinks(html, out);
     }
     _webCatalog = Array.from(out.values());
     console.log(`[MovieBox] index web: ${_webCatalog.length} fiches`);

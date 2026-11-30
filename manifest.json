@@ -149,7 +149,7 @@
       "id": "coflix",
       "name": "Coflix",
       "description": "Films et séries VF/VOSTFR de Coflix (domaine résolu à l'exécution : coflix.gold, repli coflix.wiki ; API AJAX suggest/list-episode/player, lecteurs Vidzy/Uqload/Byse, filtrage du CDN tnmr.org en 403).",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
@@ -173,7 +173,7 @@
       "id": "french-anime",
       "name": "French-Anime",
       "description": "Catalogue anime VF/VOSTFR de french-anime (canal direct DLE + backend coflix.gold : domaine résolu dynamiquement, lecteurs Vidzy/Uqload/Byse, filtrage du CDN tnmr.org qui répond 403, gardes film/saison pour ne jamais servir un autre épisode, repli titres FR TMDB).",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
@@ -270,7 +270,7 @@
       "id": "french-manga",
       "name": "French-Manga",
       "description": "Animes VF et VOSTFR en streaming sur French-Manga.net",
-      "version": "1.0.15",
+      "version": "1.0.16",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
@@ -293,8 +293,8 @@
     {
       "id": "voiranime-homes",
       "name": "VoirAnime.homes",
-      "description": "Animes VF et VOSTFR sur voiranime.homes (moteur DLE, miroir French-Manga) : recherche AJAX paginée avec repli titres FR TMDB, gardes saison/film, lecteurs Vidzy/Uqload, filtrage des CDN morts (vidhsareup sans DNS, tnmr.org en 403).",
-      "version": "0.3.0",
+      "description": "Animes VF et VOSTFR sur voiranime.homes (moteur DLE, miroir French-Manga) : recherche AJAX paginée avec repli titres FR TMDB, gardes saison/film, lecteurs Vidzy/Uqload, fusion des doublons VF/VOSTFR en un flux multi, filtrage des CDN morts (vidhsareup sans DNS, tnmr.org en 403).",
+      "version": "0.3.2",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
@@ -540,7 +540,7 @@
       "id": "animesite",
       "name": "AnimeSite",
       "description": "Animes et films VF et VOSTFR sur AnimeSite (Next.js/RSC, API /api/stream/token sérialisée pour éviter le rate-limit IP, jusqu'à 10 lecteurs par épisode dont Byse HLS, Sendvid, Sibnet, Ansembed, Uqload, Vidmoly ; langue lue sur le titre de chaque embed, numérotation absolue (One Piece) mappée via JSON-LD + TMDB, validation saison/épisode, catalogue complet via sitemap, repli titre FR via TMDB).",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
@@ -563,7 +563,7 @@
       "id": "voiranime-rip",
       "name": "VoirAnime.rip",
       "description": "Animes VF et VOSTFR en streaming sur VoirAnime.rip (site DLE).",
-      "version": "1.0.17",
+      "version": "1.0.18",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
@@ -705,8 +705,8 @@
     {
       "id": "waveanime",
       "name": "WaveAnime",
-      "description": "Animes en DASH (MPD) via waveanime.fr — lecture native ExoPlayer/Media3 (Android), non supporté par AVPlayer (iOS).",
-      "version": "0.0.10",
+      "description": "Animes en DASH (MPD) via waveanime.fr — un seul flux [VF/VOSTFR] (multi) car le manifest porte les deux pistes audio ; lecture native ExoPlayer/Media3 (Android), non supporté par AVPlayer (iOS).",
+      "version": "0.0.12",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",

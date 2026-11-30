@@ -13,7 +13,9 @@
  *        avec numérotation **absolue** des épisodes) ;
  *      - films : `/catalogue/{slug}/film/episode-1/{vf|vostfr}/`.
  *   3. Page épisode `…/episode-{N}/{vf|vostfr}/` : les lecteurs sont dans
- *      `<option value="{url embed}" data-key="{vf|vostfr}_…">`.
+ *      `<option value="{url embed}" data-key="{vf|vostfr}_…">`. ⚠️ Le lecteur
+ *      principal porte `data-key="anisama_hls"` → la langue est lue sur le
+ *      chemin de la page (`/vf/` = fr), pas sur la clé.
  *   4. `resolveStream` gère les hôtes : `ansembed.net` (clone uqload, master
  *      HLS signé lisible) est le lecteur principal ; `jeremyparticipantanything`
  *      (redirection dood) et `Smoothpre` (EarnVids) sont des leurres sans flux.
@@ -200,8 +202,19 @@ function parseEpisodeNumbers(html, basePath) {
     return nums;
 }
 
+/**
+ * Langue d'une page épisode, déduite du chemin réellement demandé.
+ * Indispensable : l'option principale du player porte `data-key="anisama_hls"`
+ * (sans préfixe de langue), donc une page **vf** était étiquetée VOSTFR.
+ */
+function pageLang(path) {
+    if (/\/vf\/?$/.test(path)) return 'fr';
+    if (/\/vostfr\/?$/.test(path)) return 'ja';
+    return null;
+}
+
 /** Lecteurs d'une page épisode : [{ url, lang }]. */
-function parseEmbeds(html) {
+function parseEmbeds(html, langFromPath = null) {
     const out = [];
     const seen = new Set();
     const re = /<option\b[^>]*>/g;
@@ -214,7 +227,8 @@ function parseEmbeds(html) {
         const url = decodeHtml(value[1]);
         if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
         seen.add(url);
-        out.push({ url, lang: key && key[1] === 'vf' ? 'fr' : 'ja' });
+        const langFromKey = key ? (key[1] === 'vf' ? 'fr' : 'ja') : null;
+        out.push({ url, lang: langFromPath || langFromKey || 'ja' });
     }
     return out;
 }
@@ -241,7 +255,7 @@ function isJunkEmbed(url) {
 
 async function fetchEmbeds(path, signal) {
     const html = await fetchHtml(path, { timeout: TIMEOUTS.episode, signal }).catch(() => null);
-    return html ? parseEmbeds(html) : [];
+    return html ? parseEmbeds(html, pageLang(path)) : [];
 }
 
 /* ────────────────────────── Flux ────────────────────────── */
