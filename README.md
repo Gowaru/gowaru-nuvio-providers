@@ -2,7 +2,7 @@
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.2.4-green.svg)](manifest.json)
-[![Providers](https://img.shields.io/badge/providers-36-brightgreen.svg)](manifest.json)
+[![Providers](https://img.shields.io/badge/providers-37-brightgreen.svg)](manifest.json)
 [![Runtime](https://img.shields.io/badge/runtime-QuickJS-orange.svg)](#-quickjs-runtime)
 
 An optimized collection of French streaming plugins for the **Nuvio** app. This bundle covers anime (VF/VOSTFR), movies and series with a direct-link resolution system for smooth playback on mobile **and TV**.
@@ -22,16 +22,16 @@ An optimized collection of French streaming plugins for the **Nuvio** app. This 
 
 ---
 
-## 🇫🇷 Included providers (36)
+## 🇫🇷 Included providers (37)
 
-This bundle ships **36 providers** covering the French streaming landscape — anime, movies & series, in VF and VOSTFR.
+This bundle ships **37 providers** covering the French streaming landscape — anime, movies & series, in VF and VOSTFR.
 
 ### 📊 Anime (25)
 
 | # | Provider | 🎬 Content | 🌐 Lang | 💾 Formats | 📱 App | 📺 TV | 🏷️ Ver. |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :-: |
-| 1 | **Anime-Sama** | 🎬📺 | VF / VOSTFR | MP4, MKV | ✅ | ✅ | 1.2.0 |
-| 2 | **AnimeSite** | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.0 |
+| 1 | **Anime-Sama** | 🎬📺 | VF / VOSTFR | MP4, MKV | ✅ | ✅ | 1.2.1 |
+| 2 | **AnimeSite** | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.1 |
 | 3 | **Anime-Ultime** ¹ | 🎬📺 | VF / VOSTFR | MP4 | ✅ | ✅ | 0.0.6 |
 | 4 | **AnimeVOST.fr** | 📺 _only_ | VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.2.0 |
 | 5 | **AnimeVOSTFR** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 1.1.55 |
@@ -41,36 +41,37 @@ This bundle ships **36 providers** covering the French streaming landscape — a
 | 9 | **Aniverse** | 🎬📺 | VF / VOSTFR | M3U8 | ✅ | ✅ | 0.3.0 |
 | 10 | **Franime** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.0 |
 | 11 | **FullAnime** | 🎬📺 | VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.5 |
-| 12 | **French-Anime** | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.0 |
-| 13 | **French-Manga** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.15 |
+| 12 | **French-Anime** | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.1 |
+| 13 | **French-Manga** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.16 |
 | 14 | **Jetanimes** | 📺 _only_ | VOSTFR | — | ✅ | ✅ | 0.2.0 |
 | 15 | **Mugiwara-no-Streaming** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 1.0.21 |
 | 16 | **Neko-Sama** ⁷ | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.6 |
 | 17 | **SenAnimes** ⁶ | 🎬📺 | FR / JA | — | ⚠️ | ⚠️ | 0.1.3 |
 | 18 | **Sekai** ² | 🎬📺 | VOSTFR | MP4, MKV | ✅ | ⚠️ | 1.0.27 |
-| 19 | **VoirAnime** ³ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ⚠️ | 1.3.1 |
-| 20 | **VoirAnime.homes** _DLE_ | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.0 |
+| 19 | **VoirAnime** ³ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ⚠️ | 1.3.2 |
+| 20 | **VoirAnime.homes** _DLE_ | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.2 |
 | 21 | **VoirAnime (Anisama)** ⁸ | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.2.0 |
-| 22 | **VoirAnime.rip** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.17 |
+| 22 | **VoirAnime.rip** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.18 |
 | 23 | **VoiranimeBE** | 🎬📺 | VOSTFR / JA | — | ✅ | ✅ | 0.1.2 |
 | 24 | **Vostfree** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 1.3.2 |
-| 25 | **WaveAnime** ⁴ | 🎬📺 | VF / VOSTFR | DASH | ✅ | ✅ | 0.0.10 |
+| 25 | **WaveAnime** ⁴ | 🎬📺 | VF / VOSTFR | DASH | ✅ | ✅ | 0.0.12 |
 
-### 🎬 Movies & Series (11)
+### 🎬 Movies & Series (12)
 
 | # | Provider | 🎬 Content | 🌐 Lang | 💾 Formats | 📱 App | 📺 TV | 🏷️ Ver. |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :-: |
-| 26 | **Coflix** ⁵ | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ⚠️ | 2.2.0 |
+| 26 | **Coflix** ⁵ | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ⚠️ | 2.2.1 |
 | 27 | **DuLourd** | 📺 _only_ | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.14 |
 | 28 | **Flemmix** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.14 |
 | 29 | **Frenchstream** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 2.0.24 |
-| 30 | **Movix** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 0.1.6 |
-| 31 | **Nakios** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.1.1 |
-| 32 | **Papadustream** | 🎬📺 | FR / EN | M3U8 | ✅ | ✅ | 1.1.2 |
-| 33 | **StreamZo** | 🎬📺 | VF / VOSTFR | M3U8 | ✅ | ✅ | 1.0.7 |
-| 34 | **Voirdrama** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.4 |
-| 35 | **Webflix** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.4 |
-| 36 | **Wookafr** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.15 |
+| 30 | **MovieBox** ¹⁰ | 🎬📺 | VF / VOSTFR / VA | MP4, M3U8 | ✅ | ✅ | 0.1.0 |
+| 31 | **Movix** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 0.1.6 |
+| 32 | **Nakios** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.1.1 |
+| 33 | **Papadustream** | 🎬📺 | FR / EN | M3U8 | ✅ | ✅ | 1.1.2 |
+| 34 | **StreamZo** | 🎬📺 | VF / VOSTFR | M3U8 | ✅ | ✅ | 1.0.7 |
+| 35 | **Voirdrama** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.4 |
+| 36 | **Webflix** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.4 |
+| 37 | **Wookafr** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.15 |
 
 > **Legend:**
 > - 🎬📺 = Movies & Series | 📺 _only_ = Series only
@@ -83,12 +84,13 @@ This bundle ships **36 providers** covering the French streaming landscape — a
 > - ¹ **Anime-Ultime**: licensed series are excluded by the site (catalog limited to unlicensed animes).
 > - ² **Sekai**: VOSTFR uniquement (aucune VF sur le site). Direct MP4s (1080p/720p/360p) — multi-variant probing with rate limiting can exceed NuvioTV's 30 s window on large titles; disabled on TV (`disabledPlatforms: ["tv"]`).
 > - ³ **VoirAnime**: multi-host resolution (Sibnet, Uqload, Voe, Dood, Vidzy…) — the slowest titles can exceed NuvioTV's 30 s window; disabled on TV. The site also rate-limits by IP (Cloudflare 503 after a few dozen requests): the provider detects it and aborts the current run instead of burning its budget on retries.
-> - ⁴ **WaveAnime**: native DASH (MPD) playback via ExoPlayer/Media3 on NuvioMobile (Android) **and NuvioTV**. External ASS subtitles: NuvioMobile only (NuvioTV ignores the `subtitles` field).
+> - ⁴ **WaveAnime**: native DASH (MPD) playback via ExoPlayer/Media3 on NuvioMobile (Android) **and NuvioTV**. Le manifest porte les pistes audio FR et JP → un seul flux `[VF/VOSTFR]` (`language: multi`) au lieu de deux doublons de la même URL. External ASS subtitles: NuvioMobile only (NuvioTV ignores the `subtitles` field).
 > - ⁵ **Coflix**: the site rotates domains (`coflix.wiki` → `301` → `coflix.gold`, root redirect) — the provider probes the live domain at runtime, then uses the theme AJAX API (`suggest` → `list-episode` → `player`) with a `/filter?keyword=` fallback. Streams hosted on `*.tnmr.org` (403) are dropped instead of being returned unplayable, and `dood.*`/`playmogo` embeds are detected as Cloudflare-Turnstile-gated instead of burning the budget (optional Turnstile solver available in the provider settings, disabled by default, needs your own CapSolver/2Captcha key).
 > - ⁶ **SenAnimes**: since 2026-10 the site requires a server-side Cloudflare Turnstile check (`403 {"error":"verification-humaine"}` on `/api/episode/source`, whatever the headers sent) — no source can be resolved from a plugin runtime, so the provider is kept for its catalogue/mapping logic but returns no stream. It detects the gate, exits in < 2 s and logs the reason instead of wasting the budget.
 > - ⁷ **Neko-Sama**: catalogue récupéré via le sitemap WordPress (1440 fiches, 1 requête) → plus de sondage de slugs à l'aveugle ni de faux matches ; les arcs One Piece en numérotation absolue sont remappés (`saga-2` = 62..143) ; jusqu'à 2 hébergeurs distincts par langue (vidmoly, sendvid…). Le site ne publie en général que de la VOSTFR (groupes `SUB:`). Titres absents du site : 0 stream en ~2 s.
 > - ⁸ **VoirAnime (Anisama)**: le moteur a déménagé de `voiranime.one` (Next.js, DNS mort) vers **`anisama.fr`** (Laravel) — recherche `/recherche/?q=`, fiches `/catalogue/{slug}/` (saisons, sagas One Piece à numérotation absolue via TMDB, films `/film/episode-1/`), lecteurs `ansembed.net` (clone uqload, master HLS). Les faux lecteurs `jeremyparticipantanything` (dood) et `Smoothpre` (EarnVids) sont filtrés. Le provider sonde toujours `CANDIDATE_HOSTS` à l'exécution pour suivre un futur changement de domaine.
 > - ⁹ **AnimesUltra**: site hors service depuis 2026-11 — l'origin renvoie `525 SSL handshake failed` en continu et les rares `200` servent un template cassé (cartes et bouton « Regarder » en `href="/"`, aucune page épisode, `/index.php?do=search` en 404). Aucun lecteur n'est atteignable : provider désactivé, il sonde les hôtes connus et repart automatiquement si le site est réparé.
+> - ¹⁰ **MovieBox**: two surfaces — the mobile API (HMAC-signed, Bearer guest token) is the only one that can search, the web BFF (`h5-api`, Referer of the player domain) is the only one that serves files. The web catalogue and the mobile index disagree: `/detail` returns `404 TARGET_NOT_FOUND` for many slugs the search returns, and several parallel entries exist per title (one published page, one mobile-only). The provider keeps such a candidate and reads it through `/subject/play`, which accepts slugs `/detail` refuses, taking its audio tracks from the mobile API. Audio is selected by the **`detailPath` of each dub**, not by `subjectId` (passing only `subjectId` returns the page's own file for every track). The guest mobile player only ever returns a 23 s extract, so streams shorter than 120 s are dropped.
 
 ---
 
@@ -158,9 +160,6 @@ npm run build:watch
 
 # Local server (manifest + providers at http://<local-ip>:3000)
 npm run serve
-
-# Integration tests
-node test_providers.js frenchstream wookafr
 ```
 
 ### Code conventions
@@ -168,6 +167,7 @@ node test_providers.js frenchstream wookafr
 - HTML parsing with `cheerio-without-node-native` (no DOM manipulation: empty `.parent()`).
 - Use per-provider `http.js` wrappers (required headers, no raw `fetch`).
 - Process final URLs through `resolveStream` / `toStream` from `src/utils/resolvers.js`.
+- **Language codes**: always go through `normalizeLanguageCode()` — never hard-code the mapping. Convention: `VF`/`VFQ`/`FR` → `'fr'`, **`VOSTFR` → `'ja'`** (Japanese audio with French subs = original track), `VO`/`ENG` → `'en'`, `MULTI` → `'multi'`. Keep the `VF`/`VOSTFR` label in `title` for display. Don't use one code for both labels, and don't code VOSTFR as `'fr'`: it shows as a dub in the app filters and makes the `URL|LANGUAGE` dedupe swallow the VF/VOSTFR twin when both share the same URL.
 - **QuickJS runtime**: no `Buffer`, `setTimeout`, `process`, `crypto.subtle` (TV); atob/btoa OK; time budgets rather than timeouts.
 - Targets **ES2020** (native async/await).
 - Update `manifest.json` (patch version) when adding/removing/modifying a provider.

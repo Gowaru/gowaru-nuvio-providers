@@ -615,7 +615,38 @@ export function createProvider(name, extractFn, opts = {}) {
       // Tronquer les résultats bruts avant expandStreamQualities
       // pour éviter de parser des HLS manifests inutiles.
       const truncated = dedupedRaw.slice(0, maxStreams * 2);
-      const expanded = await expandStreamQualities(truncated, { ...qualityOpts, budgetDeadline });
+      let expanded = await expandStreamQualities(truncated, { ...qualityOpts, budgetDeadline });
+
+      // Sonde de jouabilité APRÈS expansion (option `probePlayable`) :
+      // l'expansion réécrit l'URL (master → variante) et c'est cette URL-là que
+      // le lecteur ouvrira — sonder le master ne prouve rien (un master 200
+      // peut annoncer une variante 403, cas cdn-tnmr). Seuls les verdicts
+      // 'dead' écartent le flux (403/404/410, page d'erreur HTML).
+      if (opts.probePlayable && !isEnrichmentBudgetSpent({ budgetDeadline })) {
+        // Cap de sondes : chaque sonde est un GET supplémentaire et sur
+        // NuvioTV les fetchs se sérialisent. Au-delà, on garde les flux
+        // restants tels quels (ils restent affichés, simplement non vérifiés).
+        const maxProbes = Number(opts.maxProbes) > 0 ? Number(opts.maxProbes) : 6;
+        const probed = expanded.slice(0, maxProbes);
+        const unprobed = expanded.slice(maxProbes);
+        const checked = await Promise.all(probed.map(async (s) => {
+          if (!s || !s.url) return null;
+          const verdict = await verifyPlayableUrl(s.url, s.headers, { timeoutMs: opts.probeTimeout || 5000 });
+          if (verdict === 'dead') {
+            console.log(`[${name}] ✗ Flux injouable écarté : ${String(s.url).slice(0, 60)}…`);
+            return null;
+          }
+          return { stream: s, verdict };
+        }));
+        // Les flux VÉRIFIÉS en premier, les non-concluants en dernier : en
+        // pratique l'app n'affiche pas d'ordre utile, mais les players
+        // sélectionnent le premier candidat valide de la liste.
+        expanded = checked
+          .filter(Boolean)
+          .sort((a, b) => (a.verdict === 'ok' ? 0 : 1) - (b.verdict === 'ok' ? 0 : 1))
+          .map((x) => x.stream)
+          .concat(unprobed);
+      }
 
       const elapsed = Date.now() - startTime;
       console.log(`[${name}] Done: ${expanded.length} streams in ${elapsed}ms`);
@@ -1089,7 +1120,11 @@ function formatSizeWithMetadata(size, stream) {
  */
 const LANGUAGE_CODE_MAP = {
     VF: 'fr', VFQ: 'fr', VFF: 'fr', VFI: 'fr', VFK: 'fr', FRA: 'fr', FR: 'fr', FRENCH: 'fr', 'FRANÇAIS': 'fr',
-    VOSTFR: 'fr', VOSTF: 'fr', VOST: 'fr', SUBF: 'fr',
+    // VOSTFR = audio JAPONAIS + sous-titres FR → code `ja`. Un `fr` ici
+    // faisait passer le VOSTFR pour un doublage dans les filtres NuvioTV et
+    // provoquait la collision de dédup `url|language` quand la même URL est
+    // servie en VF ET en VOSTFR (le label VOSTFR disparaissait).
+    VOSTFR: 'ja', VOSTF: 'ja', VOST: 'ja', SUBF: 'ja',
     MULTI: 'multi', FAN: 'multi',
     EN: 'en', ENG: 'en', ENGLISH: 'en', VOA: 'en',
     VO: 'ja', JA: 'ja', JP: 'ja', JAP: 'ja', JAPANESE: 'ja', VOSTA: 'ja',
@@ -1206,7 +1241,33 @@ async function expandSingleStreamQualities(stream, options = {}) {
 
         let variantUrl = nextLine;
         try {
-            variantUrl = new URL(nextLine, url).toString();
+            const parsed = new URL(nextLine, url);
+            // CDN « urlset » (vidzy/fsvid/uqload/luluvdo) : le master porte la
+            // signature dans sa QUERY et la playlist média est un frère relatif
+            // (`index.m3u8`). Sans la query, ce frère renvoie le master lui-même
+            // → playlist AUTO-RÉFÉRENTE : le lecteur boucle, le flux ne démarre
+            // jamais (vérifié live 2026-11 : vidzy `index.m3u8` 176 o, alors
+            // que `index.m3u8?t=…` rend la playlist média avec #EXTINF).
+            // On ne propage que pour un frère relatif, et seulement si le
+            // master porte un paramètre de signature (jamais pour un CDN
+            // inconnu, où l'ajout de params serait un risque).
+            const baseSearch = new URL(url).search;
+            const isBareSibling = !/^[a-z][a-z0-9+.-]*:/i.test(nextLine) && !nextLine.includes('/') && !nextLine.includes('?');
+            const hasSignedQuery = /[?&](t|s|e|h|f|hash|token|sig|signature|expires|exp)=/i.test(baseSearch);
+            // Un master ne peut pas annoncer un AUTRE master comme variante :
+            // quand `master.m3u8` liste `index.m3u8` sans groupe audio, c'est le
+            // leurre anti-bot de vidzy/fsvid (176 o, playlist auto-référente).
+            // On garde alors le master signé (celui que le site utilise).
+            const isDecoySelfMaster = /(vidzy|fsvid)/i.test(url)
+                && /\/master\.m3u8$/i.test(new URL(url).pathname)
+                && /^index\.m3u8$/i.test(nextLine)
+                && !/#EXT-X-MEDIA/i.test(manifest);
+            if (isDecoySelfMaster) continue;
+            if (baseSearch && isBareSibling && hasSignedQuery) parsed.search = baseSearch;
+            variantUrl = parsed.toString();
+            // Variante qui retombe sur l'URL mère = auto-référence : on la jette
+            // (sinon on sert un flux qui ne jouera jamais au lieu du master).
+            if (variantUrl.split('#')[0] === url.split('#')[0]) continue;
         } catch (e) {}
 
         variants.push({
@@ -2265,7 +2326,15 @@ export async function resolveFsvidVidzy(url) {
             const real = all.filter(u => !u.includes('/troll/') && !u.includes('_fsvHls') && !u.includes('troll.m3u8'));
             // master.m3u8 d'abord : les variantes index-v1-a1.m3u8 n'ont pas
             // toujours toutes les qualités (cf. expandStreamQualities).
-            videoUrl = real.find(u => u.includes('master.m3u8')) || real[0] || null;
+            // ⚠ Plusieurs masters cohabitent dans la page : la version SIGNÉE
+            // (`?t=…&s=…&e=…`) dans `sources:[{src:…}]` et une version NUE
+            // recopiée dans le JS (comparaisons de chaînes). La nue renvoie une
+            // playlist auto-référente → flux qui ne démarre jamais : on prend
+            // donc en priorité un master AVEC query.
+            videoUrl = real.find(u => u.includes('master.m3u8') && u.includes('?'))
+                || real.find(u => u.includes('master.m3u8'))
+                || real[0]
+                || null;
         }
 
         if (!videoUrl) return { url };
@@ -3168,7 +3237,41 @@ export async function verifyPlayableUrl(url, headers = {}, opts = {}) {
             if (!res.ok || status < 200 || status >= 300) return 'unknown';
             let body = '';
             try { body = await res.text(); } catch (e) { return 'unknown'; }
-            if (typeof body === 'string' && body.includes('#EXTM3U')) return 'ok';
+            if (typeof body === 'string' && body.includes('#EXTM3U')) {
+                // Master AUTO-RÉFÉRENT : la seule variante annoncée est l'URL
+                // elle-même (`index.m3u8` renvoyé par certains CDN vidzy/fsvid
+                // à la place de la playlist média). Le lecteur boucle et la
+                // vidéo ne démarre jamais → 'dead' (vérifié live 2026-11).
+                if (/#EXT-X-STREAM-INF/i.test(body)) {
+                    const lns = body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+                    let selfLoop = false;
+                    for (let i = 0; i < lns.length; i++) {
+                        if (!lns[i].startsWith('#EXT-X-STREAM-INF')) continue;
+                        const uri = lns[i + 1];
+                        if (!uri || uri.startsWith('#')) continue;
+                        let abs = uri;
+                        try { abs = new URL(uri, url).toString(); } catch (e) {}
+                        if (abs.split('#')[0] === url.split('#')[0]) { selfLoop = true; break; }
+                    }
+                    // 'unknown' et non 'dead' : ce master est parfois servi à la
+                    // place de la playlist média uniquement à certaines IP
+                    // (anti-bot CDN) — le flux peut très bien jouer sur le
+                    // réseau de l'utilisateur. On ne rejette que le certain
+                    // (403/404/410, page HTML d'erreur).
+                    if (selfLoop) return 'unknown';
+                    // Leurre vidzy/fsvid : `master.m3u8` qui annonce comme unique
+                    // variante son frère `index.m3u8` SANS groupe audio. Ce
+                    // n'est pas un master HLS valide (un master liste une
+                    // playlist média) et c'est exactement la réponse anti-bot
+                    // de 176 o qui boucle à l'infini (mesuré 2026-11).
+                    const isMaster = /(vidzy|fsvid)/i.test(url) && /\/master\.m3u8$/i.test(new URL(url).pathname);
+                    if (isMaster && !/#EXT-X-MEDIA/i.test(body)) {
+                        const only = lns.filter((l) => !l.startsWith('#'));
+                        if (only.length === 1 && /^index\.m3u8$/i.test(only[0])) return 'unknown';
+                    }
+                }
+                return 'ok';
+            }
             const ctype = getResponseHeader(res.headers, 'content-type');
             if (/m3u8|mpegurl/i.test(ctype)) return 'ok';
             // 200 avec page HTML d'erreur (403 déguisé, stub expiré...) → mort

@@ -10,19 +10,13 @@ import {
   MAX_SEARCH_TITLES,
 } from './config.js'
 
-// Mots-clés de spin-offs à pénaliser dans le score matching
 const SPINOFF_KEYWORDS = [
   'junior high', 'junior-high', 'chibi', 'spin.?off',
   'special', 'ona', 'ova', 'mini', 'gaiden',
   'side story', 'side.?story',
 ]
 
-/**
- * Calcule une penalite pour les resultats de type spin-off/derive.
- * Retourne un score negatif a soustraire du score de matching.
- * Permet d'eviter que "L'Attaque des Titans - Junior High School"
- * soit selectionne a la place du vrai "L'Attaque des Titans".
- */
+
 function getSpinoffPenalty(title) {
   if (!title) return 0
   const lower = title.toLowerCase()
@@ -35,11 +29,7 @@ function getSpinoffPenalty(title) {
   return penalty
 }
 
-/**
- * Generate short fallback queries from titles for sites whose search engine
- * doesn't return results for long/verbose queries.
- * e.g. "Mushoku Tensei: Jobless Reincarnation" → ["Tensei", "Reincarnation", "Mushoku"]
- */
+
 function generateFallbackQueries(titles) {
   const seen = new Set()
   const fallbacks = []

@@ -3,7 +3,10 @@ import { createProvider, createSettingsLayout } from '../utils/resolvers.js';
 import { SETTING_ALLOW_BLOCKED_CDN } from './config.js';
 
 module.exports = {
-    getStreams: createProvider('VoirAnimeHomes', extractStreams),
+    // probePlayable : `*.tnmr.org` est exclu par liste noire statique, mais le
+    // blocage dépend du réseau (le CDN répond parfois 200). La sonde vérifie
+    // l'URL finale : un tnmr vivant passe, un cdn-tnmr mort est écarté.
+    getStreams: createProvider('VoirAnimeHomes', extractStreams, { probePlayable: true }),
     // UI de réglages — NuvioMobile uniquement (NuvioTV ignore le hook mais
     // injecte quand même SCRAPER_SETTINGS si sauvegardés ailleurs).
     onSettings: createSettingsLayout([

@@ -11,7 +11,7 @@
  */
 
 import { fetchJson, fetchText, setCurrentSignal } from './http.js';
-import { isBudgetExhausted, isAborted, normalizeLanguageCode, isTvMediaType } from '../utils/resolvers.js';
+import { isBudgetExhausted, isAborted, isTvMediaType } from '../utils/resolvers.js';
 import { getTmdbTitles } from '../utils/metadata.js';
 import { normalize, hasForeignLeadingTokens, resolveSeasonEpisodeInputs } from '../utils/dle-extractor.js';
 
@@ -31,15 +31,23 @@ function scoreSearchResult(result, query) {
     const q = normalize(query);
     const t = normalize(result.title || '');
     if (!q || !t) return 0;
+    const qWords = q.split(/\s+/).filter(w => w.length > 2);
+    const tWords = t.split(/\s+/);
     let score = 0;
     if (t === q) score += 100;
+    // Requête très courte = souvent une abréviation TMDB ("GoT" pour Game of
+    // Thrones, "AoT"…). Le test d'inclusion ferait matcher n'importe quel titre
+    // contenant ce mot ("I Got a Cheat Skill…" contient "got" → 72 > seuil 40).
+    // On n'accepte donc que le mot de tête (ou un titre très court qui commence
+    // par la requête, ex: "86" → "86 Eighty-Six").
+    else if (q.length < 4) {
+        if (tWords[0] === q) score += 60;
+    }
     // Garde anti-homonymes (bug "Gate" → Steins;Gate) : un token significatif
     // AVANT la requête ("steins", "new"…) rejette le match.
     else if ((t.includes(q) || q.includes(t)) && hasForeignLeadingTokens(t, q)) score = 0;
     else if (t.includes(q) || q.includes(t)) score += 60;
 
-    const qWords = q.split(/\s+/).filter(w => w.length > 2);
-    const tWords = t.split(/\s+/);
     for (const w of qWords) {
         if (tWords.includes(w)) score += 12;
     }
@@ -504,17 +512,19 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
         'Origin': BASE_URL,
     };
 
-    // FIX : un SEUL manifest DASH porte TOUTES les pistes audio (fr + jp) —
-    // l'ancien code étiquetait le flux VOSTFR et rendait la VF invisible dans
-    // les filtres/tri de l'app. On déclare chaque piste audio détectée dans le
-    // MPD comme un stream dédié (VF en premier). NB: la sélection effective de
-    // la piste audio reste à ExoPlayer (préférence de langue de l'appareil).
+    // Un SEUL manifest DASH porte TOUTES les pistes audio (fr + jp) : VF et
+    // VOSTFR sont donc la MÊME URL. Émettre deux entrées pour la même URL ne
+    // sert à rien (l'app dédoublonne par URL et en supprime une au hasard) :
+    // on fusionne en un seul flux [VF/VOSTFR] `multi`, qui joue toujours.
+    // NB: la sélection effective de la piste audio reste à ExoPlayer
+    // (préférence de langue de l'appareil).
     const hasFr = mpd.audioLangs.some(l => l === 'fr' || l === 'fra');
     const hasJp = mpd.audioLangs.some(l => l === 'jp' || l === 'jpn' || l === 'ja');
     const variants = [];
-    if (hasFr) variants.push({ langCode: 'fr', label: 'VF' });
-    if (hasJp) variants.push({ langCode: 'ja', label: 'VOSTFR' });
-    if (variants.length === 0) variants.push({ langCode: normalizeLanguageCode('VOSTFR') || 'fr', label: 'VOSTFR' });
+    if (hasFr && hasJp) variants.push({ langCode: 'multi', label: 'VF/VOSTFR' });
+    else if (hasFr) variants.push({ langCode: 'fr', label: 'VF' });
+    else if (hasJp) variants.push({ langCode: 'ja', label: 'VOSTFR' });
+    else variants.push({ langCode: 'multi', label: 'VF/VOSTFR' });
 
     const streams = variants.map(v => ({
         name: 'WaveAnime',

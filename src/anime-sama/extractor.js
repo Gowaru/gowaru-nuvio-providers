@@ -192,6 +192,36 @@ function scoreSearchResult(resultTitle, resultSubtitle, query) {
     if (!q) return 0;
     let score = 0;
     if (t === q) return 100;
+
+    // Requête très courte = souvent un alias TMDB (« GoT » pour Game of
+    // Thrones, « AOT », « SNK », « BB »). L'inclusion simple matcherait
+    // n'importe quel titre contenant ce mot (« got » → « Got a Gallery in the
+    // Wild », score 60 > seuil 15). On n'accepte donc que :
+    //  - un titre très court (≤ 2 mots) où la requête est un MOT entier, ou
+    //    un titre qui COMMENCE par la requête avec ≤ 3 mots (ex: « 86 » →
+    //    « 86 Eighty-Six ») ;
+    //  - un alias EXACT de la liste du sous-titre (« AOT », « SNK ») — seul
+    //    moyen de rattraper ces fiches. L'égalité porte sur l'alias entier :
+    //    matcher le mot dans un titre plus long ferait passer « I Got
+    //    Reincarnated… » pour la requête « got ».
+    // Les autres titres gardent le scoring complet ci-dessous : aucune requête
+    // légitime n'est écartée par cette garde.
+    if (q.length < 4) {
+        const qWords = q.split(' ').filter(Boolean);
+        const tWords = t ? t.split(' ') : [];
+        const shortTitle = tWords.length > 0 && tWords.length <= 2 && qWords.every((w) => tWords.includes(w));
+        const startsWithQuery = q.length >= 2 && tWords.length > 0 && tWords.length <= 3 && tWords[0] === q;
+        if (shortTitle || startsWithQuery) score += 60;
+        // Sous-titre = « alias1, alias2, … » (brut, avant normalisation) : on
+        // compare chaque alias entier à la requête. Pas de split sur « ; » :
+        // il découperait les entités HTML (« l&#039;air » → « air »).
+        for (const alias of String(resultSubtitle || '').split(/[,/|]/)) {
+            const clean = alias.replace(/&#0*39;/g, "'").replace(/&amp;/g, '&');
+            if (normalize(clean) === q) { score = Math.max(score, 85); break; }
+        }
+        return score;
+    }
+
     if (t && !hasForeignLeadingTokens(t, q)) {
         if (t.includes(q)) score += 60;
         else if (q.includes(t)) score += 40;
@@ -201,7 +231,7 @@ function scoreSearchResult(resultTitle, resultSubtitle, query) {
         if (qWords.length >= 2 && tWords.length <= 1) score = Math.min(score, 10);
     }
     // Sous-titre : liste d'alias (égalité/inclusion → excellent signal).
-    if (s && q.length >= 4) {
+    if (s) {
         if (s === q) score = Math.max(score, 100);
         else if (s.includes(q)) score = Math.max(score, 85);
         else if (q.includes(s)) score = Math.max(score, 60);

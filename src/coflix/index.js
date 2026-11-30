@@ -2,7 +2,10 @@ import { extractStreams } from './extractor.js';
 import { createProvider, createSettingsLayout } from '../utils/resolvers.js';
 
 module.exports = {
-    getStreams: createProvider('Coflix', extractStreams),
+    // probePlayable : le filtrage statique `*.tnmr.org` est aveugle aux
+    // variantes (cdn-tnmr.org, CDN qui répond 403 selon le réseau). La sonde
+    // tranche sur l'URL FINALE, après expansion HLS.
+    getStreams: createProvider('Coflix', extractStreams, { probePlayable: true }),
     // UI de réglages — NuvioMobile uniquement (NuvioTV ignore le hook mais
     // injecte quand même SCRAPER_SETTINGS si sauvegardés ailleurs).
     onSettings: createSettingsLayout([

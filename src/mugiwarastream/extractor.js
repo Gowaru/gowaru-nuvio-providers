@@ -231,11 +231,11 @@ function buildStreamEntry(url, label, langLabel, title, quality) {
     if (typeof resolvedUrl === 'string' && resolvedUrl.startsWith('//')) resolvedUrl = 'https:' + resolvedUrl;
     // Détecter le vrai hébergeur depuis l'URL
     const hostLabel = detectHostLabel(resolvedUrl);
-    // language = code app (fr/ja) ; VOSTFR est une version FRANÇAISE sous-titrée
-    // (LANGUAGE_CODE_MAP: VOSTFR → 'fr'), pas une VO japonaise. L'ancien 'ja'
-    // affichait du VOSTFR étiqueté japonais dans l'app. Le label VF/VOSTFR
-    // reste dans le titre pour l'affichage.
-    const language = 'fr';
+    // language = code app : VF → 'fr', VOSTFR → 'ja' (audio japonais sous-titré,
+    // cf. LANGUAGE_CODE_MAP). Un code unique pour les deux faisait passer le
+    // VOSTFR pour un doublage (ou la VF pour de la VO) dans les filtres de
+    // l'app. Le label VF/VOSTFR reste dans le titre pour l'affichage.
+    const language = /^VF/i.test(String(langLabel || '')) ? 'fr' : 'ja';
     return {
         name: `Mugiwara (${langLabel})`,
         // Le label de langue DOIT être dans le titre : c'est lui que l'utilisateur
@@ -260,9 +260,8 @@ async function resolveStreams(streams) {
     const buckets = new Map();
     for (const s of streams) {
         // Bucket = ÉTIQUETTE de langue (VF/VOSTFR dans `name`), pas le code
-        // app `fr` : VF et VOSTFR partagent `language:'fr'` et tombaient dans
-        // le même seau → les 2 résolutions autorisées étaient consommées par
-        // le VOSTFR et aucune VF n'était résolue.
+        // app : on regroupe par label du site, pas par code normalisé, pour que
+        // chaque version garde son quota de résolutions.
         const key = String(s.name || s.language || 'other').toLowerCase();
         if (!buckets.has(key)) buckets.set(key, []);
         buckets.get(key).push(s);

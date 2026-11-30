@@ -63,16 +63,30 @@ function isDeadHost(url) {
 /**
  * `resolveStream` réinfère la langue depuis le name (« (VOSTFR) ») et la
  * renormalise en 'fr' : on réapplique donc le code app APRÈS résolution
- * (VOSTFR = audio ja → 'ja'), sinon la dédup URL+langue efface un des deux
- * flux quand le site partage la même URL entre VF et VOSTFR.
+ * (VOSTFR = audio ja → 'ja'), sinon les filtres/tri de l'app classent tout en
+ * français.
  */
 function applyLanguageLabel(streams) {
   for (const s of streams || []) {
     const label = `${s.name || ''} ${s.title || ''}`.toUpperCase()
-    if (label.includes('VOSTFR')) s.language = 'ja'
+    // Fusion VF+VOSTFR d'un même fichier : le label contient les deux, sans
+    // quoi la règle « VOSTFR → ja » ci-dessous écraserait `multi`.
+    if (label.includes('VF/VOSTFR')) s.language = 'multi'
+    else if (label.includes('VOSTFR')) s.language = 'ja'
     else if (label.includes('(VF') || label.includes('[VF')) s.language = 'fr'
   }
   return streams || []
+}
+
+/**
+ * La même vidéo servie sous VF ET VOSTFR : on garde UNE entrée `multi` plutôt
+ * que deux doublons de la même URL (l'app dédoublonne par URL et en supprime
+ * une au hasard, faisant « disparaître » VF ou VOSTFR).
+ */
+function mergeLanguageLabels(prev) {
+  prev.language = 'multi'
+  prev.name = String(prev.name || '').replace(/\((VF|VOSTFR)\)/i, '(VF/VOSTFR)')
+  prev.title = String(prev.title || '').replace(/^\[(VF|VOSTFR)\]/i, '[VF/VOSTFR]')
 }
 
 /**
@@ -746,11 +760,10 @@ async function extractSeries(tmdbId, mediaType, titles, season, episode, subType
   }
 
   const streams = []
-  // Dédup PAR (URL, langue) : le site sert souvent la même URL sous VF ET
-  // VOSTFR (bug de données, ex. One Piece S1/S2) — les deux labels doivent
-  // rester visibles plutôt qu'un seul flux arbitraire.
+  // Le site sert souvent la même URL sous VF ET VOSTFR (bug de données, ex.
+  // One Piece S1/S2) : on fusionne ces doublons en un seul flux `multi`.
   const seenLangUrls = new Set()
-  const seenOutput = new Set()
+  const resolvedByUrl = new Map()
 
   for (const [lang, episodes] of Object.entries(apiData.versions)) {
     if (isAborted(SIGNAL) || overBudget()) break
@@ -787,12 +800,14 @@ async function extractSeries(tmdbId, mediaType, titles, season, episode, subType
 
     for (const resolved of resolvedList) {
       if (!resolved) continue
-      // Dédup sur l'URL + le LABEL (VF/VOSTFR) : `resolved.language` est
-      // normalisé ('fr' pour VF *et* VOSTFR), donc l'utiliser ici effacerait
-      // le label VOSTFR quand le site partage la même URL entre les deux.
-      const dedupeKey = `${resolved.url}|${lang}`
-      if (seenOutput.has(dedupeKey)) continue
-      seenOutput.add(dedupeKey)
+      // Même URL finale déjà émise sous l'autre label → fusion, pas de doublon.
+      const existing = resolvedByUrl.get(resolved.url)
+      if (existing != null) {
+        const prev = streams[existing]
+        if (prev && prev.language !== resolved.language) mergeLanguageLabels(prev)
+        continue
+      }
+      resolvedByUrl.set(resolved.url, streams.length)
       streams.push({ ...resolved, provider: PROVIDER_ID })
     }
   }
@@ -803,7 +818,8 @@ async function extractSeries(tmdbId, mediaType, titles, season, episode, subType
 
 async function extractStreamsFromApi(apiData, subType, overBudget) {
   const streams = []
-  const seenOutput = new Set()
+  // Fusion VF/VOSTFR quand le site partage la même URL entre les deux langues.
+  const resolvedByUrl = new Map()
 
   for (const [lang, episodes] of Object.entries(apiData.versions)) {
     if (overBudget()) break
@@ -818,9 +834,13 @@ async function extractStreamsFromApi(apiData, subType, overBudget) {
 
     for (const resolved of resolvedList) {
       if (!resolved) continue
-      const dedupeKey = `${resolved.url}|${lang}`
-      if (seenOutput.has(dedupeKey)) continue
-      seenOutput.add(dedupeKey)
+      const existing = resolvedByUrl.get(resolved.url)
+      if (existing != null) {
+        const prev = streams[existing]
+        if (prev && prev.language !== resolved.language) mergeLanguageLabels(prev)
+        continue
+      }
+      resolvedByUrl.set(resolved.url, streams.length)
       streams.push({ ...resolved, provider: PROVIDER_ID })
     }
   }

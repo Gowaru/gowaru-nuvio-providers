@@ -107,23 +107,46 @@ function scoreSearchResult(resultTitle, resultUrl, searchTitle, searchSeason, al
   const nr = normalizeForSearch(resultTitle);
   if (!nr || queries.length === 0) return 0;
 
+  // Qualifiants de fiche qui ne changent pas l'œuvre (saison, film, arc…).
+  const GENERIC = new Set([
+    'saison', 'saisons', 'season', 'seasons', 'partie', 'part', 'film',
+    'movie', 'ova', 'oav', 'ona', 'special', 'specials', 'final', 'arc',
+    'saga', 'complete', 'integral', 'integraal', 'vf', 'vostfr', 'vostf',
+    'french', 'version'
+  ]);
+  const isGenericWord = (w) => w.length <= 2 || GENERIC.has(w) || /^\d+$/.test(w);
+  // Un mot-clé seul ne préfixe une fiche que si le reste du titre n'ajoute
+  // aucun mot significatif : « Demon » marquait 90 sur « The Demon King's
+  // Daughter Is Too Kind » et « The Demon Queen Has a Death Wish » (fiches
+  // hors sujet sondées pour Demon Slayer). Les titres alternatifs complets
+  // (exact 100) couvrent les vraies fiches à suffixe.
+  const prefixScore = (ns) => {
+    if (!nr.startsWith(ns + ' ')) return 0;
+    const words = ns.split(/\s+/);
+    if (words.length > 1) return 80;
+    const rest = nr.slice(ns.length).trim().split(/\s+/).filter(Boolean);
+    return rest.every(isGenericWord) ? 80 : 0;
+  };
+
   let score = 0;
   for (const ns of queries) {
     let s = 0;
     if (nr === ns) s = 100;
-    else if (nr.includes(ns) || ns.includes(nr)) s = 80;
-    else {
-      const rWords = new Set(nr.split(/\s+/).filter(w => w.length > 2));
-      const sWords = new Set(ns.split(/\s+/).filter(w => w.length > 2));
-      if (rWords.size > 0 && sWords.size > 0) {
-        let overlap = 0;
-        for (const w of sWords) {
-          if (rWords.has(w)) overlap++;
-        }
-        const maxLen = Math.max(rWords.size, sWords.size);
-        s = Math.round((overlap / maxLen) * 50);
-      }
-    }
+    // Inclusion : jamais au milieu d'un titre pour une requête d'UN mot.
+    // « Game » (1er mot de « Game of Thrones ») marquait 90 sur
+    // « The Exiled Heavy Knight Knows How to Game the System » → 7 streams
+    // d'un autre anime pour TMDB 1399 (constaté live 2026-11). Un mot-clé
+    // n'est accepté qu'en tête de titre ; les requêtes multi-mots gardent
+    // l'inclusion (le site préfixe souvent : « L'Attaque des Titans »).
+    // Fiche plus courte que la requête : UNIQUEMENT si elle en est le préfixe
+    // (« Game » ← « Game of Thrones »), pas une sous-chaîne quelconque.
+    else if (ns.startsWith(nr + ' ') && nr.length >= 4) s = 80;
+    else if (prefixScore(ns)) s = 80;
+    else if (ns.split(/\s+/).length > 1 && nr.includes(ns)) s = 80;
+    // Pas de repli « mots communs » : il suffisait d'un mot partagé pour
+    // valider une autre œuvre (« Game » → « Liar Game » 35, « Home » →
+    // « No Home » 35, « Demon » → « The Demon Queen… » 90). Les titres
+    // alternatifs complets (exact/préfixe) couvrent les cas légitimes.
     if (s > score) score = s;
     if (score >= 100) break;
   }
@@ -1317,7 +1340,11 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
         //    doit porter ni saison, ni `Final Season`, ni OAV (AOT S1 tombait
         //    sinon sur `shingeki-no-kyojin-the-final-season`, titre romaji
         //    scoré 80 via les alias TMDB ⇒ 3 streams au lieu de 6).
-        const seasonUrls = oracleResults
+        // Résultats sous le seuil de pertinence écartés AVANT tout sondage :
+        // wordpressSearchRaw renvoie aussi les scores faibles (utile au
+        // départage), mais sonder ces slugs servait des fiches hors sujet.
+        const oraclePool = oracleResults.filter(r => (r.score || 0) >= 30);
+        const seasonUrls = oraclePool
           .filter(r => !(hasSpinoffMarker(r.title) && !hasSpinoffMarker(titles[0] || '')))
           .filter(r => {
             const nums = [...urlSeasonNumbers(r.url), ...titleSeasonNumbers(r.title)];
@@ -1342,11 +1369,11 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
         const coreSlug = (url) => (String(url).match(/\/anime\/([^/]+)\/$/)?.[1] || '')
           .replace(/-vf$/, '')
           .replace(/-(?:saison-)?\d+$/, '');
-        const exact = oracleResults
+        const exact = oraclePool
           .filter(r => titleSlugs.has(coreSlug(r.url)))
           .map(r => coreSlug(r.url));
 
-        const oracleSlugs = rankOracleSlugs(oracleResults).slice(0, 2);
+        const oracleSlugs = rankOracleSlugs(oraclePool).slice(0, 2);
         // Le slug dérivé du titre TMDB principal passe en premier : l'AJAX
         // plafonne à 16 résultats et la fiche principale en sort parfois
         // (One Piece → 6 dérivés : Heroines, Stampede, Kai…, jamais
@@ -1362,7 +1389,7 @@ export async function extractStreams(tmdbId, mediaType, season, episode, options
         // Si la recherche a DÉJÀ renvoyé la fiche de base (`one-piece`), inutile
         // de sonder d'abord la devinette `{base}-{N}` (One Piece S20 :
         // `one-piece-20` n'existe pas → 1 lot de HEAD perdu à chaque appel).
-        const baseAlreadyFound = oracleResults.some(r =>
+        const baseAlreadyFound = oraclePool.some(r =>
           (String(r.url).match(/\/anime\/([^/]+)\/$/)?.[1] || '').replace(/-vf$/, '') === baseSlug);
         if (effectiveSeason > 1 && baseSlug && !baseAlreadyFound && !/\d+$/.test(baseSlug)) {
           addSlug(`${baseSlug}-${effectiveSeason}`);

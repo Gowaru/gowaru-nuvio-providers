@@ -24,7 +24,8 @@
  *      plus de variantes search (6 titres) avant abandon, et le meilleur
  *      candidat sous-seuil est revalidé par sonde de slug.
  *
- * Catalogue VOSTFR-only → language 'fr' + [VOSTFR] dans le titre.
+ * Catalogue VOSTFR-only → language 'ja' (audio japonais sous-titré, cf.
+ * normalizeLanguageCode) + [VOSTFR] dans le titre.
  *
  * Garde-fous : jamais d'URL iframe servie comme stream, jamais de repli
  * "épisode le plus proche" (0 propre > faux contenu).
@@ -364,7 +365,7 @@ async function resolveEpisodeStreams(slug, seasonNum, episodeNum, epData, signal
                 title: `AnimeVOST S${seasonNum}E${episodeNum} [VOSTFR]`,
                 url: m3u8Url,
                 quality: q,
-                language: 'fr',
+                language: 'ja',
                 type: 'hls',
                 headers: { Referer: `${GUPLOAD_HOST}/` },
             };
