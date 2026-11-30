@@ -29,7 +29,7 @@
       "id": "anime-sama",
       "name": "Anime-Sama",
       "description": "Un des plus gros catalogues français, très actif, sorties du jour (animes-sama.fr : lecteurs signés côté serveur, VOSTFR/VF/VF1/VA…).",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
@@ -422,7 +422,7 @@
       "id": "voiranime",
       "name": "VoirAnime",
       "description": "Un des plus gros catalogues français d'animes (VF et VOSTFR) sur voiranime.cx.",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
