@@ -916,6 +916,30 @@
       "limited": false,
       "disabledPlatforms": [],
       "supportsExternalPlayer": false
+    },
+    {
+      "id": "dessinanime",
+      "name": "DessinAnime",
+      "description": "Dessins animés, films et séries d'animation en VF/VOSTFR sur dessinanime.cc (Next.js, catalogue TMDB, flux relay mp4/HLS).",
+      "version": "0.1.0",
+      "author": "Gowaru",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/dessinanime.js",
+      "enabled": true,
+      "logo": "https://dessinanime.cc/icon.svg",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false
     }
   ]
 }
