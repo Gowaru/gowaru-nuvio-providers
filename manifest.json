@@ -918,6 +918,30 @@
       "supportsExternalPlayer": false
     },
     {
+      "id": "flixvision",
+      "name": "FlixVision",
+      "description": "Films et séries VF/VO via flixvision.xyz → API du lecteur Vidy (serveur Paris en français, Miami en VO, 480p→2160p).",
+      "version": "0.1.0",
+      "hasSettings": true,
+      "author": "Gowaru",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/flixvision.js",
+      "enabled": true,
+      "logo": "https://flixvision.xyz/favicon.ico",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false
+    },
+    {
       "id": "dessinanime",
       "name": "DessinAnime",
       "description": "Dessins animés, films et séries d'animation en VF/VOSTFR sur dessinanime.cc (Next.js, catalogue TMDB, flux relay mp4/HLS).",
