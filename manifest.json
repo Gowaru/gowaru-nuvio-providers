@@ -3,6 +3,31 @@
   "version": "1.2.4",
   "scrapers": [
     {
+      "id": "1jour1film",
+      "name": "1jour1film",
+      "description": "Films et séries VF sur 1jour1film1226.cfd (master HLS du lecteur SPlayer, audio français + sous-titres FR/EN, numérotation TMDB).",
+      "version": "0.1.0",
+      "hasSettings": true,
+      "author": "Gowaru",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/1jour1film.js",
+      "enabled": true,
+      "logo": "https://1jour1film1226.cfd/wp-content/uploads/2024/10/1J1F.jpg",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false
+    },
+    {
       "id": "anime-ultime",
       "name": "Anime-Ultime",
       "description": "Animes VOSTFR et VF en streaming sur v5.anime-ultime.net (séries licenciées exclues par le site).",
@@ -76,22 +101,22 @@
     {
       "id": "animesultra",
       "name": "AnimesUltra",
-      "description": "⚠ Désactivé 2026-11 : AnimesUltra est hors service. L'origin renvoie 525 (SSL handshake failed) en continu et, quand il répond, le template est cassé (toutes les cartes et le bouton « Regarder » pointent sur « / », aucune page épisode, recherche 404). Aucun lecteur n'est atteignable. Le provider sonde les hôtes connus et repart automatiquement dès que le site est réparé.",
-      "version": "1.0.41",
+      "description": "Animes VF et VOSTFR sur le nouveau site AnimesUltra (ww.animesultra.space). Le provider interroge l'API GraphQL du site, relie la saison TMDB à la bonne fiche et résout les lecteurs (Ansembed, Uqload, myTV, mail.ru…) en flux HLS/MP4 directs.",
+      "version": "2.0.0",
       "author": "Gowaru",
       "supportedTypes": [
         "movie",
         "tv"
       ],
       "filename": "providers/animesultra.js",
-      "enabled": false,
-      "logo": "https://animesultra.org/templates/animeultra/images/favicon.ico",
+      "enabled": true,
+      "logo": "https://ww.animesultra.space/favicon.ico",
       "contentLanguage": [
         "fr"
       ],
       "formats": [
-        "mp4",
-        "mkv"
+        "m3u8",
+        "mp4"
       ],
       "limited": false,
       "disabledPlatforms": [],
@@ -906,6 +931,54 @@
       "filename": "providers/moviebox.js",
       "enabled": true,
       "logo": "https://moviebox01.com/favicon.png",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "mp4",
+        "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false
+    },
+    {
+      "id": "flixvision",
+      "name": "FlixVision",
+      "description": "Films et séries VF/VO via flixvision.xyz → API du lecteur Vidy (serveur Paris en français, Miami en VO, 480p→2160p).",
+      "version": "0.1.0",
+      "hasSettings": true,
+      "author": "Gowaru",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/flixvision.js",
+      "enabled": true,
+      "logo": "https://flixvision.xyz/favicon.ico",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false
+    },
+    {
+      "id": "dessinanime",
+      "name": "DessinAnime",
+      "description": "Dessins animés, films et séries d'animation en VF/VOSTFR sur dessinanime.cc (Next.js, catalogue TMDB, flux relay mp4/HLS).",
+      "version": "0.1.0",
+      "author": "Gowaru",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/dessinanime.js",
+      "enabled": true,
+      "logo": "https://dessinanime.cc/icon.svg",
       "contentLanguage": [
         "fr"
       ],

@@ -544,9 +544,12 @@ async function _extractStreams(tmdbId, mediaType, season, episode, options = {})
     const targetSeasons = (canonicalSeason.length > 0 ? canonicalSeason : sameSeason)
         .slice()
         .sort((a, b) => partNum(a.href) - partNum(b.href));
+    // Plafond : chaque saison testée = 1 `cheerio.load` de plus, et le cache
+    // de documents du runtime est limité à 8 par exécution (au-delà, le plus
+    // ancien est évincé et ses sélecteurs renvoient [] en silence).
     const fallbackSeasons = targetSeasons.length === 0
         ? seasons.filter(s => s.seasonNum == null).slice(0, 1)
-        : targetSeasons;
+        : targetSeasons.slice(0, 4);
 
     const langs = ['vostfr', 'vf'];
     const checkedEpisodeUrls = new Set();

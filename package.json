@@ -8,7 +8,8 @@
     "build:minify": "node build.js --minify",
     "build:watch": "nodemon --watch src -e js,json --exec 'node build.js'",
     "build:provider": "node build.js",
-    "serve": "node server.js"
+    "serve": "node server.js",
+    "lint": "node scripts/lint-runtime.js"
   },
   "devDependencies": {
     "esbuild": "^0.27.3",

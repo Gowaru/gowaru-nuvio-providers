@@ -18,7 +18,7 @@
  * AES-GCM ensuite si l'URL est au format /e/{code}.
  */
 
-import { nativeCryptoAvailable } from '../utils/resolvers.js';
+import { aesCtrDecryptViaEcb } from '../utils/resolvers.js';
 
 // `bysedikamoum.com` = domaine actuel du frontend Byse (constaté 2026-11) :
 // sans lui, isByseUrl() renvoyait false et l'embed restait non résolu.
@@ -142,34 +142,18 @@ function gcmCtrBlock(ivBytes) {
     return block;
 }
 
-async function decryptNative(keyBytes, ivBytes, ctBytes) {
-    const cryptoKey = await crypto.subtle.importKey(
-        'raw', keyBytes, { name: 'AES-CTR' }, false, ['decrypt'],
-    );
-    const plain = await crypto.subtle.decrypt(
-        { name: 'AES-CTR', counter: gcmCtrBlock(ivBytes), length: 64 },
-        cryptoKey,
-        ctBytes,
-    );
-    return new Uint8Array(plain);
-}
-
-function decryptCryptoJs(keyBytes, ivBytes, ctBytes) {
-    if (typeof CryptoJS === 'undefined') throw new Error('Byse: CryptoJS indisponible sur ce runtime');
-    const fromBytes = (b) => CryptoJS.lib.WordArray.create(new Uint8Array(b));
-    const keyWA = fromBytes(keyBytes);
-    const ivBlock = gcmCtrBlock(ivBytes);
-    const counterWA = CryptoJS.lib.WordArray.create(new Uint8Array(ivBlock));
-    const ctWA = fromBytes(ctBytes);
-    const decrypted = CryptoJS.AES.decrypt(
-        CryptoJS.lib.CipherParams.create({ ciphertext: ctWA }),
-        keyWA,
-        { mode: CryptoJS.mode.CTR, iv: counterWA, padding: CryptoJS.pad.NoPadding },
-    );
-    const hex = decrypted.toString(CryptoJS.enc.Hex);
-    const out = new Uint8Array(hex.length / 2);
-    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-    return out;
+/**
+ * Déchiffre le payload Byse (AES-GCM → équivalent CTR).
+ *
+ * AES-CTR n'existe NI dans le `crypto.subtle` de NuvioMobile (seuls CBC et
+ * GCM sont acceptés : « Unsupported decrypt algorithm »), NI dans le shim
+ * CryptoJS de NuvioMobile (`mode` = CBC/GCM/ECB seulement). Le mode CTR est
+ * donc reconstruit en AES-ECB (disponible sur les DEUX runtimes : vrai
+ * crypto-js 4.2.0 sur TV, AES/ECB natif derrière le shim sur Mobile) :
+ * keystream = AES-ECB(counterBlock) puis XOR avec le ciphertext.
+ */
+function decryptPayload(keyBytes, ivBytes, ctBytes) {
+    return aesCtrDecryptViaEcb(keyBytes, gcmCtrBlock(ivBytes), ctBytes, { counterStart: 2 });
 }
 
 // NuvioTV n'a pas TextDecoder (polyfill Mobile uniquement) — décodage manuel UTF-8.
@@ -206,11 +190,7 @@ async function resolveByseApi(pageUrl, code, fetchMetaFn, signal) {
         const payloadBytes = b64urlToBytes(pb.payload);
         if (payloadBytes.length <= 16) return null;
         const ctBytes = payloadBytes.subarray(0, payloadBytes.length - 16);
-        if (nativeCryptoAvailable) {
-            plainBytes = await decryptNative(keyBytes, ivBytes, ctBytes);
-        } else {
-            plainBytes = decryptCryptoJs(keyBytes, ivBytes, ctBytes);
-        }
+        plainBytes = decryptPayload(keyBytes, ivBytes, ctBytes);
     } catch (e) {
         if (signal && signal.aborted) throw e;
         return null;
