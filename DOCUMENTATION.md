@@ -469,6 +469,7 @@ my-provider-repo/
 | `node build.js myprovider` | Build specific provider |
 | `node build.js --minify myprovider` | Build with minification |
 | `npm run build:watch` | Watch mode |
+| `npm run lint` | Vérifie les règles runtime (casse en-têtes, méthodes cheerio piégeuses, timers TV, AES-CTR, `new Headers`) |
 
 **Typical esbuild config:**
 ```javascript
@@ -490,7 +491,7 @@ QuickJS supports `async/await` natively. Use `target: 'es2016'` only if targetin
 
 | Limit | Value |
 |---|---|
-| Response body (fetch) | 256 KB (truncated) |
+| Response body (fetch) | 1 MiB (truncated, suffixe `\n...[truncated]`) |
 | Header value | 8 KB (truncated) |
 | Provider code download | 5 MB (rejected if larger) |
 
@@ -773,6 +774,20 @@ import { sleep, HAS_NATIVE_TIMERS } from '../utils/resolvers.js';
 await sleep(800); // portable
 ```
 
+**Casse exacte de `User-Agent` et `Content-Type`.** Les deux runtime testent ces
+noms en casse exacte. Une clé `user-agent` en minuscules fait envoyer **deux**
+US (NuvioTV) ou fait perdre le bon UA (NuvioMobile) ; une clé `content-type` en
+minuscules fait retomber les POST TV sur `application/x-www-form-urlencoded`.
+`safeFetch()` normalise la casse (`canonicalizeHeaders`) et échappe les URL
+invalides (`sanitizeRequestUrl`) ; pour un `fetch()` brut, passer par ces deux
+helpers.
+
+**Pas de jar de cookies.** Ni NuvioTV ni NuvioMobile ne conservent les cookies
+entre deux `fetch` (aucun `CookieJar` sur le client du plugin). Un site à session
+exige de renvoyer `Set-Cookie` à la main, comme `src/animesite/http.js`. Les
+valeurs d'en-tête de réponse sont tronquées à 8 KiB, clés en minuscules,
+multi-valeurs jointes par `,`.
+
 **Accès aux en-têtes de réponse.** La réponse ne fournit que `headers.get(name)` :
 ```javascript
 const ctype = res.headers.get('content-type');        // ✅
@@ -784,6 +799,38 @@ Pour le cache interne (objet plain) et les deux formes, utiliser `getResponseHea
 **Échec réseau ≠ exception.** `fetch()` résout toujours : tester `res.ok` **et**
 `res.status === 0` (échec réseau renvoyé par le bridge). `safeFetch()` normalise
 `status === 0` en `null` — garder les `if (!res) return ...`.
+
+**Corps tronqué à 1 MiB.** Les deux apps coupent le corps à 1 MiB et ajoutent
+`\n...[truncated]`. `safeFetch()` détecte ce suffixe (`res.truncated`,
+`isTruncatedBody`) et refuse de parser un HTML partiel. Un JSON tronqué renvoie
+`null` via `response.json()` **sans erreur** : garder `limit`/`per_page` bas et
+utiliser `safeJson()` / `try/catch`.
+
+**Cache cheerio limité à 8 documents.** Au-delà de 8 `cheerio.load()` dans une
+même exécution, le document le plus ancien est évincé et **tous ses wrappers
+renvoient `[]` silencieusement**. Éviter les `load()` en boucle (par épisode) :
+recharger plutôt que réutiliser un `$` ancien.
+
+**Méthodes cheerio piégeuses.** En plus des absentes (`closest`, `hasClass`,
+`siblings`, `parents`, `nextAll`, `prevAll`), `.parent()` est toujours vide,
+`.children(sel)` renvoie **tous les descendants** (c'est `find`), et
+`.filter('sélecteur')` renvoie le wrapper **inchangé**. `npm run lint` signale
+ces usages, ainsi que les pseudo-sélecteurs `:first/:last/:eq()` non supportés.
+
+**Tri des flux différent selon l'app.** NuvioTV conserve l'ordre du provider
+(l'autoplay `FIRST_STREAM` prend le premier flux jouable) ; NuvioMobile **retrie
+alphabétiquement** par `sourceName`, puis `name`, puis sous-titre. Un « meilleur
+d'abord » n'a donc d'effet que sur TV : sur Mobile, seul un `name` trié utilement
+compte.
+
+**Réglages : Mobile uniquement.** `onSettings` n'est jamais appelé par NuvioTV
+(pas d'UI de réglages plugin). Le comportement par défaut du provider doit être
+le bon sans réglage.
+
+**AES-CTR indisponible sur NuvioMobile.** `crypto.subtle` n'accepte que CBC/GCM
+et le shim CryptoJS n'a que `mode = {CBC, GCM, ECB}`. Pour du CTR (payloads
+AES-GCM type Byse), utiliser `aesCtrDecryptViaEcb()` de `resolvers.js` :
+keystream AES-ECB + XOR, accepté par les deux runtimes.
 
 **Cloudflare vs UA navigateur.** Un UA Chrome complet est rejeté (403 « Just a
 moment… ») par certains endpoints protégés — vérifié sur `https://graphql.anilist.co`,

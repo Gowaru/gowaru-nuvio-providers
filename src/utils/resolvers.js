@@ -290,6 +290,91 @@ export async function aesEcbDecrypt(ciphertext, key, opts = {}) {
 }
 
 /**
+ * Convertit une valeur en Uint8Array (string → UTF-8, view → copie).
+ * @param {string|Uint8Array|ArrayBuffer} value
+ * @returns {Uint8Array}
+ */
+function toBytes(value) {
+    if (value instanceof Uint8Array) return value;
+    if (typeof value === 'string') {
+        const out = new Uint8Array(value.length);
+        for (let i = 0; i < value.length; i++) out[i] = value.charCodeAt(i) & 0xff;
+        return out;
+    }
+    if (value && value.buffer) return new Uint8Array(value.buffer, value.byteOffset || 0, value.byteLength);
+    return new Uint8Array(0);
+}
+
+/**
+ * Chiffre un lot de blocs avec AES-ECB et retourne les bytes (aucun padding).
+ * - Node (dev/test) : module crypto natif.
+ * - NuvioTV : vrai crypto-js 4.2.0 (`mode.ECB`).
+ * - NuvioMobile : shim CryptoJS → AES/ECB natif (`mode.ECB` du shim).
+ * @param {Uint8Array} keyBytes
+ * @param {Uint8Array} dataBytes - Taille multiple de 16.
+ * @returns {Uint8Array}
+ */
+function aesEcbEncryptBytes(keyBytes, dataBytes) {
+    if (HAS_NODE_CRYPTO) {
+        const algo = `aes-${keyBytes.length * 8}-ecb`;
+        const cipher = _nodeCrypto.createCipheriv(algo, Buffer.from(keyBytes), null);
+        cipher.setAutoPadding(false);
+        return new Uint8Array(Buffer.concat([cipher.update(Buffer.from(dataBytes)), cipher.final()]));
+    }
+    const fromBytes = (b) => CryptoJS.lib.WordArray.create(new Uint8Array(b));
+    const encrypted = CryptoJS.AES.encrypt(fromBytes(dataBytes), fromBytes(keyBytes), {
+        mode: CryptoJS.mode.ECB,
+        padding: CryptoJS.pad.NoPadding,
+    });
+    const hex = (encrypted.ciphertext || encrypted).toString(CryptoJS.enc.Hex);
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+}
+
+/**
+ * Déchiffre un payload AES-CTR **sans jamais demander AES-CTR au runtime**.
+ *
+ * AES-CTR n'est disponible ni dans le `crypto.subtle` de NuvioMobile (CBC/GCM
+ * seulement) ni dans son shim CryptoJS (`mode` = CBC/GCM/ECB). On reconstruit
+ * donc le keystream avec AES-ECB, accepté partout :
+ *   keystream[i] = AES-ECB(key, counterBlock + i)   puis   plain = ct XOR keystream
+ *
+ * Le compteur est incrémenté sur ses 4 derniers octets (big-endian), ce qui
+ * reproduit exactement le CTR interne de GCM (bloc initial = IV || 0x00000002).
+ *
+ * @param {Uint8Array|string} keyBytes - Clé AES (16/24/32 octets)
+ * @param {Uint8Array} counterBlock - Bloc compteur initial (16 octets)
+ * @param {Uint8Array|string} ciphertext - Données chiffrées
+ * @returns {Uint8Array} Données en clair
+ */
+export function aesCtrDecryptViaEcb(keyBytes, counterBlock, ciphertext) {
+    const key = toBytes(keyBytes);
+    const counter = toBytes(counterBlock);
+    const ct = toBytes(ciphertext);
+    if (counter.length !== 16) throw new Error(`AES-CTR: bloc compteur ${counter.length} octets (16 attendu)`);
+    if (!key.length || key.length % 8 !== 0) throw new Error(`AES-CTR: clé ${key.length} octets invalide`);
+    if (!ct.length) return new Uint8Array(0);
+
+    const blocks = Math.ceil(ct.length / 16);
+    const counters = new Uint8Array(blocks * 16);
+    const block = new Uint8Array(counter);
+    for (let i = 0; i < blocks; i++) {
+        counters.set(block, i * 16);
+        // Incrément big-endian des 4 derniers octets (comme GCM).
+        for (let j = 15; j >= 12; j--) {
+            block[j] = (block[j] + 1) & 0xff;
+            if (block[j] !== 0) break;
+        }
+    }
+
+    const keystream = aesEcbEncryptBytes(key, counters);
+    const out = new Uint8Array(ct.length);
+    for (let i = 0; i < ct.length; i++) out[i] = ct[i] ^ keystream[i];
+    return out;
+}
+
+/**
  * Indique si crypto.subtle est disponible (pour les providers qui veulent
  * utiliser des API WebCrypto avancées comme AES-GCM, PBKDF2, etc.).
  * @type {boolean}
@@ -312,6 +397,13 @@ const RETRY_DELAYS = [1000, 3000, 5000];
 export const HAS_NATIVE_TIMERS = typeof setTimeout === 'function';
 
 /**
+ * Plafond du busy-wait sur NuvioTV (aucun timer). Au-delà, `sleep()` tourne
+ * en pure consommation CPU et mange le budget de 60 s du plugin.
+ * @type {number}
+ */
+const TV_BUSY_WAIT_MAX_MS = 1500;
+
+/**
  * Sleep portable.
  * - Mobile (timers dispo) : rend la main au runtime (delay coroutine), zéro CPU.
  * - NuvioTV (aucun timer) : busy-wait microtask — seule option, mais il consomme
@@ -323,7 +415,13 @@ export function sleep(ms) {
   if (HAS_NATIVE_TIMERS) {
     return new Promise(resolve => { setTimeout(resolve, delay); });
   }
-  const target = Date.now() + delay;
+  // NuvioTV : spin CPU. On plafonne pour qu'un délai démesuré ne brûle pas
+  // les 60 s du plugin en calcul pur.
+  const capped = Math.min(delay, TV_BUSY_WAIT_MAX_MS);
+  if (capped < delay) {
+    console.warn(`[sleep] NuvioTV: spin plafonné à ${capped}ms (demandé ${delay}ms)`);
+  }
+  const target = Date.now() + capped;
   return new Promise(resolve => {
     const check = () => Date.now() >= target ? resolve() : Promise.resolve().then(check);
     check();
@@ -741,6 +839,78 @@ export const USER_AGENT = HEADERS["User-Agent"];
 
 /** Headers de base partagés par tous les providers */
 export const BASE_HEADERS = { ...HEADERS };
+
+/**
+ * Casse canonique des en-têtes critiques.
+ *
+ * Les deux runtimes testent certains en-têtes en CASSE EXACTE :
+ *  - NuvioTV lit `headers["Content-Type"]` pour choisir le media type d'un
+ *    POST/PUT/PATCH ; une clé `content-type` en minuscules retombe sur
+ *    `application/x-www-form-urlencoded`.
+ *  - Les deux apps ajoutent un `User-Agent` par défaut si la clé exacte
+ *    `User-Agent` est absente : une clé `user-agent` en minuscules provoque
+ *    un doublon d'en-tête côté TV, et se fait écraser côté Mobile.
+ *
+ * On réécrit donc ces noms dans leur forme canonique avant l'envoi.
+ * @type {Object<string,string>}
+ */
+const CANONICAL_HEADER_NAMES = {
+    'user-agent': 'User-Agent',
+    'content-type': 'Content-Type',
+    'content-length': 'Content-Length',
+    'accept-encoding': 'Accept-Encoding',
+    'accept-language': 'Accept-Language',
+    'accept-charset': 'Accept-Charset',
+    'cache-control': 'Cache-Control',
+    'x-requested-with': 'X-Requested-With',
+    'x-forwarded-for': 'X-Forwarded-For',
+    'if-none-match': 'If-None-Match',
+    'if-modified-since': 'If-Modified-Since',
+};
+
+/**
+ * Réécrit les en-têtes critiques dans leur casse canonique.
+ * Les autres clés sont conservées telles quelles.
+ * @param {Object<string,string>} headers
+ * @returns {Object<string,string>}
+ */
+export function canonicalizeHeaders(headers) {
+    if (!headers || typeof headers !== 'object') return headers;
+    const out = {};
+    for (const key of Object.keys(headers)) {
+        const name = String(key).trim();
+        // OkHttp (NuvioTV) lève une IllegalArgumentException sur un nom
+        // d'en-tête non-token ou une valeur contenant CR/LF : le fetch
+        // renverrait ok:false avec un corps vide. On jette proprement.
+        if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) {
+            console.warn(`[headers] nom d'en-tête invalide ignoré: ${JSON.stringify(name).slice(0, 60)}`);
+            continue;
+        }
+        const value = headers[key];
+        if (value == null) continue;
+        const text = String(value);
+        if (/[\r\n]/.test(text)) {
+            console.warn(`[headers] valeur d'en-tête avec saut de ligne ignorée: ${name}`);
+            continue;
+        }
+        const canonical = CANONICAL_HEADER_NAMES[name.toLowerCase()];
+        out[canonical || name] = text;
+    }
+    return out;
+}
+
+/**
+ * Rend une URL acceptable pour OkHttp (NuvioTV) : les espaces et les
+ * caractères non-ASCII font lever `IllegalArgumentException` avant l'envoi.
+ * On n'encode que ce qui casse : le reste de l'URL est laissé tel quel pour
+ * ne pas altérer les signatures (tokens signés côté serveur).
+ * @param {string} url
+ * @returns {string}
+ */
+export function sanitizeRequestUrl(url) {
+    if (typeof url !== 'string' || !url) return url;
+    return url.replace(/[\u0080-\uFFFF\s]/g, (ch) => encodeURIComponent(ch));
+}
 
 const _atob = (str) => {
     try { return atob(str); }
@@ -1341,6 +1511,15 @@ const MAX_MANIFEST_EXPANSIONS = 6;
 const MAX_SIZE_PROBES = 3;
 
 /**
+ * Plafonds réduits quand les fetchs du runtime sont BLOQUANTS (NuvioTV) :
+ * chaque requête d'enrichissement coûte la latence PLEINE, en série. Ces
+ * requêtes sont optionnelles (qualité/taille) : mieux vaut moins de flux
+ * enrichis que dépasser le budget et perdre le provider entier.
+ */
+const TV_MAX_MANIFEST_EXPANSIONS = 3;
+const TV_MAX_SIZE_PROBES = 1;
+
+/**
  * Requêtes d'enrichissement uniquement si `budgetDeadline` (timestamp absolu
  * Date.now()) n'est pas dépassé — cf. createProvider.
  */
@@ -1355,7 +1534,7 @@ export async function expandStreamQualities(streams, options = {}) {
 
     const manifestCap = Number(options.maxManifestFetches) > 0
         ? Number(options.maxManifestFetches)
-        : MAX_MANIFEST_EXPANSIONS;
+        : (HAS_NATIVE_TIMERS ? MAX_MANIFEST_EXPANSIONS : TV_MAX_MANIFEST_EXPANSIONS);
     const skipManifests = options.skipManifestExpansion === true;
     let manifestFetches = 0;
 
@@ -1442,7 +1621,8 @@ export async function expandStreamQualities(streams, options = {}) {
     const directVideoRe = /\.(mp4|mkv|webm)(\?.*)?$/i;
     const sizeProbeEnabled = options.sizeProbe !== false && !isEnrichmentBudgetSpent(options);
     const streamsNeedingSize = sizeProbeEnabled
-        ? sorted.filter(s => !s.size && s.url && directVideoRe.test(s.url)).slice(0, MAX_SIZE_PROBES)
+        ? sorted.filter(s => !s.size && s.url && directVideoRe.test(s.url))
+            .slice(0, HAS_NATIVE_TIMERS ? MAX_SIZE_PROBES : TV_MAX_SIZE_PROBES)
         : [];
     if (streamsNeedingSize.length > 0) {
         const sizeResults = await Promise.allSettled(
@@ -1512,7 +1692,7 @@ export async function safeFetch(url, options = {}) {
 
         const fetchOpts = {
             ...rest,
-            headers: { ...HEADERS, ...rest.headers },
+            headers: canonicalizeHeaders({ ...HEADERS, ...rest.headers }),
             redirect: 'follow'
         };
 
@@ -1550,7 +1730,7 @@ export async function safeFetch(url, options = {}) {
         // le microtask drain pendant tout le timeout après coup (CPU TV).
         // Le garde-fou sur cette plateforme = budget/isBudgetExhausted côté
         // providers + timeout OkHttp 30s côté natif.
-        const response = await fetch(url, fetchOpts);
+        const response = await fetch(sanitizeRequestUrl(url), fetchOpts);
         const elapsed = Date.now() - start;
         if (elapsed > SLOW_THRESHOLD) {
             console.warn(`[safeFetch] Slow request (${elapsed}ms): ${(url || '').slice(0, 120)}`);

@@ -1,6 +1,6 @@
 /**
  * dessinanime - Built from src/dessinanime/
- * Generated: 2026-12-01T23:31:37.776897729Z
+ * Generated: 2026-12-13T16:19:59.90279986Z
  */
 var __provider = (() => {
   var __create = Object.create;
@@ -271,7 +271,11 @@ var __provider = (() => {
         setTimeout(resolve, delay2);
       });
     }
-    const target = Date.now() + delay2;
+    const capped = Math.min(delay2, TV_BUSY_WAIT_MAX_MS);
+    if (capped < delay2) {
+      console.warn(`[sleep] NuvioTV: spin plafonn\xE9 \xE0 ${capped}ms (demand\xE9 ${delay2}ms)`);
+    }
+    const target = Date.now() + capped;
     return new Promise((resolve) => {
       const check = () => Date.now() >= target ? resolve() : Promise.resolve().then(check);
       check();
@@ -382,6 +386,31 @@ var __provider = (() => {
       }
     }
     return { signal, controller };
+  }
+  function canonicalizeHeaders(headers) {
+    if (!headers || typeof headers !== "object") return headers;
+    const out = {};
+    for (const key of Object.keys(headers)) {
+      const name = String(key).trim();
+      if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) {
+        console.warn(`[headers] nom d'en-t\xEAte invalide ignor\xE9: ${JSON.stringify(name).slice(0, 60)}`);
+        continue;
+      }
+      const value = headers[key];
+      if (value == null) continue;
+      const text = String(value);
+      if (/[\r\n]/.test(text)) {
+        console.warn(`[headers] valeur d'en-t\xEAte avec saut de ligne ignor\xE9e: ${name}`);
+        continue;
+      }
+      const canonical = CANONICAL_HEADER_NAMES[name.toLowerCase()];
+      out[canonical || name] = text;
+    }
+    return out;
+  }
+  function sanitizeRequestUrl(url) {
+    if (typeof url !== "string" || !url) return url;
+    return url.replace(/[\u0080-\uFFFF\s]/g, (ch) => encodeURIComponent(ch));
   }
   function formatSizeBytes(bytes) {
     if (!bytes || bytes <= 0) return null;
@@ -736,7 +765,7 @@ var __provider = (() => {
     return __async(this, arguments, function* (streams, options = {}) {
       const input = Array.isArray(streams) ? streams : [];
       const expanded = [];
-      const manifestCap = Number(options.maxManifestFetches) > 0 ? Number(options.maxManifestFetches) : MAX_MANIFEST_EXPANSIONS;
+      const manifestCap = Number(options.maxManifestFetches) > 0 ? Number(options.maxManifestFetches) : HAS_NATIVE_TIMERS ? MAX_MANIFEST_EXPANSIONS : TV_MAX_MANIFEST_EXPANSIONS;
       const skipManifests = options.skipManifestExpansion === true;
       let manifestFetches = 0;
       const results = yield Promise.allSettled(
@@ -795,7 +824,7 @@ var __provider = (() => {
       });
       const directVideoRe = /\.(mp4|mkv|webm)(\?.*)?$/i;
       const sizeProbeEnabled = options.sizeProbe !== false && !isEnrichmentBudgetSpent(options);
-      const streamsNeedingSize = sizeProbeEnabled ? sorted.filter((s) => !s.size && s.url && directVideoRe.test(s.url)).slice(0, MAX_SIZE_PROBES) : [];
+      const streamsNeedingSize = sizeProbeEnabled ? sorted.filter((s) => !s.size && s.url && directVideoRe.test(s.url)).slice(0, HAS_NATIVE_TIMERS ? MAX_SIZE_PROBES : TV_MAX_SIZE_PROBES) : [];
       if (streamsNeedingSize.length > 0) {
         const sizeResults = yield Promise.allSettled(
           streamsNeedingSize.map((s) => fetchVideoSize(s.url, s.headers))
@@ -851,7 +880,7 @@ var __provider = (() => {
           return null;
         }
         const fetchOpts = __spreadProps(__spreadValues({}, rest), {
-          headers: __spreadValues(__spreadValues({}, HEADERS), rest.headers),
+          headers: canonicalizeHeaders(__spreadValues(__spreadValues({}, HEADERS), rest.headers)),
           redirect: "follow"
         });
         const hasNativeTimeout = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout !== "undefined";
@@ -881,7 +910,7 @@ var __provider = (() => {
         } else if (externalSignal) {
           fetchOpts.signal = externalSignal;
         }
-        const response = yield fetch(url, fetchOpts);
+        const response = yield fetch(sanitizeRequestUrl(url), fetchOpts);
         const elapsed = Date.now() - start;
         if (elapsed > SLOW_THRESHOLD) {
           console.warn(`[safeFetch] Slow request (${elapsed}ms): ${(url || "").slice(0, 120)}`);
@@ -2279,7 +2308,7 @@ var __provider = (() => {
       return __spreadProps(__spreadValues({}, stream), { isDirect: false });
     });
   }
-  var PROVIDER_BUDGET_MS, MAX_STREAMS_PER_PROVIDER, MAX_SAFE_FETCH_BODY_BYTES, RUNTIME_TRUNCATION_SUFFIX, SILENT_TRUNCATION_MIN_CHARS, BUILD_HASH, HAS_NATIVE_CRYPTO, _nodeCrypto, HAS_NATIVE_TIMERS, HEADERS, USER_AGENT, BASE_HEADERS, _atob, CODEC_PREFERENCE, TV_BUDGET_MS, STRICT_QUALITY_TIERS, DEFAULT_QUALITY_TIER, CODEC_PRIORITY, manifestCache, MANIFEST_CACHE_TTL, FETCH_CACHE_TTL, fetchCache, LANGUAGE_CODE_MAP, MAX_MANIFEST_EXPANSIONS, MAX_SIZE_PROBES, DEFAULT_FETCH_TIMEOUT, KNOWN_HOST_NAMES, NEVER_CORRECT_DOMAINS, peeledUrls, AD_IFRAME_PATTERNS, VIDEO_IFRAME_SCORE, BASE_URL_FORBIDDEN_PATTERN;
+  var PROVIDER_BUDGET_MS, MAX_STREAMS_PER_PROVIDER, MAX_SAFE_FETCH_BODY_BYTES, RUNTIME_TRUNCATION_SUFFIX, SILENT_TRUNCATION_MIN_CHARS, BUILD_HASH, HAS_NATIVE_CRYPTO, _nodeCrypto, HAS_NATIVE_TIMERS, TV_BUSY_WAIT_MAX_MS, HEADERS, USER_AGENT, BASE_HEADERS, CANONICAL_HEADER_NAMES, _atob, CODEC_PREFERENCE, TV_BUDGET_MS, STRICT_QUALITY_TIERS, DEFAULT_QUALITY_TIER, CODEC_PRIORITY, manifestCache, MANIFEST_CACHE_TTL, FETCH_CACHE_TTL, fetchCache, LANGUAGE_CODE_MAP, MAX_MANIFEST_EXPANSIONS, MAX_SIZE_PROBES, TV_MAX_MANIFEST_EXPANSIONS, TV_MAX_SIZE_PROBES, DEFAULT_FETCH_TIMEOUT, KNOWN_HOST_NAMES, NEVER_CORRECT_DOMAINS, peeledUrls, AD_IFRAME_PATTERNS, VIDEO_IFRAME_SCORE, BASE_URL_FORBIDDEN_PATTERN;
   var init_resolvers = __esm({
     "src/utils/resolvers.js"() {
       init_turnstile();
@@ -2288,7 +2317,7 @@ var __provider = (() => {
       MAX_SAFE_FETCH_BODY_BYTES = 1024 * 1024;
       RUNTIME_TRUNCATION_SUFFIX = "\n...[truncated]";
       SILENT_TRUNCATION_MIN_CHARS = 700 * 1024;
-      BUILD_HASH = true ? "2299731c" : "dev";
+      BUILD_HASH = true ? "eed8398f" : "dev";
       HAS_NATIVE_CRYPTO = typeof crypto !== "undefined" && typeof crypto.subtle !== "undefined" && typeof TextEncoder !== "undefined" && typeof TextDecoder !== "undefined";
       _nodeCrypto = null;
       try {
@@ -2296,11 +2325,25 @@ var __provider = (() => {
       } catch (_) {
       }
       HAS_NATIVE_TIMERS = typeof setTimeout === "function";
+      TV_BUSY_WAIT_MAX_MS = 1500;
       HEADERS = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
       };
       USER_AGENT = HEADERS["User-Agent"];
       BASE_HEADERS = __spreadValues({}, HEADERS);
+      CANONICAL_HEADER_NAMES = {
+        "user-agent": "User-Agent",
+        "content-type": "Content-Type",
+        "content-length": "Content-Length",
+        "accept-encoding": "Accept-Encoding",
+        "accept-language": "Accept-Language",
+        "accept-charset": "Accept-Charset",
+        "cache-control": "Cache-Control",
+        "x-requested-with": "X-Requested-With",
+        "x-forwarded-for": "X-Forwarded-For",
+        "if-none-match": "If-None-Match",
+        "if-modified-since": "If-Modified-Since"
+      };
       _atob = (str) => {
         try {
           return atob(str);
@@ -2364,6 +2407,8 @@ var __provider = (() => {
       };
       MAX_MANIFEST_EXPANSIONS = 6;
       MAX_SIZE_PROBES = 3;
+      TV_MAX_MANIFEST_EXPANSIONS = 3;
+      TV_MAX_SIZE_PROBES = 1;
       DEFAULT_FETCH_TIMEOUT = 15e3;
       KNOWN_HOST_NAMES = [
         { name: "streamtape", domain: "streamtape.com" },
