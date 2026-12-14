@@ -1,6 +1,6 @@
 /**
  * fluneo - Built from src/fluneo/
- * Generated: 2026-12-13T16:20:00.039800027Z
+ * Generated: 2026-12-14T21:33:39.340019316Z
  */
 var __provider = (() => {
   var __create = Object.create;
@@ -2321,7 +2321,7 @@ var __provider = (() => {
       MAX_SAFE_FETCH_BODY_BYTES = 1024 * 1024;
       RUNTIME_TRUNCATION_SUFFIX = "\n...[truncated]";
       SILENT_TRUNCATION_MIN_CHARS = 700 * 1024;
-      BUILD_HASH = true ? "eed8398f" : "dev";
+      BUILD_HASH = true ? "e1d4e327" : "dev";
       HAS_NATIVE_CRYPTO = typeof crypto !== "undefined" && typeof crypto.subtle !== "undefined" && typeof TextEncoder !== "undefined" && typeof TextDecoder !== "undefined";
       _nodeCrypto = null;
       try {
@@ -2499,31 +2499,36 @@ var __provider = (() => {
   });
 
   // src/fluneo/config.js
-  var SITE, TIMEOUTS, LIMITS, PLAYER_ORDER, USER_AGENT2;
+  var SITE, READER, TIMEOUTS, LIMITS, PLAYER_ORDER, USER_AGENT2;
   var init_config = __esm({
     "src/fluneo/config.js"() {
       SITE = {
         BASE_URL: "https://myfluneo.eu",
         DOMAIN: "myfluneo.eu"
       };
+      READER = {
+        // Lecteur web : rend le HTML après exécution du JS (passe le challenge).
+        BASE: "https://r.jina.ai/",
+        // true = repli automatique quand le fetch direct est bloqué.
+        ENABLED: true
+      };
       TIMEOUTS = {
         PAGE: 12e3,
-        // page anime / épisode
+        // page directe (avec cookie)
+        READER: 25e3,
+        // page via le lecteur web
         STREAM: 7e3,
-        // résolution d'un lecteur (Mobile/Node ; TV = OkHttp 30 s)
+        // résolution d'un lecteur
         RESOLVE_BUDGET: 15e3,
-        // borne du lot de résolution, vérifiée job par job sur TV
+        // borne du lot de résolution
         BUDGET: 42e3
         // budget global (plugin 60 s Mobile / 120 s TV)
       };
       LIMITS = {
         MAX_SLUG_ATTEMPTS: 12,
-        // pages testées pour trouver le bon slug
         MAX_STREAMS: 12,
         MAX_RESOLVE: 4,
-        // résolutions simultanées : 2 lecteurs × 2 langues (Mobile)
         MAX_RESOLVE_TV: 2,
-        // TV : fetch bloquant (30 s/requête) → 1 lecteur par langue
         MAX_PAGE_CACHE: 40
       };
       PLAYER_ORDER = [
@@ -2548,7 +2553,7 @@ var __provider = (() => {
 
   // src/fluneo/http.js
   function isCfBlocked() {
-    return cfBlocked;
+    return allPathsFailed;
   }
   function cacheGet(url) {
     const e = pageCache.get(url);
@@ -2570,12 +2575,40 @@ var __provider = (() => {
     }
     pageCache.set(url, { text, ts: Date.now() });
   }
-  function buildHeaders() {
-    const s = getScraperSettings() || {};
-    const ua = s.userAgent && String(s.userAgent).trim() || USER_AGENT2;
-    let cookie = s.cfClearance || s.cookie || "";
-    cookie = String(cookie).trim();
+  function settings() {
+    try {
+      return getScraperSettings() || {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function directCookie() {
+    const s = settings();
+    let cookie = String(s.cfClearance || s.cookie || "").trim();
     if (cookie && cookie.indexOf("=") === -1) cookie = "cf_clearance=" + cookie;
+    return cookie;
+  }
+  function hasCookie() {
+    return !!directCookie();
+  }
+  function readerEnabled() {
+    if (READER.ENABLED === false) return false;
+    const s = settings();
+    if (s.reader === false || s.reader === "false" || s.reader === "off") return false;
+    return true;
+  }
+  function readerBase() {
+    const s = settings();
+    const custom = String(s.readerBase || "").trim();
+    return custom || READER.BASE;
+  }
+  function readerKey() {
+    const s = settings();
+    return String(s.readerKey || "").trim();
+  }
+  function buildDirectHeaders() {
+    const s = settings();
+    const ua = s.userAgent && String(s.userAgent).trim() || USER_AGENT2;
     const headers = {
       "User-Agent": ua,
       "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -2584,38 +2617,120 @@ var __provider = (() => {
       "Sec-Fetch-Mode": "navigate",
       "Sec-Fetch-Site": "none",
       "Upgrade-Insecure-Requests": "1",
-      // Seul levier inter-appels : aucune API de stockage n'est exposée au
-      // plugin (instance QuickJS fraîche à chaque getStreams). Cette directive
-      // permet à NuvioMobile Android de resservir la page depuis son cache
-      // disque OkHttp (50 Mo) pendant 5 min — à condition que le site renvoie
-      // lui-même une réponse stockable (sans `no-store` / `must-revalidate`).
       "Cache-Control": "max-age=300, max-stale=300"
     };
+    const cookie = directCookie();
     if (cookie) headers["Cookie"] = cookie;
     return headers;
-  }
-  function hasCookie() {
-    const s = getScraperSettings() || {};
-    return !!String(s.cfClearance || s.cookie || "").trim();
-  }
-  function challengeError(url, status) {
-    cfBlocked = true;
-    const e = new Error(
-      "Cloudflare challenge (" + status + ") sur " + url + (hasCookie() ? " \u2014 cookie cf_clearance refus\xE9 (IP ou UA diff\xE9rent ?)" : " \u2014 ajoutez le cookie cf_clearance dans les r\xE9glages Fluneo")
-    );
-    e.isChallenge = true;
-    return e;
   }
   function looksChallenged(status, text) {
     if (status !== 403 && status !== 503) return false;
     if (!text) return true;
     return /Just a moment|Un instant|cf-mitigated|challenge-platform|Attention Required|Checking your browser/i.test(text);
   }
-  function fetchHtmlPartial(_0) {
+  function looksReaderError(text) {
+    if (!text) return true;
+    if (/^Sorry, you have been blocked/im.test(text)) return true;
+    if (/^Title:\s/m.test(text) && !/<html/i.test(text)) return true;
+    if (!/<html|<!doctype|<head|<body/i.test(text)) return true;
+    return false;
+  }
+  function fetchWithSignal(url, opts, ms, signal) {
+    const o = Object.assign({}, opts);
+    if (signal) {
+      o.signal = signal;
+    } else if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" && ms > 0) {
+      o.signal = AbortSignal.timeout(ms);
+    }
+    return fetch(url, o);
+  }
+  function tryDirect(url, signal) {
+    return __async(this, null, function* () {
+      const headers = buildDirectHeaders();
+      const res = yield fetchWithSignal(url, { headers, redirect: "follow" }, TIMEOUTS.PAGE, signal);
+      if (!res) throw new Error("HTTP no-response");
+      let text = "";
+      try {
+        text = yield res.text();
+      } catch (e) {
+        text = "";
+      }
+      if (looksChallenged(res.status, text)) {
+        const err = new Error("Cloudflare challenge (" + res.status + ")");
+        err.isChallenge = true;
+        throw err;
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!text) throw new Error("corps vide");
+      return text;
+    });
+  }
+  function tryReader(url, signal) {
+    return __async(this, null, function* () {
+      const base = readerBase();
+      const target = base.indexOf("{url}") !== -1 ? base.replace("{url}", encodeURIComponent(url)) : base.slice(-1) === "/" ? base + url : base + "/" + url;
+      const headers = {
+        "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+        "X-Return-Format": "html"
+      };
+      const key = readerKey();
+      if (key) headers["Authorization"] = "Bearer " + key;
+      const res = yield fetchWithSignal(target, { headers, redirect: "follow" }, TIMEOUTS.READER, signal);
+      if (!res) throw new Error("lecteur: pas de r\xE9ponse");
+      let text = "";
+      try {
+        text = yield res.text();
+      } catch (e) {
+        text = "";
+      }
+      if (res.status === 401 || res.status === 402 || res.status === 403 || res.status === 429 || res.status === 451) {
+        readerBroken = true;
+        throw new Error("lecteur HTTP " + res.status + " (quota/cl\xE9 ?)");
+      }
+      if (!res.ok) throw new Error("lecteur HTTP " + res.status);
+      if (looksReaderError(text)) throw new Error("lecteur: r\xE9ponse inutilisable");
+      return text;
+    });
+  }
+  function loadPage(url, options, signal) {
+    return __async(this, null, function* () {
+      if (!directBlocked && hasCookie()) {
+        try {
+          const text = yield tryDirect(url, signal);
+          cacheSet(url, text);
+          return text;
+        } catch (e2) {
+          if (isAborted(signal)) throw e2;
+          lastError = e2 && e2.message;
+          if (e2 && e2.isChallenge) directBlocked = true;
+        }
+      }
+      if (!readerBroken && readerEnabled()) {
+        try {
+          const text = yield tryReader(url, signal);
+          cacheSet(url, text);
+          return text;
+        } catch (e2) {
+          if (isAborted(signal)) throw e2;
+          lastError = e2 && e2.message;
+          if (!/^lecteur HTTP (401|402|403|429|451)/.test(String(e2 && e2.message))) {
+          }
+        }
+      }
+      allPathsFailed = true;
+      const detail = lastError ? " (" + lastError + ")" : "";
+      const e = new Error(
+        "myfluneo.eu inaccessible" + detail + (hasCookie() ? " \u2014 cookie cf_clearance refus\xE9 (IP/UA diff\xE9rent ?)" : " \u2014 activez le lecteur web ou ajoutez un cookie cf_clearance dans les r\xE9glages Fluneo")
+      );
+      e.isChallenge = true;
+      throw e;
+    });
+  }
+  function fetchHtml(_0) {
     return __async(this, arguments, function* (url, options = {}) {
       const signal = options.signal || _currentSignal;
       if (isAborted(signal)) throw new Error("AbortError: Request aborted");
-      if (cfBlocked) throw challengeError(url, 403);
+      if (allPathsFailed) throw new Error("myfluneo.eu inaccessible (circuit ouvert)");
       const cached = cacheGet(url);
       if (cached !== void 0) return cached;
       if (inflight.has(url)) return inflight.get(url);
@@ -2628,58 +2743,18 @@ var __provider = (() => {
       }
     });
   }
-  function noteCachePolicy(res) {
-    if (_cachePolicyLogged) return;
-    try {
-      const cc = res && res.headers && typeof res.headers.get === "function" ? String(res.headers.get("cache-control") || "") : "";
-      if (cc && /no-store|no-cache|must-revalidate/i.test(cc)) {
-        _cachePolicyLogged = true;
-        console.log("[Fluneo] cache disque inactif (site: " + cc + ")");
-      }
-    } catch (e) {
-    }
-  }
-  function loadPage(url, options, signal) {
-    return __async(this, null, function* () {
-      const headers = buildHeaders();
-      const fetchOptions = { headers, redirect: "follow" };
-      const ms = options.timeout || TIMEOUTS.PAGE;
-      if (signal) {
-        fetchOptions.signal = signal;
-      } else if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" && ms > 0) {
-        fetchOptions.signal = AbortSignal.timeout(ms);
-      }
-      let res;
-      try {
-        res = yield fetch(url, fetchOptions);
-      } catch (e) {
-        if (isAborted(signal)) throw e;
-        throw new Error("HTTP no-response for " + url + " (" + (e && e.message) + ")");
-      }
-      if (!res) throw new Error("HTTP no-response for " + url);
-      let text = "";
-      try {
-        text = yield res.text();
-      } catch (e) {
-        text = "";
-      }
-      if (looksChallenged(res.status, text)) throw challengeError(url, res.status);
-      if (!res.ok) throw new Error("HTTP " + res.status + " for " + url);
-      noteCachePolicy(res);
-      cacheSet(url, text);
-      return text;
-    });
-  }
-  var _currentSignal, cfBlocked, pageCache, inflight, _cachePolicyLogged;
+  var _currentSignal, allPathsFailed, directBlocked, readerBroken, lastError, pageCache, inflight;
   var init_http = __esm({
     "src/fluneo/http.js"() {
       init_resolvers();
       init_config();
       _currentSignal = null;
-      cfBlocked = false;
+      allPathsFailed = false;
+      directBlocked = false;
+      readerBroken = false;
+      lastError = null;
       pageCache = /* @__PURE__ */ new Map();
       inflight = /* @__PURE__ */ new Map();
-      _cachePolicyLogged = false;
     }
   });
 
@@ -9311,7 +9386,7 @@ var __provider = (() => {
             }
             return result2;
           }
-          function compact(array) {
+          function compact2(array) {
             var index = -1, length = array == null ? 0 : array.length, resIndex = 0, result2 = [];
             while (++index < length) {
               var value = array[index];
@@ -10805,13 +10880,13 @@ var __provider = (() => {
             return string.slice(position, position + target.length) == target;
           }
           function template(string, options, guard) {
-            var settings = lodash.templateSettings;
+            var settings2 = lodash.templateSettings;
             if (guard && isIterateeCall(string, options, guard)) {
               options = undefined2;
             }
             string = toString(string);
-            options = assignWith({}, options, settings, customDefaultsAssignIn);
-            var imports = assignWith({}, options.imports, settings.imports, customDefaultsAssignIn), importsKeys = keys(imports), importsValues = baseValues(imports, importsKeys);
+            options = assignWith({}, options, settings2, customDefaultsAssignIn);
+            var imports = assignWith({}, options.imports, settings2.imports, customDefaultsAssignIn), importsKeys = keys(imports), importsValues = baseValues(imports, importsKeys);
             arrayEach(importsKeys, function(key) {
               if (reForbiddenIdentifierChars.test(key)) {
                 throw new Error2(INVALID_TEMPL_IMPORTS_ERROR_TEXT);
@@ -11173,7 +11248,7 @@ var __provider = (() => {
           lodash.castArray = castArray;
           lodash.chain = chain;
           lodash.chunk = chunk;
-          lodash.compact = compact;
+          lodash.compact = compact2;
           lodash.concat = concat;
           lodash.cond = cond;
           lodash.conforms = conforms;
@@ -15235,27 +15310,55 @@ var __provider = (() => {
   function slugify(s) {
     return norm(s).replace(/['’`]/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
+  function compact(s) {
+    return norm(s).replace(/[^a-z0-9]/g, "");
+  }
   function decodeEntities(s) {
     return String(s || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
   }
-  function flattenPayload(html) {
-    return String(html || "").replace(/\\"/g, '"');
+  function extractFlight(html) {
+    const s = String(html || "");
+    const re = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.){1,2000000}")\]/g;
+    let m;
+    const parts = [];
+    let total = 0;
+    while ((m = re.exec(s)) !== null) {
+      try {
+        const str = JSON.parse(m[1]);
+        if (typeof str === "string") {
+          parts.push(str);
+          total += str.length;
+        }
+      } catch (e) {
+      }
+      if (total > 16e5) break;
+    }
+    return parts.join("");
   }
-  function unwrapJsonString(s) {
-    let cur = String(s || "");
-    for (let i = 0; i < 3; i++) {
+  function readQuoted(s, start) {
+    let i = start + 1;
+    let out = "";
+    while (i < s.length) {
+      const c = s[i];
+      if (c === "\\") {
+        out += c + (s[i + 1] || "");
+        i += 2;
+        continue;
+      }
+      if (c === '"') return out;
+      out += c;
+      i++;
+    }
+    return null;
+  }
+  function unwrapJsonString(raw) {
+    let cur = String(raw || "");
+    for (let i = 0; i < 4; i++) {
       try {
         const parsed = JSON.parse('"' + cur + '"');
         if (typeof parsed !== "string") return null;
         if (parsed === cur) break;
         cur = parsed;
-        if (cur.indexOf("{") === 0) {
-          try {
-            JSON.parse(cur);
-            return cur;
-          } catch (e) {
-          }
-        }
       } catch (e) {
         break;
       }
@@ -15263,89 +15366,106 @@ var __provider = (() => {
     return cur;
   }
   function parseEmbedsJson(raw) {
-    if (!raw) return [];
+    if (!raw || raw === "null") return [];
     let obj = null;
-    const candidates = [raw];
-    const unwrapped = unwrapJsonString(raw);
-    if (unwrapped && unwrapped !== raw) candidates.push(unwrapped);
-    for (const c of candidates) {
+    let cur = String(raw);
+    for (let i = 0; i < 4; i++) {
       try {
-        obj = JSON.parse(c);
+        obj = JSON.parse(cur);
         break;
       } catch (e) {
       }
+      const un = unwrapJsonString(cur);
+      if (un === null || un === cur) break;
+      cur = un;
     }
     if (!obj || typeof obj !== "object") return [];
-    const entries = Object.keys(obj).map((label) => ({ label, url: String(obj[label] || "").trim() })).filter((e) => /^https?:\/\//i.test(e.url));
-    entries.sort((a, b) => playerRank(a) - playerRank(b));
-    return entries;
+    return Object.keys(obj).map((label) => ({ label, url: String(obj[label] || "").trim() })).filter((e) => /^https?:\/\//i.test(e.url));
   }
-  function playerRank(entry) {
-    const hay = (entry.label + " " + entry.url).toLowerCase();
-    for (let i = 0; i < PLAYER_ORDER.length; i++) {
-      if (hay.indexOf(PLAYER_ORDER[i]) !== -1) return i;
-    }
-    return 99;
+  function isIgnoredPlayerUrl(url) {
+    return /^https?:\/\/(?:[a-z0-9-]+\.)?myfluneo\.eu\/storage\//i.test(url);
   }
-  function playerLabel(url) {
-    const u = String(url || "").toLowerCase();
-    if (u.indexOf("vidmoly") !== -1) return "VidMoly";
-    if (u.indexOf("voe") !== -1) return "VOE";
-    if (u.indexOf("streamtape") !== -1 || u.indexOf("stape") !== -1) return "Streamtape";
-    if (u.indexOf("sibnet") !== -1) return "Sibnet";
-    if (u.indexOf("sendvid") !== -1) return "SendVid";
-    if (u.indexOf("filemoon") !== -1 || u.indexOf("moonplayer") !== -1) return "FileMoon";
-    if (u.indexOf("uqload") !== -1) return "Uqload";
-    if (u.indexOf("dood") !== -1) return "Dood";
-    if (u.indexOf("mp4upload") !== -1) return "MP4Upload";
-    if (u.indexOf("oneupload") !== -1) return "OneUpload";
-    if (u.indexOf("ansembed") !== -1) return "Ansembed";
-    const m = u.match(/^https?:\/\/([^/]+)/);
-    return m ? m[1].replace(/^www\./, "") : "Lecteur";
-  }
-  function collectEpisodeEmbeds(html) {
+  function collectEpisodeRecords(html) {
+    const flight = extractFlight(html);
+    if (!flight) return [];
     const out = [];
-    for (const flat of [flattenPayload(html), flattenPayload(flattenPayload(html))]) {
-      scanEmbeds(flat, out);
-      if (out.length) break;
+    const re = /"season_number":([\d.]+),"episode_number":([\d.]+)/g;
+    let m;
+    while ((m = re.exec(flight)) !== null) {
+      const start = m.index + m[0].length;
+      let tail = flight.slice(start, Math.min(flight.length, start + 1500));
+      const cut = tail.search(/"season_number":[\d.]+,"episode_number":/);
+      if (cut !== -1) tail = tail.slice(0, cut);
+      const players = [];
+      const ei = tail.indexOf('"embeds_json":"');
+      if (ei !== -1) {
+        const raw = readQuoted(tail, ei + '"embeds_json":'.length);
+        if (raw !== null) {
+          const un = unwrapJsonString(raw);
+          if (un !== null) {
+            for (const p of parseEmbedsJson(un)) {
+              if (!isIgnoredPlayerUrl(p.url)) players.push(p);
+            }
+          }
+        }
+      }
+      const ui = tail.indexOf('"url":"');
+      if (ui !== -1) {
+        const u = readQuoted(tail, ui + '"url":'.length);
+        if (u && /^https?:\/\//i.test(u) && !isIgnoredPlayerUrl(u)) {
+          players.push({ label: "source", url: u });
+        }
+      }
+      const seen = /* @__PURE__ */ new Set();
+      const uniq = players.filter((p) => seen.has(p.url) ? false : (seen.add(p.url), true));
+      out.push({ season: parseFloat(m[1]), episode: parseFloat(m[2]), players: uniq });
     }
     return out;
   }
-  function scanEmbeds(flat, out) {
-    const re = /"embeds_json":"((?:[^"\\]|\\.)*)"/g;
+  function parseAnimeMeta(flight, slugHint) {
+    const meta = { title: "", slug: "", altTitles: [] };
+    if (!flight) return meta;
+    const re = /"title":"((?:[^"\\]|\\.){1,200})","slug":"([a-z0-9-]+)"/g;
     let m;
-    while ((m = re.exec(flat)) !== null) {
-      const embeds = parseEmbedsJson(m[1]);
-      if (!embeds.length) continue;
-      const before = flat.slice(Math.max(0, m.index - 1200), m.index);
-      const nums = before.match(/"season_number":([\d.]+),"episode_number":([\d.]+)/g);
-      let season = null;
-      let episode = null;
-      if (nums && nums.length) {
-        const mm = nums[nums.length - 1].match(/:([\d.]+),"episode_number":([\d.]+)/);
-        if (mm) {
-          season = parseFloat(mm[1]);
-          episode = parseFloat(mm[2]);
-        }
+    let first = null;
+    while ((m = re.exec(flight)) !== null) {
+      const cand = { title: unwrapJsonString(m[1]) || m[1], slug: m[2] };
+      if (!first) first = cand;
+      if (slugHint && (cand.slug === slugHint || slugHint.indexOf(cand.slug) === 0 || cand.slug.indexOf(slugHint) === 0)) {
+        meta.title = cand.title;
+        meta.slug = cand.slug;
+        break;
       }
-      out.push({ season, episode, embeds });
     }
+    if (!meta.title && first) {
+      meta.title = first.title;
+      meta.slug = first.slug;
+    }
+    const altRe = /"alternative_titles":"((?:[^"\\]|\\.)*)"/g;
+    let a;
+    while ((a = altRe.exec(flight)) !== null) {
+      const val = unwrapJsonString(a[1]) || a[1];
+      for (const t of String(val).split(",")) {
+        const tt = t.trim();
+        if (tt && meta.altTitles.indexOf(tt) === -1) meta.altTitles.push(tt);
+      }
+      break;
+    }
+    return meta;
   }
-  function collectIframeEmbeds(html) {
+  function parseAnchors(html) {
     const out = [];
-    const re = /\/embed-player\?v=([A-Za-z0-9+/=%_-]+)/g;
+    const re = /<a\b[^>]*?href=\\?"\/anime\/([a-z0-9-]+)(?:\/saison-([\d.]+)\/episode-([\d.]+))?\\?"[^>]*>([\s\S]{0,120}?)<\/a>/g;
     let m;
     while ((m = re.exec(String(html || ""))) !== null) {
-      const raw = m[1].replace(/&amp;/g, "");
-      let url = "";
-      try {
-        url = atob(decodeURIComponent(raw));
-      } catch (e) {
-        continue;
-      }
-      if (!/^https?:\/\//i.test(url)) continue;
-      if (out.some((e) => e.url === url)) continue;
-      out.push({ label: "embed-player", url });
+      const text = m[4].replace(/<!--[^>]*?-->/g, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+      if (!text || text.length > 12) continue;
+      out.push({
+        slug: m[1],
+        season: m[2] ? parseFloat(m[2]) : null,
+        episode: m[3] ? parseFloat(m[3]) : null,
+        text
+      });
     }
     return out;
   }
@@ -15370,28 +15490,61 @@ var __provider = (() => {
     }
     return res;
   }
-  function parseAnchors(html) {
+  function collectIframeEmbeds(html) {
     const out = [];
-    const re = /<a\b[^>]*?href=\\?"\/anime\/([a-z0-9-]+)(?:\/saison-([\d.]+)\/episode-([\d.]+))?\\?"[^>]*>([\s\S]{0,120}?)<\/a>/g;
+    const re = /\/embed-player\?v=([A-Za-z0-9+/=%_-]+)/g;
     let m;
     while ((m = re.exec(String(html || ""))) !== null) {
-      const text = m[4].replace(/<!--[\s\S]*?-->/g, " ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
-      if (!text || text.length > 12) continue;
-      out.push({
-        slug: m[1],
-        season: m[2] ? parseFloat(m[2]) : null,
-        episode: m[3] ? parseFloat(m[3]) : null,
-        text
-      });
+      const raw = m[1].replace(/&amp;/g, "");
+      let url = "";
+      try {
+        url = atob(decodeURIComponent(raw));
+      } catch (e) {
+        continue;
+      }
+      if (!/^https?:\/\//i.test(url)) continue;
+      if (out.some((e) => e.url === url)) continue;
+      out.push({ label: "embed-player", url });
     }
     return out;
   }
-  function parseSeriesTitle(html, fallback) {
+  function parseSeriesTitle(html) {
     const m = String(html || "").match(/<title>([^<]{2,200})<\/title>/i);
-    if (!m) return fallback || "";
-    let t = decodeEntities(m[1]).replace(/\s+(?:en\s+)?Streaming\b[\s\S]*$/i, "").replace(/\s+VF\/VOSTFR\b[\s\S]*$/i, "").replace(/\s*\((?:VF|VOSTFR)\)\s*$/i, "");
-    t = t.trim();
-    return t || fallback || "";
+    if (!m) return "";
+    let t = decodeEntities(m[1]).replace(/\s+(?:en\s+)?Streaming\b[\s\S]*$/i, "").replace(/\s+VF\/VOSTFR\b[\s\S]*$/i, "").replace(/\s*\|\s*Fluneo\s*$/i, "").replace(/\s*\((?:VF|VOSTFR)\)\s*$/i, "");
+    return t.trim();
+  }
+  function parsePage(html, slugHint) {
+    const flight = extractFlight(html);
+    const records = collectEpisodeRecords(html);
+    const meta = parseAnimeMeta(flight, slugHint);
+    const pageTitle = parseSeriesTitle(html);
+    if (!meta.title && pageTitle) meta.title = pageTitle;
+    return {
+      records,
+      meta,
+      pageTitle,
+      langs: parseLanguageSlugs(html),
+      seasons: parseSeasonSlugs(html),
+      iframes: collectIframeEmbeds(html)
+    };
+  }
+  function titleMatchScore(meta, titles) {
+    if (!meta || !meta.title && (!meta.altTitles || !meta.altTitles.length)) return 0.5;
+    const names = [meta.title].concat(meta.altTitles || []).map(compact).filter((n) => n.length >= 2);
+    if (!names.length) return 0.5;
+    let best = 0;
+    for (const raw of Array.isArray(titles) ? titles : []) {
+      const c = compact(stripSeasonSuffix(raw));
+      if (!c || c.length < 2) continue;
+      for (const n of names) {
+        if (n === c) return 2;
+        if (n.indexOf(c) === 0 || c.indexOf(n) === 0) best = Math.max(best, 1.5);
+        else if (c.length >= 4 && n.indexOf(c) !== -1) best = Math.max(best, 1.2);
+        else if (n.length >= 4 && c.indexOf(n) !== -1) best = Math.max(best, 1.2);
+      }
+    }
+    return best;
   }
   function buildSlugCandidates(titles, season, isTv) {
     const list = [];
@@ -15409,19 +15562,21 @@ var __provider = (() => {
         bases.push(b);
       }
     };
-    for (const title of (Array.isArray(titles) ? titles : []).slice(0, 8)) {
+    for (const title of Array.isArray(titles) ? titles : []) {
+      if (bases.length >= 12) break;
       const base = slugify(stripSeasonSuffix(title));
       addBase(base);
       if (base.indexOf("-") !== -1) addBase(base.replace(/-/g, ""));
     }
-    bases.sort((a, b) => a.split("-").length - b.split("-").length);
     for (const base of bases) {
       if (isTv && season > 1) {
         push(base + "-" + season, season, "vostfr");
         push(base + "-" + season + "-vf", season, "vf");
+        push(base, season, "vostfr");
+        push(base + "-vf", season, "vf");
       }
-      push(base, 1, "vostfr");
-      push(base + "-vf", 1, "vf");
+      push(base, isTv && season > 1 ? season : 1, "vostfr");
+      push(base + "-vf", isTv && season > 1 ? season : 1, "vf");
     }
     return list;
   }
@@ -15431,18 +15586,45 @@ var __provider = (() => {
   function animeUrl(slug) {
     return SITE.BASE_URL + "/anime/" + slug;
   }
-  function collectEntries(html) {
-    const entries = collectEpisodeEmbeds(html);
-    if (entries.length) return entries;
-    const iframes = collectIframeEmbeds(html);
-    return iframes.length ? [{ season: null, episode: null, embeds: iframes }] : [];
-  }
-  function pickEpisode(list, seasonPath, episodeNum) {
-    if (!list.length) return null;
-    const byNum = list.filter((e) => e.episode === episodeNum);
+  function pickEpisode(records, S, E, seasonAuthoritative, isTv) {
+    const withPlayers = records.filter((r) => r.players && r.players.length);
+    if (!withPlayers.length) return null;
+    if (!isTv) {
+      const byNum2 = withPlayers.filter((r) => r.episode === E);
+      const exact2 = byNum2.filter((r) => r.season === S);
+      return exact2[0] || byNum2[0] || withPlayers[0];
+    }
+    const byNum = withPlayers.filter((r) => r.episode === E);
     if (!byNum.length) return null;
-    const bySeason = byNum.filter((e) => e.season === seasonPath || e.season === null);
-    return (bySeason.length ? bySeason : byNum)[0];
+    const exact = byNum.filter((r) => r.season === S);
+    if (exact.length) return exact[0];
+    if (seasonAuthoritative) return byNum[0];
+    return byNum[0];
+  }
+  function playerLabel(url) {
+    const u = String(url || "").toLowerCase();
+    if (u.indexOf("vidmoly") !== -1) return "VidMoly";
+    if (u.indexOf("voe") !== -1) return "VOE";
+    if (u.indexOf("streamtape") !== -1 || u.indexOf("stape") !== -1) return "Streamtape";
+    if (u.indexOf("sibnet") !== -1) return "Sibnet";
+    if (u.indexOf("sendvid") !== -1) return "SendVid";
+    if (u.indexOf("filemoon") !== -1 || u.indexOf("moonplayer") !== -1) return "FileMoon";
+    if (u.indexOf("uqload") !== -1) return "Uqload";
+    if (u.indexOf("dood") !== -1) return "Dood";
+    if (u.indexOf("mp4upload") !== -1) return "MP4Upload";
+    if (u.indexOf("oneupload") !== -1) return "OneUpload";
+    if (u.indexOf("ansembed") !== -1) return "Ansembed";
+    if (u.indexOf("mail.ru") !== -1) return "Mail.ru";
+    if (u.indexOf("voembed") !== -1) return "VoeEmbed";
+    const m = u.match(/^https?:\/\/([^/]+)/);
+    return m ? m[1].replace(/^www\./, "") : "Lecteur";
+  }
+  function playerRank(entry) {
+    const hay = ((entry.label || "") + " " + entry.url).toLowerCase();
+    for (let i = 0; i < PLAYER_ORDER.length; i++) {
+      if (hay.indexOf(PLAYER_ORDER[i]) !== -1) return i;
+    }
+    return 99;
   }
   function settingsLanguage() {
     const s = getScraperSettings() || {};
@@ -15454,6 +15636,7 @@ var __provider = (() => {
       const start = Date.now();
       const isTv = mediaType === "tv" || mediaType === "series";
       const deadline = start + TIMEOUTS.BUDGET;
+      const budgetLeft = () => Date.now() < deadline;
       const inputs = yield resolveSeasonEpisodeInputs(season, episode, tmdbId, {
         mediaType: isTv ? "tv" : "movie",
         startTime: start,
@@ -15487,125 +15670,151 @@ var __provider = (() => {
       const desiredLangs = !isTv || wantLang === "all" ? ["vostfr", "vf"] : [wantLang];
       const candidates = buildSlugCandidates(titles, S, isTv).slice(0, MAX_ATTEMPTS);
       console.log("[Fluneo] Slugs candidats: " + candidates.map((c) => c.slug).join(", "));
-      const budgetLeft = () => Date.now() < deadline;
       const tried = /* @__PURE__ */ new Set();
-      function loadAnime(slug, seasonPath, langHint) {
+      const fallbackByLang = /* @__PURE__ */ new Map();
+      function fetchPageInfo(url) {
         return __async(this, null, function* () {
-          if (tried.has(slug) || !budgetLeft()) return null;
-          tried.add(slug);
           try {
-            const html = yield fetchHtmlPartial(animeUrl(slug), { signal, timeout: TIMEOUTS.PAGE });
-            return {
-              slug,
-              seasonPath,
-              langHint,
-              entries: collectEntries(html),
-              langs: parseLanguageSlugs(html),
-              seasons: parseSeasonSlugs(html),
-              title: parseSeriesTitle(html, slug)
-            };
+            const html = yield fetchHtml(url, { signal });
+            return parsePage(html, url);
           } catch (e) {
-            if (e && e.isChallenge) throw e;
-            console.warn("[Fluneo] " + slug + ": " + (e && e.message));
+            if (!isAborted(signal)) {
+              console.warn("[Fluneo] " + url.replace(SITE.BASE_URL, "") + ": " + (e && e.message));
+            }
             return null;
           }
         });
       }
-      const hasWantedSeason = (page) => !isTv || !page.entries.length || page.entries.some((e) => e.season === S);
-      const pages = /* @__PURE__ */ new Map();
-      const queue = candidates.slice();
-      while (queue.length && pages.size < desiredLangs.length && budgetLeft()) {
-        const cand = queue.shift();
-        if (pages.has(cand.langHint)) continue;
-        let page = null;
-        try {
-          page = yield loadAnime(cand.slug, cand.seasonPath, cand.langHint);
-        } catch (e) {
-          if (isCfBlocked()) break;
-        }
-        if (!page) continue;
-        if (!hasWantedSeason(page)) {
-          const alt = page.seasons && page.seasons[S];
-          if (alt) {
-            try {
-              const altPage = yield loadAnime(alt, S, cand.langHint);
-              if (altPage && hasWantedSeason(altPage)) page = altPage;
-            } catch (e) {
-              if (isCfBlocked()) break;
+      function resolveCandidate(cand, lang) {
+        return __async(this, null, function* () {
+          const check = (info2) => {
+            const score = titleMatchScore(info2.meta, titles);
+            return score >= 1.2;
+          };
+          for (const n of epNumbers.slice(0, 3)) {
+            if (!budgetLeft() || isAborted(signal)) return null;
+            const url = episodeUrl(cand.slug, cand.seasonPath, n);
+            const info2 = yield fetchPageInfo(url);
+            if (!info2) {
+              if (isCfBlocked()) return null;
+              continue;
+            }
+            if (!info2.records.length && !info2.iframes.length) continue;
+            if (!check(info2)) {
+              if (!fallbackByLang.has(lang)) fallbackByLang.set(lang, { cand, info: info2, episode: n });
+              console.log("[Fluneo] Titre douteux pour " + cand.slug + ': "' + (info2.meta.title || info2.pageTitle || "?") + '"');
+              continue;
+            }
+            const hit = pickEpisode(info2.records, S, n, cand.seasonPath === S, isTv);
+            if (hit) return { cand, info: info2, episode: n, hit };
+            if (info2.iframes.length && (!isTv || n === E)) {
+              return { cand, info: info2, episode: n, hit: { season: null, episode: n, players: info2.iframes } };
             }
           }
-        }
-        if (hasWantedSeason(page)) pages.set(page.langHint, page);
-      }
-      for (const lang of desiredLangs) {
-        if (pages.has(lang) || !budgetLeft()) continue;
-        for (const src of Array.from(pages.values())) {
-          const info = src.langs && src.langs[lang];
-          if (!info || !info.slug) continue;
-          try {
-            const alt = yield loadAnime(info.slug, info.season || src.seasonPath || S, lang);
-            if (alt) {
-              pages.set(lang, alt);
-              break;
-            }
-          } catch (e) {
-            if (isCfBlocked()) break;
+          if (!budgetLeft() || isAborted(signal)) return null;
+          const info = yield fetchPageInfo(animeUrl(cand.slug));
+          if (!info || !info.records.length && !info.iframes.length) return null;
+          if (!check(info)) {
+            if (!fallbackByLang.has(lang)) fallbackByLang.set(lang, { cand, info, episode: E });
+            return null;
           }
-        }
-      }
-      const resolvedPages = [];
-      for (const [lang, page] of pages) {
-        let hit = null;
-        if (!isTv) {
-          hit = page.entries.filter((e) => e.embeds && e.embeds.length)[0] || null;
-        } else {
           for (const n of epNumbers) {
-            hit = pickEpisode(page.entries, S, n);
-            if (hit) break;
+            const hit = pickEpisode(info.records, S, n, cand.seasonPath === S, isTv);
+            if (hit) return { cand, info, episode: n, hit };
           }
-          if (!hit) {
-            for (const n of epNumbers) {
-              if (!budgetLeft()) break;
-              try {
-                const html = yield fetchHtmlPartial(episodeUrl(page.slug, S, n), { signal, timeout: TIMEOUTS.PAGE });
-                const picked = pickEpisode(collectEntries(html), S, n);
-                if (picked) {
-                  hit = picked;
-                  page.title = page.title || parseSeriesTitle(html, page.slug);
-                  break;
-                }
-              } catch (e) {
-                if (isCfBlocked()) break;
+          if (info.iframes.length) {
+            return { cand, info, episode: E, hit: { season: null, episode: E, players: info.iframes } };
+          }
+          const altSlug = info.seasons && info.seasons[S];
+          if (altSlug && !tried.has(altSlug) && budgetLeft()) {
+            tried.add(altSlug);
+            const alt = yield resolveCandidate({ slug: altSlug, seasonPath: S, langHint: lang }, lang);
+            if (alt) return alt;
+          }
+          return null;
+        });
+      }
+      function resolveLanguage(lang, hints) {
+        return __async(this, null, function* () {
+          const list = [];
+          for (const h of hints || []) if (h && h.slug) list.push(h);
+          for (const c of candidates) if (c.langHint === lang) list.push(c);
+          if (!list.length) for (const c of candidates) list.push(c);
+          for (const cand of list) {
+            if (!budgetLeft() || isAborted(signal)) break;
+            if (tried.has(cand.slug)) continue;
+            tried.add(cand.slug);
+            let res = null;
+            try {
+              res = yield resolveCandidate(cand, lang);
+            } catch (e) {
+              if (e && e.isChallenge) {
+                console.warn("[Fluneo] " + (e.message || "Cloudflare"));
+                break;
               }
             }
+            if (res) return res;
+            if (isCfBlocked()) break;
           }
-        }
-        if (hit) {
-          resolvedPages.push({
-            lang,
-            page,
-            embeds: hit.embeds,
-            episode: hit.episode != null ? hit.episode : E
-          });
-        }
+          return null;
+        });
       }
-      if (!resolvedPages.length) {
-        console.warn("[Fluneo] Aucune page exploitable (" + (isCfBlocked() ? "Cloudflare challenge" : "slugs/\xE9pisodes non trouv\xE9s") + ")");
+      const resolvedByLang = /* @__PURE__ */ new Map();
+      const firstLang = desiredLangs[0];
+      const first = yield resolveLanguage(firstLang, []);
+      if (first) resolvedByLang.set(firstLang, first);
+      for (const lang of desiredLangs.slice(1)) {
+        const hints = [];
+        for (const res of resolvedByLang.values()) {
+          const info = res.info;
+          const l = info.langs && info.langs[lang];
+          if (l && l.slug) hints.push({ slug: l.slug, seasonPath: res.cand.seasonPath, langHint: lang });
+          const s = info.seasons && info.seasons[S];
+          if (s) hints.push({ slug: s, seasonPath: S, langHint: lang });
+        }
+        for (const res of resolvedByLang.values()) {
+          const slug = res.cand.slug;
+          if (slug.slice(-3) !== "-vf") hints.push({ slug: slug + "-vf", seasonPath: res.cand.seasonPath, langHint: lang });
+        }
+        if (!budgetLeft() || isAborted(signal)) break;
+        const r = yield resolveLanguage(lang, hints);
+        if (r) resolvedByLang.set(lang, r);
+      }
+      for (const lang of desiredLangs) {
+        if (resolvedByLang.has(lang)) continue;
+        const fb = fallbackByLang.get(lang);
+        if (!fb) continue;
+        const hit = pickEpisode(fb.info.records, S, fb.episode, true, isTv) || (fb.info.iframes.length ? { season: null, episode: fb.episode, players: fb.info.iframes } : null);
+        if (hit) resolvedByLang.set(lang, { cand: fb.cand, info: fb.info, episode: fb.episode, hit });
+      }
+      if (!resolvedByLang.size) {
+        console.warn("[Fluneo] Aucune page exploitable (" + (isCfBlocked() ? "acc\xE8s bloqu\xE9" : "slugs/\xE9pisodes non trouv\xE9s") + ")");
         return [];
       }
-      const seriesTitle = resolvedPages[0].page.title || "";
+      const resolvedPages = [];
+      for (const [lang, res] of resolvedByLang) {
+        resolvedPages.push({
+          lang,
+          page: res.info,
+          embeds: res.hit.players,
+          episode: res.episode != null ? res.episode : E
+        });
+      }
+      const firstPage = resolvedPages[0].page;
+      const seriesTitle = firstPage.meta && firstPage.meta.title || firstPage.pageTitle || "";
       const jobs = [];
       const seenPlayers = /* @__PURE__ */ new Set();
       for (const rp of resolvedPages) {
-        for (const emb of rp.embeds) {
+        const sorted = rp.embeds.slice().sort((a, b) => playerRank(a) - playerRank(b));
+        for (const emb of sorted) {
           const label = playerLabel(emb.url);
-          const key = rp.lang + "|" + label + "|" + emb.url;
+          const key = rp.lang + "|" + emb.url;
           if (seenPlayers.has(key)) continue;
           seenPlayers.add(key);
           jobs.push({ lang: rp.lang, page: rp.page, episode: rp.episode, emb, label });
         }
       }
-      console.log("[Fluneo] " + jobs.length + " lecteur(s) \xE0 r\xE9soudre (" + Array.from(pages.keys()).join("+") + ", " + tried.size + " page(s))");
+      console.log("[Fluneo] " + jobs.length + " lecteur(s) \xE0 r\xE9soudre (" + Array.from(resolvedByLang.keys()).join("+") + ", " + tried.size + " slug(s))");
       const langLabel = (lang) => lang === "vf" ? "VF" : "VOSTFR";
       const byLangJobs = /* @__PURE__ */ new Map();
       for (const job of jobs) {
@@ -15730,27 +15939,44 @@ var __provider = (() => {
       init_resolvers();
       module.exports = {
         getStreams: createProvider("Fluneo", extractStreams),
-        // UI de réglages — NuvioMobile. Le cookie est le SEUL moyen de passer le
-        // challenge Cloudflare managé du site (client HTTP non-navigateur).
+        // UI de réglages — NuvioMobile.
+        // myfluneo.eu est protégé par Cloudflare sur TOUT le domaine : le plugin
+        // passe par un lecteur web (r.jina.ai) par défaut. Un cookie cf_clearance
+        // permet d'utiliser la voie directe quand il est valide.
         onSettings: createSettingsLayout([
           { type: "header", label: "Fluneo" },
           {
             type: "info",
-            label: "myfluneo.eu est prot\xE9g\xE9 par Cloudflare : sans cookie, les pages sont refus\xE9es (0 flux). Copiez le cookie cf_clearance depuis votre navigateur (m\xEAme Wi-Fi que l'appareil)."
+            label: "myfluneo.eu est prot\xE9g\xE9 par Cloudflare : le plugin lit le site via un lecteur web (r.jina.ai) par d\xE9faut. Vous pouvez aussi fournir un cookie cf_clearance pour utiliser la voie directe."
+          },
+          {
+            type: "toggle",
+            key: "reader",
+            label: "Repli lecteur web (r.jina.ai)",
+            description: "Activ\xE9 : si le site r\xE9pond \xAB Cloudflare challenge \xBB (ou sans cookie), la page est lue via r.jina.ai. D\xE9sactivez-le pour interdire tout appel \xE0 ce service tiers.",
+            defaultValue: true
+          },
+          {
+            type: "text",
+            key: "readerKey",
+            label: "Cl\xE9 API du lecteur (optionnel)",
+            description: "Jeton r.jina.ai (Bearer) pour augmenter le quota de requ\xEAtes.",
+            placeholder: "jina_...",
+            isPassword: true
           },
           {
             type: "text",
             key: "cfClearance",
-            label: "Cookie cf_clearance",
-            description: "Valeur du cookie cf_clearance (ou la ligne Cookie compl\xE8te). Expire au bout de quelques heures.",
+            label: "Cookie cf_clearance (optionnel)",
+            description: "Valeur du cookie cf_clearance (ou la ligne Cookie compl\xE8te). Voie directe plus rapide, expire en quelques heures.",
             placeholder: "cf_clearance=...",
             isPassword: true
           },
           {
             type: "text",
             key: "userAgent",
-            label: "User-Agent du navigateur",
-            description: "\xC0 renseigner si Cloudflare refuse le cookie : doit \xEAtre EXACTEMENT le m\xEAme UA que le navigateur qui a obtenu le cookie.",
+            label: "User-Agent du navigateur (optionnel)",
+            description: "\xC0 renseigner avec le cookie : doit \xEAtre EXACTEMENT le m\xEAme UA que le navigateur qui a obtenu le cookie.",
             placeholder: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ..."
           },
           {
@@ -15765,7 +15991,7 @@ var __provider = (() => {
               { label: "VOSTFR uniquement", value: "vostfr" }
             ]
           },
-          { type: "info", label: "Astuce : le cookie se renouvelle en rechargeant le site dans le navigateur." }
+          { type: "info", label: "Le lecteur web lit la page comme un navigateur : il contourne le challenge sans cookie. Les URL des pages lues sont envoy\xE9es \xE0 r.jina.ai." }
         ])
       };
     }

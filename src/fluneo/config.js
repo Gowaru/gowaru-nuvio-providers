@@ -1,23 +1,30 @@
 /**
  * Configuration Fluneo (myfluneo.eu)
  *
- * Diagnostic live 2026-11 (HTML réel récupéré via un navigateur) :
- *  - Site Next.js App Router, une seule saison par slug.
- *  - Slugs : `dandadan` (VOSTFR), `dandadan-vf` (VF), `dandadan-2` (S2),
- *    `dandadan-2-vf` (S2 VF). Chaque page anime ne liste QUE sa saison.
- *  - Épisodes  : /anime/{slug}/saison-{S}/episode-{E}
- *    Les longues séries gardent une saison 1 « absolue » (One Piece :
- *    /anime/one-piece/saison-1/episode-1000).
- *  - Pas d'API de recherche : le header cherche en client-side sur un
- *    catalogue statique. /api/* est bloqué par une règle WAF.
- *  - Le lecteur n'est PAS nécessaire : le payload RSC de la page contient
- *    `embeds_json` = {"LECTEUR myTV": vidmoly, "LECTEUR VOE": voe.sx,
- *    "LECTEUR Stape": streamtape} pour chaque épisode. Un iframe
- *    `/embed-player?v=<base64>` sert de repli quand il est rendu.
- *  - Cloudflare : challenge managé (cf-mitigated: challenge) sur TOUT le
- *    domaine, y compris robots.txt/sitemap, pour tout client non-navigateur.
- *    Un cookie `cf_clearance` (copié du navigateur, même IP + même UA) est
- *    le seul moyen d'accès pour un client HTTP.
+ * Diagnostic live 2026-12 :
+ *  - Tout le domaine (pages, /api, /_next/static, /storage) est derrière un
+ *    challenge Cloudflare managé (403 `cf-mitigated: challenge`) pour tout
+ *    client non-navigateur : un `fetch` direct ne peut JAMAIS lire le site
+ *    sans cookie `cf_clearance` valide de l'utilisateur.
+ *  - Repli obligatoire : un lecteur web (r.jina.ai) qui exécute le JS et rend
+ *    le HTML complet (`X-Return-Format: html`). Le payload RSC (Next.js)
+ *    reste dans les `<script>self.__next_f.push([1,"…"])</script>`.
+ *  - Site Next.js App Router, une seule saison par slug. Slugs : `dandadan`
+ *    (VOSTFR), `dandadan-vf` (VF), `dandadan-2` (S2), `dandadan-2-vf` (S2 VF).
+ *  - Épisodes : /anime/{slug}/saison-{S}/episode-{E}. La page épisode rend
+ *    l'épisode demandé EN TÊTE du payload : c'est la page à lire (elle donne
+ *    aussi tous les autres épisodes de la fiche).
+ *  - Chaque enregistrement d'épisode du payload porte :
+ *      season_number, episode_number, url (lecteur), embeds_json (parfois
+ *      null, parfois absent) → les deux sources doivent être lues.
+ *    Le `season_number` de la base est propre à la fiche (toujours 1 sur un
+ *    slug `-2`) : il ne correspond PAS à la saison TMDB.
+ *  - Les longues séries (One Piece : 1 180 épisodes) font > 1 Mo : le lecteur
+ *    du runtime coupe à 1 MiB. L'épisode demandé étant rendu en premier, le
+ *    préfixe suffit ; la page fiche, elle, est inutilisable (épisodes après
+ *    1,4 Mo).
+ *  - Les liens `.mkv` servis sous myfluneo.eu/storage sont derrière le même
+ *    challenge Cloudflare → injouables sans navigateur : ils sont ignorés.
  */
 
 export const SITE = {
@@ -25,24 +32,31 @@ export const SITE = {
   DOMAIN: 'myfluneo.eu',
 };
 
+export const READER = {
+  // Lecteur web : rend le HTML après exécution du JS (passe le challenge).
+  BASE: 'https://r.jina.ai/',
+  // true = repli automatique quand le fetch direct est bloqué.
+  ENABLED: true,
+};
+
 export const TIMEOUTS = {
-  PAGE: 12000,          // page anime / épisode
-  STREAM: 7000,         // résolution d'un lecteur (Mobile/Node ; TV = OkHttp 30 s)
-  RESOLVE_BUDGET: 15000, // borne du lot de résolution, vérifiée job par job sur TV
-  BUDGET: 42000,        // budget global (plugin 60 s Mobile / 120 s TV)
+  PAGE: 12000,           // page directe (avec cookie)
+  READER: 25000,         // page via le lecteur web
+  STREAM: 7000,          // résolution d'un lecteur
+  RESOLVE_BUDGET: 15000, // borne du lot de résolution
+  BUDGET: 42000,         // budget global (plugin 60 s Mobile / 120 s TV)
 };
 
 export const LIMITS = {
-  MAX_SLUG_ATTEMPTS: 12, // pages testées pour trouver le bon slug
+  MAX_SLUG_ATTEMPTS: 12,
   MAX_STREAMS: 12,
-  MAX_RESOLVE: 4,    // résolutions simultanées : 2 lecteurs × 2 langues (Mobile)
-  MAX_RESOLVE_TV: 2, // TV : fetch bloquant (30 s/requête) → 1 lecteur par langue
+  MAX_RESOLVE: 4,
+  MAX_RESOLVE_TV: 2,
   MAX_PAGE_CACHE: 40,
 };
 
-// Ordre = latence mesurée sur le site (2026-11) : vidmoly ~0,8 s,
-// streamtape ~0,6 s, VOE ~3,3 s. Les deux plus rapides d'abord → le quota
-// « 1 flux par langue » est atteint en ~1 s ; VOE reste en repli.
+// Ordre = latence mesurée sur le site : vidmoly ~0,8 s, streamtape ~0,6 s,
+// VOE ~3,3 s. Les deux plus rapides d'abord.
 export const PLAYER_ORDER = [
   'mytv', 'vidmoly', 'stape', 'streamtape', 'voe', 'sibnet', 'sendvid',
   'filemoon', 'uqload', 'dood', 'oneupload', 'mp4upload', 'ansembed', 'lecteurvideo',
