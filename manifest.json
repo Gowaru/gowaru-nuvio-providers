@@ -269,8 +269,8 @@
     {
       "id": "fluneo",
       "name": "Fluneo",
-      "description": "Anime VF et VOSTFR sur myfluneo.eu (lecteurs vidmoly/VOE/streamtape, saisons et VF par slug, réglages cookie Cloudflare — Mobile uniquement).",
-      "version": "1.0.0",
+      "description": "Anime VF et VOSTFR sur myfluneo.eu. Le site est entièrement protégé par Cloudflare : lecture via un lecteur web (r.jina.ai) par défaut, ou cookie cf_clearance optionnel. Saisons, VF/VOSTFR et lecteurs (vidmoly/VOE/streamtape) lus dans le payload RSC.",
+      "version": "1.1.0",
       "hasSettings": true,
       "author": "Gowaru",
       "supportedTypes": [

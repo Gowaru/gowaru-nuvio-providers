@@ -1,23 +1,3436 @@
 /**
  * animesultra - Built from src/animesultra/
- * Generated: 2026-12-13T16:33:39.114619064Z
+ * Generated: 2026-12-14T21:38:40.715320678Z
  */
-var __provider=(()=>{var At=Object.defineProperty,Tt=Object.defineProperties;var $t=Object.getOwnPropertyDescriptors;var se=Object.getOwnPropertySymbols;var Ie=Object.prototype.hasOwnProperty,Le=Object.prototype.propertyIsEnumerable;var Ue=(e,t,n)=>t in e?At(e,t,{enumerable:!0,configurable:!0,writable:!0,value:n}):e[t]=n,E=(e,t)=>{for(var n in t||(t={}))Ie.call(t,n)&&Ue(e,n,t[n]);if(se)for(var n of se(t))Le.call(t,n)&&Ue(e,n,t[n]);return e},M=(e,t)=>Tt(e,$t(t));var Et=(e=>typeof require!="undefined"?require:typeof Proxy!="undefined"?new Proxy(e,{get:(t,n)=>(typeof require!="undefined"?require:t)[n]}):e)(function(e){if(typeof require!="undefined")return require.apply(this,arguments);throw Error('Dynamic require of "'+e+'" is not supported')});var Ne=(e,t)=>{var n={};for(var r in e)Ie.call(e,r)&&t.indexOf(r)<0&&(n[r]=e[r]);if(e!=null&&se)for(var r of se(e))t.indexOf(r)<0&&Le.call(e,r)&&(n[r]=e[r]);return n};var V=(e,t)=>()=>(e&&(t=e(e=0)),t);var Ct=(e,t)=>()=>(t||e((t={exports:{}}).exports,t),t.exports);var v=(e,t,n)=>new Promise((r,s)=>{var i=c=>{try{l(n.next(c))}catch(a){s(a)}},o=c=>{try{l(n.throw(c))}catch(a){s(a)}},l=c=>c.done?r(c.value):Promise.resolve(c.value).then(i,o);l((n=n.apply(e,t)).next())});function Pe(e){let t=Number(e)>0?Number(e):0;if(xt)return new Promise(r=>setTimeout(r,t));let n=Date.now()+t;return new Promise(r=>{let s=()=>Date.now()>=n?r():Promise.resolve().then(s);s()})}function Rt(){try{if(typeof globalThis!="undefined"&&globalThis.SCRAPER_SETTINGS&&typeof globalThis.SCRAPER_SETTINGS=="object")return globalThis.SCRAPER_SETTINGS}catch(e){}return{}}function Fe(){let e=Rt(),t=typeof e.turnstileApiKey=="string"?e.turnstileApiKey.trim():"",n=(typeof e.turnstileService=="string"?e.turnstileService:"capsolver").toLowerCase();return{enabled:(e.turnstileEnabled===!0||e.turnstileEnabled==="true")&&t.length>0,service:n,apiKey:t}}function He(){return Fe().enabled}function _t(e){let t=String(e||""),n=[/data-sitekey=["']([^"']+)["']/,/turnstile\.render\([^)]*?sitekey\s*:\s*["']([^"']+)["']/,/sitekey\s*:\s*["']([^"']+)["']/];for(let r of n){let s=t.match(r);if(s&&s[1])return s[1]}return null}function Oe(e,t,n){return v(this,null,function*(){try{let r=yield fetch(e,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(t),signal:typeof AbortSignal!="undefined"&&AbortSignal.timeout?AbortSignal.timeout(n):void 0});if(!r)return null;let s=yield r.json().catch(()=>null);return s&&typeof s=="object"?s:null}catch(r){return null}})}function qe(e,t){return v(this,null,function*(){try{let n=yield fetch(e,{headers:{Accept:"application/json"},signal:typeof AbortSignal!="undefined"&&AbortSignal.timeout?AbortSignal.timeout(t):void 0});if(!n)return null;let r=yield n.json().catch(()=>null);return r&&typeof r=="object"?r:null}catch(n){return null}})}function Mt(e,t,n,r){return v(this,null,function*(){let s=yield Oe("https://api.capsolver.com/createTask",{clientKey:e,task:{type:"AntiTurnstileTaskProxyLess",websiteURL:t,websiteKey:n}},8e3);if(!s||s.errorId||!s.taskId)return s&&s.errorCode&&console.warn(`[Turnstile] CapSolver refus: ${s.errorCode}`),null;for(;Date.now()<r;){yield Pe(2500);let i=yield Oe("https://api.capsolver.com/getTaskResult",{clientKey:e,taskId:s.taskId},8e3);if(i){if(i.status==="ready"&&i.solution&&i.solution.token)return i.solution.token;if(i.errorId)return i.errorCode&&console.warn(`[Turnstile] CapSolver erreur: ${i.errorCode}`),null}}return null})}function kt(e,t,n,r){return v(this,null,function*(){let s=`key=${encodeURIComponent(e)}&method=turnstile&sitekey=${encodeURIComponent(n)}&pageurl=${encodeURIComponent(t)}&json=1`,i=yield qe(`https://2captcha.com/in.php?${s}`,8e3);if(!i||i.status!==1||!i.request)return i&&i.request&&console.warn(`[Turnstile] 2Captcha refus: ${i.request}`),null;for(;Date.now()<r;){yield Pe(2500);let o=yield qe(`https://2captcha.com/res.php?key=${encodeURIComponent(e)}&action=get&id=${encodeURIComponent(i.request)}&json=1`,8e3);if(o){if(o.status===1&&typeof o.request=="string")return o.request;if(o.request&&o.request!=="CAPCHA_NOT_READY")return console.warn(`[Turnstile] 2Captcha erreur: ${o.request}`),null}}return null})}function je(){return v(this,arguments,function*({pageUrl:e,sitekey:t,html:n,budgetMs:r}={}){let s=Fe();if(!s.enabled||!e||typeof e!="string")return null;let i=t||_t(n);if(!i)return console.warn("[Turnstile] Sitekey introuvable dans la page embed"),null;let o=Number(r)>0?Number(r):12e3,l=Date.now()+o;try{let c=s.service==="2captcha"?yield kt(s.apiKey,e,i,l):yield Mt(s.apiKey,e,i,l);return c?console.log("[Turnstile] Challenge r\xE9solu par le solveur configur\xE9"):console.warn("[Turnstile] Solveur: pas de token dans le budget imparti"),c||null}catch(c){return null}})}var xt,Be=V(()=>{xt=typeof setTimeout=="function"});function It(e){return typeof e=="string"&&e.endsWith(Ye)}function Ze(e,t){let n="";try{n=e&&e.headers&&typeof e.headers.get=="function"&&e.headers.get("content-type")||""}catch(s){n=""}return/html/i.test(n)?!0:!n||/text\/plain/i.test(n)?/^\s*<(!doctype|html|\?xml|head|body)/i.test(t||""):!1}function Nt(e,t){return typeof t!="string"||t.length<Lt||!Ze(e,t)||!/<html[\s>]/i.test(t)?!1:!/<\/html\s*>/i.test(t)}function et(e){let t=Number(e)>0?Number(e):0;if(K)return new Promise(s=>{setTimeout(s,t)});let n=Math.min(t,Pt);n<t&&console.warn(`[sleep] NuvioTV: spin plafonn\xE9 \xE0 ${n}ms (demand\xE9 ${t}ms)`);let r=Date.now()+n;return new Promise(s=>{let i=()=>Date.now()>=r?s():Promise.resolve().then(i);i()})}function Ft(e){let t=Array.isArray(e)?e:[],n=new Set,r=[];for(let s of t){if(!s)continue;let i=s.url;if(typeof i=="string"){if(!i||i.includes("[object"))continue;let o=`${i}|${String(s.language||"").toUpperCase()}`;if(n.has(o))continue;n.add(o)}r.push(s)}return r}function tt(e,t,n={}){let r=Kt(`NUVIO_TIMEOUT_${e.toUpperCase().replace(/[^a-z0-9]/g,"_")}`,n.timeout||Dt),s=n.quality||{includeCodec:!0,includeFps:!1},i=n.maxStreams||Ut;return function(m,p,y,u){return v(this,arguments,function*(l,c,a,f,d={}){let g=c==="movie"?"":` S${a}E${f}`,h=`${e} ${c} ${l}${g}`,w=d&&d.signal?d.signal:null,{signal:b}=Ht(w);if(j(b))return[];let T=Date.now();console.log(`[${e}] Request: ${h} (build ${Ot})`);try{let S=yield G(t(l,c,a,f,{signal:b}),r,h),A=T+Math.max(5e3,r-5e3),D=Ft(S).slice(0,i*2),_=yield hn(D,M(E({},s),{budgetDeadline:A}));if(n.probePlayable&&!we({budgetDeadline:A})){let q=Number(n.maxProbes)>0?Number(n.maxProbes):6,k=_.slice(0,q),U=_.slice(q);_=(yield Promise.all(k.map(R=>v(null,null,function*(){if(!R||!R.url)return null;let x=yield jn(R.url,R.headers,{timeoutMs:n.probeTimeout||5e3});return x==="dead"?(console.log(`[${e}] \u2717 Flux injouable \xE9cart\xE9 : ${String(R.url).slice(0,60)}\u2026`),null):{stream:R,verdict:x}})))).filter(Boolean).sort((R,x)=>(R.verdict==="ok"?0:1)-(x.verdict==="ok"?0:1)).map(R=>R.stream).concat(U)}let I=Date.now()-T;return console.log(`[${e}] Done: ${_.length} streams in ${I}ms`),_.slice(0,i)}catch(S){return S&&S.message&&S.message.includes("[Timeout]")?console.warn(`[${e}] ${S.message}`):S&&S.name==="AbortError"?console.warn(`[${e}] Request aborted: ${h}`):console.error(`[${e}] Error:`,S&&S.message||S),[]}})}}function nt(){try{if(typeof globalThis!="undefined"&&globalThis.SCRAPER_SETTINGS&&typeof globalThis.SCRAPER_SETTINGS=="object")return globalThis.SCRAPER_SETTINGS}catch(e){}return{}}function rt(e){let t=Array.isArray(e)?e:[];return function(){return v(this,null,function*(){return t})}}function Ht(e){let t=st(),n=t?t.signal:e;if(t&&e&&!e.aborted)try{typeof e.addEventListener=="function"&&e.addEventListener("abort",function(){try{t.abort()}catch(r){}})}catch(r){}return{signal:n,controller:t}}function Bt(e){if(!e||typeof e!="object")return e;let t={};for(let n of Object.keys(e)){let r=String(n).trim();if(!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(r)){console.warn(`[headers] nom d'en-t\xEAte invalide ignor\xE9: ${JSON.stringify(r).slice(0,60)}`);continue}let s=e[n];if(s==null)continue;let i=String(s);if(/[\r\n]/.test(i)){console.warn(`[headers] valeur d'en-t\xEAte avec saut de ligne ignor\xE9e: ${r}`);continue}let o=jt[r.toLowerCase()];t[o||r]=i}return t}function Vt(e){return typeof e!="string"||!e?e:e.replace(/[\u0080-\uFFFF\s]/g,t=>encodeURIComponent(t))}function zt(e){if(!e||e<=0)return null;let t=e/(1024*1024*1024);if(t>=1)return`${Math.round(t*10)/10} GB`;let n=e/(1024*1024);if(n>=1)return`${Math.round(n*10)/10} MB`;let r=e/1024;return`${Math.round(r)} KB`}function Jt(n){return v(this,arguments,function*(e,t={}){if(!e||!K)return null;try{let r=yield C(e,{method:"HEAD",headers:t,timeout:5e3});if(!r||!r.ok)return null;let s=Se(r.headers,"content-length");if(!s)return null;let i=Number(s);return!Number.isFinite(i)||i<=0?null:zt(i)}catch(r){return null}})}function Ae(e,t){return Date.now()-(e||0)>(t||Wt)}function st(){try{if(typeof AbortController!="undefined")return new AbortController}catch(e){}return null}function j(e){return e&&(typeof e.aborted=="boolean"?e.aborted:!1)}function Kt(e,t){try{if(typeof process!="undefined"&&process.env&&process.env[e]){let n=parseInt(process.env[e],10);return isNaN(n)?t:n}}catch(n){}return t}function G(e,t,n="Operation"){return v(this,null,function*(){if(!t||t<=0||!K)return e;let r,s=new Promise((i,o)=>{r=setTimeout(()=>o(new Error(`[Timeout] ${n} exceeded ${t}ms`)),t)});try{return yield Promise.race([e,s])}finally{clearTimeout(r)}})}function H(e){if(!e||typeof e!="string")return!0;let t=e.toLowerCase();return t.includes("test-videos.co.uk")||t.includes("big_buck_bunny")||t.includes("bigbuckbunny")||t.includes("sample-videos.com")||t.includes("example.com")||t.includes("localhost")||t.includes("/troll/master.m3u8")}function Gt(e){if(!e||typeof e!="string")return!1;let t=e.toLowerCase();return H(t)?!1:/\.(mp4|m3u8|mkv|webm|mpd)(\?.*)?$/.test(t)||t.includes("/hls2/")||t.includes("/master.m3u8")}function it(e){if(!Number.isFinite(e)||e<=0)return ae;let t=oe[0],n=Math.abs(e-t);for(let r of oe){let s=Math.abs(e-r);s<n&&(n=s,t=r)}return t}function F(e){let t=String(e||"").trim().toLowerCase();if(!t)return`${ae}p`;if(t==="4k"||t==="uhd"||t.includes("2160"))return"2160p";if(t.includes("fhd")||t.includes("fullhd")||t.includes("1080"))return"1080p";if(t.includes("hd")||t.includes("720"))return"720p";let n=t.match(/(\d{3,4})\s*p?/i);return n?`${it(Number(n[1]))}p`:`${ae}p`}function Qt(e){if(!e||typeof e!="string")return{video:null,audio:null};let t=e.split(",").map(s=>s.trim()),n=null,r=null;for(let s of t){let i=s.split(".")[0].toLowerCase(),o=Xt[i];o&&(["H.264","H.265","AV1","VP9"].includes(o)?n||(n={codec:o,raw:s}):["AAC","AC3","EAC3","Opus"].includes(o)&&(r||(r={codec:o,raw:s})))}return{video:n,audio:r}}function Zt(e){let t=ot.get(e);return t&&Date.now()-t.ts<Yt?t.data:null}function en(e,t){ot.set(e,{data:t,ts:Date.now()})}function nn(e){let t=W.get(e);return t&&Date.now()-t.ts<tn?t.data:null}function rn(e,t){if(W.size>=300){let n=Math.ceil(60),r=[...W.entries()].sort((s,i)=>s[1].ts-i[1].ts).slice(0,n);for(let[s]of r)W.delete(s)}W.set(e,{data:t,ts:Date.now()})}function ce(e){let n=F(e).toLowerCase().match(/(\d{3,4})p/),r=n?Number(n[1]):ae,s=it(r);return oe.length-1-oe.indexOf(s)}function sn(e,t,n,r){let s=[],i=F(t);return i&&!(e||"").includes(i)&&s.push(i),n&&n!=="H.264"&&s.push(n),r&&r>30&&s.push(`${r}fps`),s.length===0?e:`${e} [${s.join(" ")}]`}function ye(e){if(!e||typeof e!="string")return null;let t=e.toLowerCase();return t.includes(".m3u8")||t.includes("/hls/")||t.includes("/hls2/")||t.includes("master.m3u8")||t.includes("playlist.m3u8")?"hls":t.includes(".mpd")?"dash":/[?&]format=hls\b/.test(t)||/\/v1\/(anime|tv|movie)\?/.test(t)?"hls":t.includes(".mp4")?"mp4":t.includes(".mkv")?"mkv":t.includes(".webm")?"webm":t.includes(".ts")&&!t.includes("test")&&!t.includes("textures")?"hls":null}function on(e){let t=F(e.quality||"HD"),n=[t];if(e.codec){let r=String(e.codec).toUpperCase();r&&!t.toUpperCase().includes(r)&&n.push(r)}if(e.audioCodec){let r=String(e.audioCodec).toUpperCase();r&&!n.some(s=>s.toUpperCase()===r)&&n.push(r)}return n.join(" ")}function an(e,t){if(!e)return e;let n=[];return t.codec&&n.push(String(t.codec).toUpperCase()),t.audioCodec&&n.push(String(t.audioCodec).toUpperCase()),n.length===0?e:`${e} ${n.join(" ")}`}function cn(e){if(!e)return null;let t=String(e).trim().toUpperCase();return t?ze[t]?ze[t]:t.toLowerCase():null}function Je(e){if(e.language)return e.language;let n=(e.name||"").match(/\((\w+)\)/);if(n){let r=n[1].toUpperCase();if(["VF","VOSTFR","VO","VOSTF","VOA","VOST"].includes(r))return r}return null}function We(n){return v(this,arguments,function*(e,t={}){var y,u,g,h,w,b,T;if(!e||!e.url||typeof e.url!="string")return[];let r=e.url,s=r.toLowerCase();if(!s.includes(".m3u8")&&!s.includes("/hls/"))return[M(E({},e),{quality:F(e.quality||"HD"),type:ye(r)})];let i=r;if(!t.forceRefresh){let S=Zt(i);if(S)return S}let o=null;try{o=yield G(C(r,{headers:e.headers||{},timeout:t.manifestTimeout||12e3}),t.manifestTimeout||12e3,"manifest-parse")}catch(S){o=null}if(!o)return[M(E({},e),{quality:F(e.quality||"HD"),type:"hls"})];let l=null;try{l=yield G(o.text(),t.manifestTimeout||12e3,"manifest-body")}catch(S){l=null}if(!l)return[M(E({},e),{quality:F(e.quality||"HD"),type:"hls"})];if(o.truncated||It(l))return[M(E({},e),{quality:F(e.quality||"HD"),type:"hls"})];if(!/#EXT-X-STREAM-INF/i.test(l))return[M(E({},e),{quality:F(e.quality||"HD"),type:"hls"})];let c=l.split(/\r?\n/).map(S=>S.trim()).filter(Boolean),a=[];for(let S=0;S<c.length;S++){let A=c[S];if(!A.startsWith("#EXT-X-STREAM-INF:"))continue;let $=c[S+1];if(!$||$.startsWith("#"))continue;let D=(y=A.match(/RESOLUTION=\d+x(\d+)/i))==null?void 0:y[1],_=(u=A.match(/FRAME-RATE=([0-9.]+)/i))==null?void 0:u[1],I=(g=A.match(/BANDWIDTH=(\d+)/i))==null?void 0:g[1],q=(h=A.match(/CODECS="([^"]+)"/i))==null?void 0:h[1],k=D?`${D}p`:null;if(!k&&I){let x=Number(I);x>=8e6?k="2160p":x>=5e6?k="1080p":x>=25e5?k="720p":x>=12e5?k="480p":k="360p"}!k&&_&&(k=`${F(e.quality||"HD")}`);let U=Qt(q),L=_?Math.round(parseFloat(_)):null,R=$;try{let x=new URL($,r),O=new URL(r).search,N=!/^[a-z][a-z0-9+.-]*:/i.test($)&&!$.includes("/")&&!$.includes("?"),B=/[?&](t|s|e|h|f|hash|token|sig|signature|expires|exp)=/i.test(O);if(/(vidzy|fsvid)/i.test(r)&&/\/master\.m3u8$/i.test(new URL(r).pathname)&&/^index\.m3u8$/i.test($)&&!/#EXT-X-MEDIA/i.test(l)||(O&&N&&B&&(x.search=O),R=x.toString(),R.split("#")[0]===r.split("#")[0]))continue}catch(x){}a.push(M(E({},e),{url:R,quality:F(k||e.quality||"HD"),type:"hls",codec:((w=U.video)==null?void 0:w.codec)||null,audioCodec:((b=U.audio)==null?void 0:b.codec)||null,fps:L,bandwidth:I?parseInt(I):null,title:sn(e.title||e.name||"Stream",k||e.quality||"HD",t.includeCodec!==!1?(T=U.video)==null?void 0:T.codec:null,t.includeFps!==!1?L:null)}))}if(a.length===0)return[M(E({},e),{quality:F(e.quality||"HD"),type:"hls"})];let f=[],d=new Set;for(let S of a)d.has(S.url)||(d.add(S.url),f.push(S));f.sort((S,A)=>ce(A.quality)-ce(S.quality));let m=t.maxVariants||f.length,p=f.slice(0,m);return en(i,p),p})}function ln(e,t){if(!t||!e.length)return e;let n=t.toUpperCase();return e.some(s=>{var i;return((i=s.codec)==null?void 0:i.toUpperCase())===n})?e.filter(s=>{var i;return((i=s.codec)==null?void 0:i.toUpperCase())===n}):e}function un(e){return[...e].sort((t,n)=>{let r=ce(n.quality)-ce(t.quality);if(r!==0)return r;if(t.codec&&n.codec){let s=i=>Ve.indexOf(i)>=0?Ve.indexOf(i):99;return s(t.codec)-s(n.codec)}return 0})}function we(e){let t=Number(e&&e.budgetDeadline);return t>0&&Date.now()>t}function hn(n){return v(this,arguments,function*(e,t={}){let r=Array.isArray(e)?e:[],s=[],i=Number(t.maxManifestFetches)>0?Number(t.maxManifestFetches):K?fn:pn,o=t.skipManifestExpansion===!0,l=0,c=yield Promise.allSettled(r.map(u=>{let h=(u&&typeof u.url=="string"?u.url:"").toLowerCase();return h.includes(".m3u8")||h.includes("/hls/")?o||we(t)||l>=i?Promise.resolve([M(E({},u),{quality:F(u&&u.quality||"HD"),type:"hls"})]):(l++,We(u,t)):We(u,t)}));for(let u=0;u<c.length;u++){let g=c[u],h=r[u];if(g.status==="fulfilled")for(let w of g.value)s.push(w);else h&&s.push(M(E({},h),{quality:F(h.quality||"HD"),type:ye(h.url)}))}let a=[],f=new Set;for(let u of s){if(!(u!=null&&u.url)||H(u.url))continue;let g=u.language||Je(u)||"",h=`${u.url}|${String(g).toUpperCase()}`;f.has(h)||(f.add(h),a.push(u))}let d=un(a);d=d.map(u=>{let g=Je(u)||u.language||null,h=cn(g),w=u.title||u.name,b=u.title;g&&h&&w&&String(g).toUpperCase()!==h.toUpperCase()&&!w.toUpperCase().includes(String(g).toUpperCase())&&(b=`${w} [${String(g).toUpperCase()}]`);let T=on(u),S=u.name||w||null;return M(E(E(E(E(E({},u),b!==u.title?{title:b}:{}),S&&S!==u.name?{name:S}:{}),b||!S?{}:{title:S}),T!==u.quality?{quality:T}:{}),{type:u.type||ye(u.url),language:h})});let m=/\.(mp4|mkv|webm)(\?.*)?$/i,y=t.sizeProbe!==!1&&!we(t)?d.filter(u=>!u.size&&u.url&&m.test(u.url)).slice(0,K?dn:mn):[];if(y.length>0){let u=yield Promise.allSettled(y.map(g=>Jt(g.url,g.headers)));for(let g=0;g<y.length;g++){let h=u[g].status==="fulfilled"?u[g].value:null;h&&(y[g].size=an(h,y[g]))}}return t.preferredCodec?ln(d,t.preferredCodec):d})}function C(n){return v(this,arguments,function*(e,t={}){let r=Date.now(),s=15e3,i=(t.method||"GET").toUpperCase(),o="";if(t.headers&&typeof t.headers=="object"){let a=Object.keys(t.headers).sort();a.length&&(o="|"+a.map(f=>`${f.toLowerCase()}=${String(t.headers[f]).slice(0,80)}`).join("&"))}let l=i+"|"+e+o;if(i==="GET"){let a=nn(l);if(a)return{text:()=>Promise.resolve(a.bodyText),json:()=>v(null,null,function*(){try{return JSON.parse(a.bodyText)}catch(f){throw f}}),ok:a.ok,status:a.status,url:a.finalUrl||e,headers:a.headers||{},truncated:!1}}try{let c=t,{timeout:a,signal:f}=c,d=Ne(c,["timeout","signal"]),m=a>0?a:gn;if(j(f))return null;let p=M(E({},d),{headers:Bt(E(E({},le),d.headers)),redirect:"follow"}),y=typeof AbortSignal!="undefined"&&typeof AbortSignal.timeout!="undefined";if(m>0&&y){let T=AbortSignal.timeout(m);if(f){let S=st();if(S){p.signal=S.signal;let A=()=>{S.abort()};try{f.addEventListener("abort",A)}catch($){}try{T.addEventListener("abort",A)}catch($){}}else p.signal=f}else p.signal=T}else f&&(p.signal=f);let u=yield fetch(Vt(e),p),g=Date.now()-r;if(g>s&&console.warn(`[safeFetch] Slow request (${g}ms): ${(e||"").slice(0,120)}`),!u)return null;let h=u.status;if(h===0)return null;let w="",b=!1;try{let T=yield u.text();T&&T.endsWith(Ye)?(b=!0,w=T):T&&Nt(u,T)?(b=!0,w=T,console.warn(`[safeFetch] HTML silently truncated by runtime (${T.length} chars, no </html>): ${(e||"").slice(0,100)}`)):T&&T.length>=pe?(b=!0,console.warn(`[safeFetch] Response truncated (${T.length} bytes > ${pe}): ${(e||"").slice(0,100)}`),w=T.slice(0,pe)):w=T||""}catch(T){w=""}return b&&Ze(u,w)?(console.warn(`[safeFetch] HTML body truncated \u2192 refusing partial parse: ${(e||"").slice(0,100)}`),null):(i==="GET"&&h>=200&&h<300&&!b&&rn(l,{bodyText:w,ok:!0,status:h,finalUrl:u.url,headers:u.headers}),{text:()=>Promise.resolve(w),json:()=>v(null,null,function*(){try{return JSON.parse(w)}catch(T){throw T}}),ok:u.ok,status:h,url:u.url,headers:u.headers,truncated:b})}catch(a){let f=Date.now()-r;return f>s&&console.warn(`[safeFetch] Slow request failed (${f}ms): ${(e||"").slice(0,120)}`),null}})}function P(e){try{if(!e.includes("p,a,c,k,e,d"))return e;let t=i=>{let o=[],l=0;for(;;){let c=i.indexOf("eval(function(p,a,c,k,e,d)",l);if(c===-1)break;let a=c,f=0,d=!1,m=!1,p=!1;for(;a<i.length;a++){let y=i[a];if(p){p=!1;continue}if(y==="\\"){p=!0;continue}if(!m&&y==="'"?d=!d:!d&&y==='"'&&(m=!m),!(d||m)){if(y==="(")f++;else if(y===")"&&(f--,f===0)){a++;break}}}a>c&&o.push(i.slice(c,a)),l=a}return o},n=i=>{let o=(A,$)=>{let D=A[$];if(D!=="'"&&D!=='"')return null;let _=$+1,I="",q=!1;for(;_<A.length;_++){let k=A[_];if(q){I+=k,q=!1;continue}if(k==="\\"){q=!0;continue}if(k===D)return{value:I,end:_+1};I+=k}return null},l=(A,$)=>{for(;$<A.length&&/\s/.test(A[$]);)$++;return $},c=(A,$)=>{$=l(A,$);let D=A.slice($).match(/^\d+/);return D?{value:parseInt(D[0],10),end:$+D[0].length}:null},a=i.indexOf("}(");if(a===-1)return null;let f=a+2;f=l(i,f);let d=o(i,f);if(!d)return null;let m=d.value;if(f=l(i,d.end),i[f]!==",")return null;let p=c(i,f+1);if(!p)return null;let y=p.value;if(f=l(i,p.end),i[f]!==",")return null;let u=c(i,f+1);if(!u)return null;let g=u.value;if(f=l(i,u.end),i[f]!==",")return null;let h=o(i,l(i,f+1));if(!h)return null;let w=i.slice(h.end,h.end+20);if(!/\.split\(\s*['"]\|['"]\s*\)/.test(w))return null;let b=h.value.split("|"),T=A=>(A<y?"":T(parseInt(A/y,10)))+((A=A%y)>35?String.fromCharCode(A+29):A.toString(36)),S={};for(;g--;)S[T(g)]=b[g]||T(g);return m.replace(/\b\w+\b/g,A=>S[A]||A)},r=e,s=t(e);for(let i of s)try{let o=n(i);o&&(r=r.replace(i,o))}catch(o){}return r}catch(t){return e}}function yn(e){return v(this,null,function*(){try{let t=yield C(e,{headers:{Referer:"https://video.sibnet.ru/"}});if(!t)return{url:e};let n=yield t.text(),r=null,s=n.match(/file\s*:\s*["']([^"']*\.mp4[^"']*)['"]/i);if(s&&(r=s[1]),!r){let i=n.match(/src\s*:\s*["']([^"']*\.mp4[^"']*)['"]/i);i&&(r=i[1])}if(!r){let i=n.match(/player\.src\(\s*\[\s*\{\s*src\s*:\s*["']([^"']+\.mp4[^"']*)['"]/i);i&&(r=i[1])}if(!r){let i=n.match(/["']((?:https?:)?\/\/[^"'\s]+\.mp4[^"'\s]*)["']/i);i&&(r=i[1])}if(!r)return{url:e};r.startsWith("//")?r="https:"+r:r.startsWith("/")&&(r="https://video.sibnet.ru"+r);try{let i=yield C(r,{method:"HEAD",headers:{Referer:"https://video.sibnet.ru/"},timeout:5e3});i&&i.url&&i.url!==r&&i.url.includes(".mp4")&&(r=i.url)}catch(i){}return{url:r,headers:{Referer:"https://video.sibnet.ru/"}}}catch(t){}return{url:e}})}function wn(e){return v(this,null,function*(){var t,n;try{let r=((t=e.match(/^https?:\/\/([^/]+)/))==null?void 0:t[1])||"",s=r?`https://${r}/`:"https://vidmoly.biz/",i=["biz","net","ru","is","to"],o=[e];for(let c of i){let a=e.replace(/vidmoly\.(net|to|ru|is|biz|me)/,`vidmoly.${c}`);a!==e&&o.push(a)}let l=[...new Set(o)].slice(0,4);for(let c of l)try{let a=((n=c.match(/^https?:\/\/([^/]+)/))==null?void 0:n[1])||"",f=a?`https://${a}/`:s,d=yield C(c,{headers:{Referer:f,Origin:f}});if(!d||!d.ok)continue;let m=(h,w)=>{var T;let b=h&&h.url&&((T=h.url.match(/^https?:\/\/([^/]+)/))==null?void 0:T[1])||"";return b?`https://${b}/`:w},p=yield d.text(),y=/window\.location\.replace/.test(p);if(p.length<500&&!y||p.includes("finisheddaysflamboyant"))continue;(p.includes("p,a,c,k,e,d")||p.includes("eval(function"))&&(p=P(p));let u=p.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||p.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i)||p.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);if(u){let h=m(d,f);return{url:u[1],headers:{Referer:h,Origin:h}}}let g=p.match(/window\.location\.replace\(['"]([^'"]+)['"]\)/)||p.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);if(g&&g[1]!==c&&(d=yield C(g[1],{headers:{Referer:f,Origin:f}}),d)){p=yield d.text(),(p.includes("p,a,c,k,e,d")||p.includes("eval(function"))&&(p=P(p));let h=p.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||p.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i)||p.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);if(h){let w=m(d,f);return{url:h[1],headers:{Referer:w,Origin:w}}}}}catch(a){}}catch(r){}return{url:e}})}function vn(e){return v(this,null,function*(){var t;try{let n=(t=e.match(/\/video\/embed\/(\d+)/))==null?void 0:t[1];if(!n)return{url:e};let r=`https://my.mail.ru/+/video/meta/${n}`,s=yield C(r,{headers:{Referer:e,Accept:"application/json"}});if(!s||!s.ok)return{url:e};let i=null;try{i=JSON.parse(yield s.text())}catch(f){return{url:e}}let c=[...Array.isArray(i==null?void 0:i.videos)?i.videos:[]].sort((f,d)=>(parseInt(d.key,10)||0)-(parseInt(f.key,10)||0)).find(f=>f&&f.url);return c?{url:c.url.startsWith("//")?"https:"+c.url:c.url,headers:{Referer:"https://my.mail.ru/"},quality:c.key||void 0}:{url:e}}catch(n){}return{url:e}})}function Sn(e){return v(this,null,function*(){try{let t=null,n=null,r=e.match(/[?&]oid=(-?\d+)/i),s=e.match(/[?&]id=(\d+)/i);if(r&&s&&(t=r[1],n=s[1]),t==null){let a=e.match(/video(-?\d+)_(\d+)/);a&&(t=a[1],n=a[2])}if(t==null||n==null)return{url:e};let i=yield C("https://vk.com/al_video.php",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","X-Requested-With":"XMLHttpRequest",Referer:"https://vk.com/",Origin:"https://vk.com",Accept:"*/*","Accept-Language":"fr-FR,fr;q=0.9,en;q=0.8"},body:`act=show&al=1&video=${t}_${n}&module=video`,timeout:1e4});if(!i||!i.ok)return{url:e};let o=yield i.text(),l=a=>a.split("\\/").join("/");if(!/"(hls|url\d+)"\s*:/.test(o)&&/(retir[eé]e|removed|&#233;t&#233; retir|expired)/i.test(o))return console.warn(`[Resolver] VK vid\xE9o indisponible (retir\xE9e/expir\xE9e): ${e.slice(0,70)}`),{url:e,isDead:!0};let c=o.match(/"hls"\s*:\s*"([^"]+)"/);if(c&&c[1]){let a=l(c[1]);if(/^https?:/.test(a))return{url:a,headers:{Referer:"https://vk.com/","User-Agent":ge}}}for(let a of["1080","720","480","360","240"]){let f=o.match(new RegExp('"url'+a+'"\\s*:\\s*"([^"]+)"'));if(!f||!f[1])continue;let d=l(f[1]);if(/^https?:/.test(d))return{url:d,headers:{Referer:"https://vk.com/","User-Agent":ge},quality:`${a}p`}}}catch(t){}return{url:e}})}function bn(e){return v(this,null,function*(){var m;let t=e.replace(/^https?:\/\/[^/]+/,""),n=((m=e.match(/^https?:\/\/([^/]+)/))==null?void 0:m[1])||"uqload.co",r=[n];n.endsWith(".bz")&&r.push("uqload.co","uqload.to"),n.endsWith(".to")&&r.push("uqload.co"),n.endsWith(".cx")&&r.push("uqload.co","uqload.vc");let s=[...new Set(r)],i=["file is no longer available","expired or has been deleted","file no longer exists"],o=p=>{let y=p.toLowerCase();return i.some(u=>y.includes(u))},l=p=>p.length<200&&/restricted for this domain/i.test(p),c=0,a=0,f=[`https://${s[0]}/`,"https://lecteurvideo.com/",""],d=p=>p.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i)||p.match(/sources\s*:\s*\[[^\]]*?\{[^}]*?file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i)||p.match(/sources\s*:\s*\[["']([^"']+\.(?:mp4|m3u8)[^"']*)["']\]/i)||p.match(/["'](https?:\/\/[^"']*\/hls\d?\/[^"']*\.m3u8[^"']*)["']/i)||p.match(/["'](https?:\/\/[^"']+\.mp4[^"']*)["']/i);for(let p of s){let y=`https://${p}${t}`;for(let u of f)try{let g=E({},le);u&&(g.Referer=u);let h=yield C(y,{headers:g});if(!h)continue;let w=yield h.text();if(o(w))return console.warn(`[Resolver] uqload embed dead (expired/deleted): ${e.slice(0,80)}`),{url:e,isDead:!0};if(c++,l(w)){a++;continue}if(!w.includes("p,a,c,k,e,d")&&!w.includes("eval(function")&&!d(w))continue;(w.includes("p,a,c,k,e,d")||w.includes("eval(function"))&&(w=P(w));let b=d(w);if(b){let T={Referer:`https://${p}/`};return{url:b[1],headers:T}}}catch(g){}}return c>0&&a===c?(console.warn(`[Resolver] uqload embed dead (restricted on all referers): ${e.slice(0,80)}`),{url:e,isDead:!0}):{url:e}})}function An(e){if(!e||e.indexOf("application/json")<0)return null;let t=e.match(/<script[^>]*type=["']application\/json["'][^>]*>([\s\S]*?)<\/script>/);if(!t)return null;let n=null;try{let i=JSON.parse(t[1]);Array.isArray(i)&&typeof i[0]=="string"?n=i[0]:typeof i=="string"&&(n=i)}catch(i){return null}if(!n)return null;let r=i=>{let o=String(i||"").replace(/[^A-Za-z0-9+/=]/g,""),l=o.length%4,c=l?o+"=".repeat(4-l):o;return be(c)},s=i=>i.replace(/[a-zA-Z]/g,o=>{let l=o<="Z"?65:97;return String.fromCharCode((o.charCodeAt(0)-l+13)%26+l)});try{let i=s(n);i=r(i);let o="";for(let f=0;f<i.length;f++)o+=String.fromCharCode(i.charCodeAt(f)-3);let l=o.split("").reverse().join(""),c=r(l),a=JSON.parse(c);if(a&&typeof a=="object"&&typeof a.source=="string"&&/^https?:\/\//.test(a.source))return a}catch(i){}return null}function Ke(e){return v(this,null,function*(){try{let t=yield C(e);if(!t)return{url:e};let n=yield t.text();if(n.includes('<div id="root">')&&n.includes("/assets/index-"))return{url:e};let r=e;for(let o=0;o<3;o++){let l=n.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);if(!l||l[1]===r)break;r=l[1];let c=yield C(r);if(!c)break;n=yield c.text()}let s=An(n);if(s){let o=String(s.direct_access_url||""),c=String(s.source||"")||o;if(c&&!H(c))return{url:c,headers:{Referer:r+"/"}};if(o&&!H(o))return{url:o,headers:{Referer:r+"/"}}}(n.includes("p,a,c,k,e,d")||n.includes("eval(function"))&&(n=P(n));let i=n.match(/'hls'\s*:\s*'([^']+)'/)||n.match(/"hls"\s*:\s*"([^"]+)"/)||n.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||n.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i)||n.match(/https?:\/\/[^"']+\.m3u8[^"']*/);if(i){let o=i[1]||i[0];return o.includes("base64")&&(o=be(o.split(",")[1]||o)),o.includes("test-videos.co.uk")||H(o)?{url:e}:{url:o,headers:{Referer:r}}}}catch(t){}return{url:e}})}function Tn(e){return v(this,null,function*(){try{let t=(e.match(/^https?:\/\/([^/]+)/)||[])[1]||"",n=t?`https://${t}/`:"https://fsvid.lol/",r=yield C(e,{headers:{Referer:n}});if(!r)return{url:e};let s=yield r.text();(s.includes("p,a,c,k,e,d")||s.includes("eval(function"))&&(s=P(s));let i=null,o=t?t.split("/")[0]:(n.split("//")[1]||"").replace(/\//g,""),l=s.match(/\}\)\(["']([A-Za-z0-9+/=_-]{50,})["']\)/);if(l&&s.includes("reverse().join")){let a=l[1].replace(/-/g,"+").replace(/_/g,"/"),f="";try{f=atob(a)}catch(d){}if(f){let d=0;for(let p=0;p<o.length;p++)d=d+o.charCodeAt(p)&255;let m=f.split("").reverse().join("");for(let p=0;p<256;p++){let y="";for(let u=0;u<m.length;u++){let g=61+u*89+d+p&255;y+=String.fromCharCode(m.charCodeAt(u)^g)}if(/^https?:\/\//.test(y)&&y.includes(".m3u8")&&!y.includes("/troll/")){i=y;break}}}}if(!i){let a=/(?:var|let|const)\s*k=\[([0-9,\s]+)\],b=atob\(s\)[\s\S]*?return\s+\w+\}\)\(["']([A-Za-z0-9+/=_-]+)["']\)/g,f;for(;(f=a.exec(s))!==null;){let d=f[1].split(",").map(u=>parseInt(u,10)),m=f[2].replace(/-/g,"+").replace(/_/g,"/"),p="";try{p=atob(m)}catch(u){continue}let y="";for(let u=0;u<p.length;u++)y+=String.fromCharCode(p.charCodeAt(u)^d[u%d.length]);if(y.startsWith("http")&&y.includes(".m3u8")&&!y.includes("/troll/")){i=y;break}}}if(!i){let f=(s.match(/https?:\/\/[^\s"'<>\\)]+?\.m3u8[^\s"'<>\\)]*/g)||[]).filter(d=>!d.includes("/troll/")&&!d.includes("_fsvHls")&&!d.includes("troll.m3u8"));i=f.find(d=>d.includes("master.m3u8")&&d.includes("?"))||f.find(d=>d.includes("master.m3u8"))||f[0]||null}if(!i)return{url:e};let c=e.includes("vidzy")?"https://vidzy.live/":"https://fsvid.lol/";return{url:i,headers:{Referer:c}}}catch(t){}return{url:e}})}function $n(e){return v(this,null,function*(){try{let t=e.match(/\/(?:e|v)\/([A-Za-z0-9]+)/)||e.match(/[?&]id=([A-Za-z0-9]+)/),n=t?t[1]:null,r=n?`https://streamtape.com/e/${n}/`:e,s=yield C(r);if(!s)return{url:e};let i=yield s.text();i.includes("p,a,c,k,e,d")&&(i=P(i));let o=i.match(/token=([A-Za-z0-9_-]+)/g),l=i.match(/expires=(\d+)/g),c=i.match(/ip=([A-Za-z0-9]+)/g),a=null;if(o&&o.length>0){let d=new Map;for(let p of o){let y=p.split("=")[1];y&&d.set(y,(d.get(y)||0)+1)}let m=0;for(let[p,y]of d)y>=m&&(a=p,m=y)}if(n&&a){let d=l&&l.length>0?l[l.length-1].split("=")[1]:null,m=c&&c.length>0?c[c.length-1].split("=")[1]:null;if(d&&m)return{url:`https://streamtape.com/get_video?id=${n}&expires=${d}&ip=${m}&token=${a}`,headers:{Referer:"https://streamtape.com/"}}}if(/get_video\?/i.test(e)&&/[?&]token=/i.test(e))return{url:e,headers:{Referer:"https://streamtape.com/"},isDirect:!0};let f=i.match(/robotlink['"]\)\.innerHTML\s*=\s*['"]([^'"]+)['"]\s*\+\s*([^;]+)/);if(f){let d="https:"+f[1],m=f[2].split("+");for(let p of m){let y=p.match(/['"]([^'"]+)['"]/);if(y){let u=y[1],g=p.match(/substring\((\d+)\)/);g&&(u=u.substring(parseInt(g[1]))),d+=u}}return{url:d,headers:{Referer:"https://streamtape.com/"}}}}catch(t){}return{url:e}})}function En(e){return v(this,null,function*(){try{if(e.includes("daisukianime")){let i=e.match(/[?&]id=([a-z0-9]+)/i);i&&(e=`https://sendvid.com/embed/${i[1]}`)}let t=e.includes("/embed/")?e:e.replace(/sendvid\.com\/([a-z0-9]+)/i,"sendvid.com/embed/$1"),n=yield C(t,{headers:{Referer:"https://sendvid.com/"}});if(!n)return{url:e};if(n.status===502||n.status===503)return console.warn(`[Sendvid] Service temporarily unavailable (${n.status}): ${t.slice(0,60)}`),{url:t,isDirect:!1};let r=yield n.text(),s=r.match(/video_source\s*:\s*["']([^"']+\.mp4[^"']*)["|']/)||r.match(/source\s+src=["']([^"']+\.mp4[^"']*)["|']/)||r.match(/<source[^>]+src=["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/)||r.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["|']/)||r.match(/["'](https?:\/\/[^"']+\.mp4[^"']*)["']/);if(s)return{url:s[1],headers:{Referer:"https://sendvid.com/"}}}catch(t){}return{url:e}})}function Cn(e){return v(this,null,function*(){try{let t=yield C(e);if(!t)return{url:e};let n=yield t.text();n.includes("p,a,c,k,e,d")&&(n=P(n));let r=n.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/)||n.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/);if(r){let s=r[1];return s.includes("base64")&&(s=be(s.split(",")[1]||s)),{url:s,headers:{Referer:e}}}}catch(t){}return{url:e}})}function xn(e){return v(this,null,function*(){try{let t=yield C(e);if(!t)return{url:e};let r=(yield t.text()).match(/["'](https?:\/\/[^"']+\.m3u8[^"']*)["']/);if(r)return{url:r[1],headers:{Referer:e}}}catch(t){}return{url:e}})}function ve(n){return v(this,arguments,function*(e,t={}){try{let r=e.includes("?")?"&":"?",s=yield fetch(`${e}${r}_=${Date.now()}`,M(E({},t),{redirect:"follow"}));return!s||!s.ok?null:{text:(yield s.text())||"",res:s,finalUrl:s.url||e}}catch(r){return null}})}function Ge(e){let t=String(e||""),n=t.match(/data-sitekey=["']([^"']+)["']/)||t.match(/turnstile\.render\([^)]*?sitekey\s*:\s*["']([^"']+)["']/)||t.match(/sitekey\s*:\s*["']([^"']+)["']/);return n?n[1]:null}function Rn(e){return v(this,null,function*(){let t=yield ve(e,{headers:{Referer:"https://playmogo.com/"}});return t?t.text:""})}function _n(e,t,n,r){return v(this,null,function*(){if(!He())return null;let s=yield je({pageUrl:e,html:n,sitekey:r});if(!s)return null;let i=yield ve(`https://${t}/dood?op=validate&gc_response=${encodeURIComponent(s)}`,{headers:{Referer:e}});if(!i)return null;let o=null;try{let c=i.res&&i.res.headers&&typeof i.res.headers.get=="function"?i.res.headers.get("set-cookie"):null;c&&(o=String(c).split(";")[0])}catch(c){}let l=yield ve(e,{headers:E({Referer:`https://${t}/`},o?{Cookie:o}:{})});return!l||!l.text?null:/Just a moment|challenges\.cloudflare\.com\/turnstile|turnstile\.render|captcha-player/.test(l.text)?(console.warn("[Dood] Solveur: page toujours prot\xE9g\xE9e apr\xE8s validation"),null):l.text})}function Mn(e){return v(this,null,function*(){var t,n;try{let r=((t=e.match(/https?:\/\/([^\/]+)/))==null?void 0:t[1])||"dood.to",s=e,i=yield C(s);if(!i)return{url:e};let o=i.url||s,l=((n=o.match(/https?:\/\/([^\/]+)/))==null?void 0:n[1])||r,c=yield i.text();if(l!==r&&(s=o),i=null,/Just a moment|cf-browser-verification|challenges\.cloudflare\.com\/turnstile|turnstile\.render|captcha-player/.test(c)){console.log("[Dood] Challenge Cloudflare/Turnstile d\xE9tect\xE9");let f=Ge(c)||Ge(yield Rn(s));if(c=yield _n(s,l,c,f),!c)return null}c.includes("eval(function(p,a,c,k,e,d)")&&(c=P(c));let a=c.match(/\$\.get\(['"]\/pass_md5\/([^'"]+)['"]/)||c.match(/pass_md5\/([^'"\s]+)['"]/);if(a){let f=a[1],d=`https://${l}/pass_md5/${f}`,m=yield C(d,{headers:{Referer:s}});if(m&&m.ok){let p=yield m.text(),y=Math.random().toString(36).substring(2,12);return{url:p+y+"?token="+f+"&expiry="+Date.now(),headers:{Referer:`https://${l}/`}}}}}catch(r){}return{url:e}})}function kn(e){return v(this,null,function*(){try{let t=e.match(/(?:videoembed|video|live)\/(\d+)/)||e.match(/[?&]mid=(\d+)/),n=t?t[1]:null,r=n?`https://ok.ru/videoembed/${n}`:e,s=yield C(r,{headers:{"User-Agent":ge,Referer:"https://ok.ru/"}});if(!s)return{url:e};let i=yield s.text();if(/data-movie-id="(?:null|)"/i.test(i))return{url:e};let o=i.match(/data-options="([\s\S]*?)"/);if(!o)return{url:e};let l;try{let y=o[1].replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&");l=JSON.parse(y)}catch(y){return{url:e}}let c=l.flashvars&&l.flashvars.metadata||{},a=c.movie||{};if(a.status&&a.status!=="OK")return{url:e};let f={Referer:"https://ok.ru/",Origin:"https://ok.ru"};if(c.hlsManifestUrl)return{url:c.hlsManifestUrl,headers:f};let d=Array.isArray(c.videos)?c.videos:[],m=["full","hd","sd","low","mobile","lowest"],p=d.filter(y=>y&&typeof y.url=="string"&&y.url&&y.disallowed!==!0);if(p.sort((y,u)=>{let g=m.indexOf(String(y.name).toLowerCase()),h=m.indexOf(String(u.name).toLowerCase());return(g<0?m.length:g)-(h<0?m.length:h)}),p.length)return{url:p[0].url,headers:f}}catch(t){}return{url:e}})}function Dn(e){return v(this,null,function*(){try{let t=yield C(e,{headers:{Referer:"https://www.myvi.ru/"}});if(!t)return{url:e};let n=yield t.text();n.includes("eval(function(p,a,c,k,e,d)")&&(n=P(n));let r=n.match(/["'](?:file|src|url|stream_url)["']\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/)||n.match(/["'](https?:\/\/[^"']+\.(?:mp4|m3u8)[^"']*)["']/)||n.match(/source\s+src=["']([^"']+\.(?:mp4|m3u8)[^"']*)/);if(r)return{url:r[1],headers:{Referer:"https://www.myvi.ru/"}};let s=e.match(/\/(?:embed\/|watch\/|video\/)([a-zA-Z0-9_-]+)/);if(s){let i=`https://www.myvi.ru/api/video/${s[1]}`,o=yield C(i,{headers:{Referer:e}});if(o){let c=(yield o.text()).match(/["'](?:url|src|file)["']\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/);if(c)return{url:c[1],headers:{Referer:"https://www.myvi.ru/"}}}}}catch(t){}return{url:e}})}function Un(e){return v(this,null,function*(){var t;try{let n=((t=e.match(/^https?:\/\/[^/]+/))==null?void 0:t[0])||"https://younetu.org",r=yield C(e,{headers:{Referer:n+"/"}});if(!r)return{url:e};let s=yield r.text();(s.includes("p,a,c,k,e,d")||s.includes("eval(function"))&&(s=P(s));let i=s.match(/src\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||s.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||s.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i)||s.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);if(i)return{url:i[1],headers:{Referer:n+"/"}}}catch(n){}return{url:e}})}function In(e){return v(this,null,function*(){try{let t=yield C(e,{headers:{Referer:"https://vidoza.net/"}});if(!t)return{url:e};let n=yield t.text(),r=n.match(/src\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i)||n.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i)||n.match(/["'](https?:\/\/[^"']+\.(?:mp4|m3u8)[^"']*)["']/i);if(r)return{url:r[1],headers:{Referer:"https://vidoza.net/"}}}catch(t){}return{url:e}})}function Ln(e){return v(this,null,function*(){var t,n,r;try{let s=((t=e.match(/^https?:\/\/[^/]+/))==null?void 0:t[0])||"https://lecteur2.xtremestream.xyz",i=yield C(e,{headers:{Referer:"https://lecteurvideo.com/"},timeout:12e3});if(!i)return{url:e};let o=yield i.text();if(!o||o.length<100)return{url:e};let l=(n=o.match(/var\s+video_id\s*=\s*[`"']([A-Za-z0-9_-]+)[`"']/))==null?void 0:n[1],c=(r=o.match(/var\s+m3u8_loader_url\s*=\s*[`"']([^`"']+)[`"']/))==null?void 0:r[1];if(!l||!c)return{url:e};let a=c+l,f=yield C(a,{headers:{Referer:s+"/"},timeout:12e3});if(!f)return{url:e};let d=yield f.text();return!d||!d.includes("#EXTM3U")?{url:e}:{url:a,headers:{Referer:s+"/"}}}catch(s){}return{url:e}})}function Nn(e){return v(this,null,function*(){try{let t=yield C(e);if(!t)return{url:e};let n=yield t.text();n.includes("p,a,c,k,e,d")&&(n=P(n));let r=n.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/);if(r)return{url:r[1],headers:{Referer:e}}}catch(t){}return{url:e}})}function Xe(e){return v(this,null,function*(){var t;try{let n=((t=e.match(/^https?:\/\/[^/]+/))==null?void 0:t[0])||e,r=yield C(e,{headers:{Referer:n+"/"}});if(!r)return{url:e};let s=yield r.text();(s.includes("p,a,c,k,e,d")||s.includes("eval(function"))&&(s=P(s));let i=s.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||s.match(/sources\s*:\s*\[[^\]]*?["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||s.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);if(i)return{url:i[1],headers:{Referer:n+"/"}}}catch(n){}return{url:e}})}function On(e){return v(this,null,function*(){var t,n;try{let r=((t=e.match(/^https?:\/\/[^/]+/))==null?void 0:t[0])||"https://lecteurvideo.com",s=((n=e.match(/[?&]url=([^&]+)/))==null?void 0:n[1])||"",o={"wookafr.tel":"https://wookafr.center","wookafr.to":"https://wookafr.center","wookafr.app":"https://wookafr.center","wookafr.fyi":"https://wookafr.center"}[s]||`https://${s}`||r+"/",l=yield C(e,{headers:{Referer:o,Origin:o.replace(/\/$/,"")},timeout:12e3});if(!l)return{url:e};let c=yield l.text();(c.includes("p,a,c,k,e,d")||c.includes("eval(function"))&&(c=P(c));let a=c.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||c.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i)||c.match(/src\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||c.match(/data-src=["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i);if(a){let h=a[1];if(h.startsWith("//")&&(h="https:"+h),!H(h))return{url:h,headers:{Referer:r+"/"}}}let f=[...c.matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)].map(h=>h[1]).concat([...c.matchAll(/["'](https?:\/\/[^"']+)["']/gi)].map(h=>h[1])).filter(h=>!h.includes("lecteurvideo.com")&&!h.includes("youtube.com")&&!h.includes("googlevideo.com")&&!h.includes("fonts.googleapis.com")&&!h.includes("jsdelivr.net")&&!h.includes("cloudflareinsights.com")&&!h.includes("themoviedb.org")&&!h.includes("imagizer.imageshack.com")&&!h.includes("cloudflare")&&!h.includes("plyr.")),d=/^https?:\/\/[^"']+\.(?:m3u8|mp4|mkv|webm)(?:\?[^"']*)?$/i,m=f.find(h=>d.test(h)&&!H(h));if(m)return{url:m,headers:{Referer:r+"/"}};let p=["megaup.net","1fichier.com"];for(let h of p){let w=f.find(b=>b.includes(h));if(w)return{url:w,headers:{Referer:r+"/"}}}let y=["sibnet.ru","sendvid.com","dood.to","listeamed.net","voe.sx","veev.to","filemoon.sx"];for(let h of y){let w=f.find(b=>b.includes(h));if(w)return{url:w,headers:{Referer:r+"/"}}}let u=c.match(/<iframe[^>]+src=["'](https?:\/\/[^"']+)["']/i);if(u){let h=u[1];if(!h.includes("lecteurvideo.com")&&!h.includes("youtube.com"))return{url:h,headers:{Referer:r+"/"}}}let g=f.find(h=>h.includes("1fichier.com")||h.includes("megaup.net")||h.includes("filemoon")||h.includes("voe.sx")||h.includes("veev.to")||h.includes("listeamed.net"));if(g)return{url:g,headers:{Referer:r+"/"}}}catch(r){}return{url:e}})}function qn(e){return v(this,null,function*(){return{url:e}})}function Pn(e){return v(this,null,function*(){try{let t=yield C(e,{headers:{Referer:"https://up4fun.top/"}});if(!t)return null;let n=yield t.text(),r=n.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||n.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i);if(r)return{url:r[1],headers:{Referer:"https://up4fun.top/"}}}catch(t){}return null})}function ie(e){if(!e||typeof e!="string")return e;let t=e.match(/^https?:\/\/([^\/]+)(.*)/);if(!t)return e;let n=t[1].toLowerCase();if(Fn.some(m=>n===m||n.endsWith("."+m)))return e;let r=t[1].toLowerCase(),s=r.split("."),i=s.length>=2?s[s.length-2]:s[0],o=me.some(m=>r.endsWith("."+m.domain)),l=s.length>2,c=e,a=o;if(!a){for(let m of me)if(i.includes(m.name)&&Math.abs(i.length-m.name.length)<=4){if(l){if(i===m.name)continue;let y=s[s.length-3];if(/^[a-z0-9]{1,6}$/i.test(y)){console.log(`[Resolver] Subdomain skip (CDN prefix "${y}"): ${r} \u2192 NOT corrected`);continue}}console.log(`[Resolver] Domain corrected (direct): ${r} \u2192 ${m.domain}`),c=c.replace(r,m.domain),a=!0;break}}if(!a&&!l)for(let m of me){let p=m.name;if(p.length<5)continue;let y=0,u=0;for(let h=0;h<p.length;h++){let w=p[h];for(;u<i.length&&i[u]!==w;)u++;if(u<i.length)y++,u++;else break}let g=y/p.length;if(g>=.75&&Math.abs(i.length-p.length)<=4){console.log(`[Resolver] Domain corrected (fuzzy ${Math.round(g*100)}%): ${r} \u2192 ${m.domain}`),c=c.replace(r,m.domain),a=!0;break}}let f=[[/get_viddeo/gi,"get_video"],[/get_videeo/gi,"get_video"],[/getv_video/gi,"get_video"],[/gdet_video/gi,"get_video"],[/gett_video/gi,"get_video"],[/get_vvdo/gi,"get_video"],[/get_vide0/gi,"get_video"]],d=c;for(let[m,p]of f)c=c.replace(m,p);return a?console.log(`[Resolver] Result: ${e.slice(0,80)} \u2192 ${c.slice(0,80)}`):c!==e&&console.log(`[Resolver] Path corrected: ${e.slice(0,60)}`),c}function Se(e,t){try{if(!e)return"";if(typeof e.get=="function")return e.get(t)||e.get(String(t).toLowerCase())||"";let n=String(t).toLowerCase(),r=Object.keys(e);for(let s=0;s<r.length;s++)if(r[s].toLowerCase()===n)return String(e[r[s]]||"")}catch(n){}return""}function Hn(e){let t=String(e||"").toLowerCase();return t.includes(".m3u8")||t.includes("/hls2/")||t.includes("/hls/")}function jn(r){return v(this,arguments,function*(e,t={},n={}){try{if(!e||typeof e!="string"||!/^https?:\/\//i.test(e))return"unknown";let s=n&&n.timeoutMs>0?n.timeoutMs:6e3,i=E({},t||{});if(Hn(e)){let a=null;try{a=yield C(e,{headers:i,timeout:s})}catch(p){return"unknown"}if(!a)return"unknown";let f=a.status;if(f===403||f===404||f===410)return"dead";if(!a.ok||f<200||f>=300)return"unknown";let d="";try{d=yield a.text()}catch(p){return"unknown"}if(typeof d=="string"&&d.includes("#EXTM3U")){if(/#EXT-X-STREAM-INF/i.test(d)){let p=d.split(/\r?\n/).map(g=>g.trim()).filter(Boolean),y=!1;for(let g=0;g<p.length;g++){if(!p[g].startsWith("#EXT-X-STREAM-INF"))continue;let h=p[g+1];if(!h||h.startsWith("#"))continue;let w=h;try{w=new URL(h,e).toString()}catch(b){}if(w.split("#")[0]===e.split("#")[0]){y=!0;break}}if(y)return"unknown";if(/(vidzy|fsvid)/i.test(e)&&/\/master\.m3u8$/i.test(new URL(e).pathname)&&!/#EXT-X-MEDIA/i.test(d)){let g=p.filter(h=>!h.startsWith("#"));if(g.length===1&&/^index\.m3u8$/i.test(g[0]))return"unknown"}}return"ok"}let m=Se(a.headers,"content-type");return/m3u8|mpegurl/i.test(m)?"ok":typeof d=="string"&&/^\s*<(!doctype|html|head|body)/i.test(d)?"dead":"unknown"}let o=null;try{o=yield C(e,{method:"HEAD",headers:i,timeout:s})}catch(a){return"unknown"}if(!o)return"unknown";let l=o.status;if(l===403||l===404||l===410)return"dead";if(!o.ok||l<200||l>=300)return"unknown";let c=Se(o.headers,"content-type");return/^video\//i.test(c)?"ok":"unknown"}catch(s){return"unknown"}})}function zn(e,t){var i;let n=/<iframe\s+[^>]*src=["']([^"']+)["']/gi,r=[],s;for(;(s=n.exec(e))!==null;){let o=s[1];if(o.startsWith("//")&&(o="https:"+o),o.startsWith("/")){let f=(i=t.match(/^https?:\/\/[^\/]+/))==null?void 0:i[0];f&&(o=f+o)}if(!o.startsWith("http")||o===t)continue;let l=o.toLowerCase();if(Bn.some(f=>l.includes(f)))continue;let a=0;for(let[f,d]of Object.entries(Vn))l.includes(f)&&(a+=d);r.push({url:o,score:a})}return r.length===0?null:(r.sort((o,l)=>l.score-o.score),r[0].url)}function Te(e,t=0){return v(this,null,function*(){if(t>1)return M(E({},e),{isDirect:!1});t===0&&he.clear(),e.url=ie(e.url);let n=e.url,r=n.toLowerCase();if(!n||n.includes("google-analytics")||n.includes("doubleclick"))return null;if(Gt(n))return M(E({},e),{isDirect:!0});try{let s=null;if(r.includes("sibnet.ru")?s=yield yn(n):r.includes("vidmoly.")||r.includes("voembed.")||r.includes("ansembed.")?s=yield wn(n):r.includes(".mail.ru")?s=yield vn(n):r.includes("vk.com/video_ext")||r.includes("vk.com/video-")||r.includes("vkvideo.ru/")||r.includes("vk.com/video?")||r.includes("vk.com/clip")?s=yield Sn(n):r.includes("uqload.")||r.includes("oneupload.")?s=yield bn(n):r.includes("voe")||r.includes("weneverbeenfree")||r.includes("maryspecialwatch")||r.includes("charlestoughrace")||r.includes("sandratableother")||r.includes("jeremyparticipantanything")||r.includes("teresapoliticallearn")?s=yield Ke(n):r.includes("streamtape.com")||r.includes("stape")?s=yield $n(n):r.includes("ok.ru")||r.includes("odnoklassniki.")?s=yield kn(n):r.includes("dood")||r.includes("ds2play")||r.includes("bigwar5")||r.includes("kokoflix.")||r.includes("playmogo.")?s=yield Mn(n):r.includes("moonplayer")||r.includes("filemoon")?s=yield Nn(n):r.includes("younetu.")||r.includes("netu.")?s=yield Un(n):r.includes("vidoza.")?s=yield In(n):r.includes("xtremestream.")?s=yield Ln(n):r.includes("sendvid.")||r.includes("daisukianime")?s=yield En(n):r.includes("myvi.")||r.includes("mytv.")?s=yield Dn(n):r.includes("fsvid.")||r.includes("vidzy.")?s=yield Tn(n):r.includes("vidstream.pro")||r.includes("vidcdn.")||r.includes("kakaflix.")||r.includes("vidhsareup.")?s=yield Xe(n):r.includes("luluvid.")||r.includes("lulust.")||r.includes("lulustream.")||r.includes("luluvdo.")||r.includes("livavid.")||r.includes("lulavid.")||r.includes("livastream.")||r.includes("wishonly.")||r.includes("veev.")?s=yield Xe(n):r.includes("lulu.")?s=yield Cn(n):r.includes("lecteurvideo.")?s=yield On(n):r.includes("hgcloud.")||r.includes("savefiles.")?s=yield xn(n):r.includes("down-paradise.")||r.includes("ww1.down-paradise.")?s=yield qn(n):r.includes("up4fun.")&&(s=yield Pn(n)),s&&s.isDirect===!0&&s.url)return M(E(E({},e),s),{originalUrl:n,isDirect:!0});if(s&&s.url!==n&&!H(s.url)){let l=ie(s.url);return l!==s.url&&console.log(`[Resolver] Resolver output corrected: ${s.url.slice(0,60)} \u2192 ${l.slice(0,60)}`),M(E({},e),{url:l,headers:E(E({},e.headers),s.headers||{}),quality:s.quality||e.quality,isDirect:!0,originalUrl:n})}let i=r.includes("up4fun.")||r.includes("down-paradise.")||r.includes("getvid.club")||r.includes("vidhsareup."),o=s&&s.isDead===!0;if(!s||s.url===n){if(i||o)return M(E({},e),{isDirect:!1});let l=s&&s.url===n&&t===0,c=yield C(n,{headers:e.headers});if(c){let a=yield c.text();if(a.includes("p,a,c,k,e,d")&&(a=P(a)),!l){let d=a.match(/window\.location\.replace\s*\(\s*['"]([^'"]+)['"]\s*\)/)||a.match(/(?:window|document)\.location(?:\.[a-z]+)?\s*=\s*['"]([^'"]+)['"]/)||a.match(/location\.replace\s*\(\s*['"]([^'"]+)['"]\s*\)/);if(d&&d[1]!==n){let m=yield C(d[1],{headers:e.headers});m&&(a=yield m.text(),a.includes("p,a,c,k,e,d")&&(a=P(a)))}}if(/<title>\s*watch/i.test(a)&&a.includes("VOE")){let d=yield Ke(n);if(d&&d.url!==n&&d.url.startsWith("http")&&!H(d.url)){let m=ie(d.url);return M(E({},e),{url:m,headers:E(E({},e.headers),d.headers||{}),quality:d.quality||e.quality,isDirect:!0,originalUrl:n})}}let f=zn(a,n);if(f&&!he.has(f)){he.add(f),console.log(`[Resolver] Peeling: Found nested iframe -> ${f}`);let d=yield Te(M(E({},e),{url:f}),t+1);if(d&&d.isDirect)return d;t>0&&(l=!1)}if(!l){let d=a.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i)||a.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i)||a.match(/'hls'\s*:\s*'([^']+)'/)||a.match(/"hls"\s*:\s*"([^"]+)"/)||a.match(/"hls2"\s*:\s*"(https?[^"]*?\.m3u8[^"]*)"/)||a.match(/'hls2'\s*:\s*'([^']*?\.m3u8[^']*)'/);if(d){let m=d[1]||d[0];m.startsWith("//")&&(m="https:"+m),m.includes("\\")&&(m=m.split("\\/").join("/").split("\\u002F").join("/"));let p=m.match(/\.(css|js|html|php|jpg|png|gif|svg)(\?.*)?$/i);m.startsWith("http")&&!m.includes(Qe)&&!p&&!H(m)&&(s={url:m})}}if(!s&&!l){let d=a.match(/https?:\/\/[^"']+\.m3u8[^"']*/)||a.match(/https?:\/\/[^"']+\.mp4[^"']*/);if(d){let m=d[0];m.startsWith("//")&&(m="https:"+m),m.includes("\\")&&(m=m.split("\\/").join("/").split("\\u002F").join("/"));let p=m.match(/\.(css|js|html|php|jpg|png|gif|svg)(\?.*)?$/i);m.startsWith("http")&&!m.includes(Qe)&&!p&&!H(m)&&(console.log(`[Resolver] Loose URL match (last resort): ${m.slice(0,80)}`),s={url:m})}}}}if(s&&s.url!==n&&s.url.startsWith("http")&&!H(s.url)){let l=ie(s.url);return l!==s.url&&console.log(`[Resolver] Generic fallback output corrected: ${s.url.slice(0,60)} \u2192 ${l.slice(0,60)}`),M(E({},e),{url:l,headers:E(E({},e.headers),s.headers||{}),quality:s.quality||e.quality,isDirect:!0,originalUrl:n})}}catch(s){}return M(E({},e),{isDirect:!1})})}var Dt,Ut,pe,Ye,Lt,Ot,Rr,qt,K,Pt,le,ge,_r,jt,be,Ve,Wt,oe,ae,Xt,ot,Yt,tn,W,ze,fn,dn,pn,mn,gn,me,Fn,he,Bn,Vn,Qe,X=V(()=>{Be();Dt=45e3,Ut=80,pe=1024*1024,Ye=`
-...[truncated]`;Lt=700*1024;Ot="b2c01d39",Rr=typeof crypto!="undefined"&&typeof crypto.subtle!="undefined"&&typeof TextEncoder!="undefined"&&typeof TextDecoder!="undefined",qt=null;try{qt=Et("crypto")}catch(e){}K=typeof setTimeout=="function",Pt=1500;le={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"},ge=le["User-Agent"],_r=E({},le),jt={"user-agent":"User-Agent","content-type":"Content-Type","content-length":"Content-Length","accept-encoding":"Accept-Encoding","accept-language":"Accept-Language","accept-charset":"Accept-Charset","cache-control":"Cache-Control","x-requested-with":"X-Requested-With","x-forwarded-for":"X-Forwarded-For","if-none-match":"If-None-Match","if-modified-since":"If-Modified-Since"};be=e=>{try{return atob(e)}catch(t){return e}};Ve=["AV1","H.265","H.264","VP9"],Wt=5e4;oe=[2160,1080,720,480,360,240],ae=720;Xt={avc1:"H.264",h264:"H.264",hev1:"H.265",hvc1:"H.265",h265:"H.265",av01:"AV1",av1:"AV1",vp9:"VP9",vp09:"VP9",mp4a:"AAC","ac-3":"AC3","ec-3":"EAC3",opus:"Opus"};ot=new Map,Yt=12e4;tn=3e5,W=new Map;ze={VF:"fr",VFQ:"fr",VFF:"fr",VFI:"fr",VFK:"fr",FRA:"fr",FR:"fr",FRENCH:"fr",FRAN\u00C7AIS:"fr",VOSTFR:"ja",VOSTF:"ja",VOST:"ja",SUBF:"ja",MULTI:"multi",FAN:"multi",EN:"en",ENG:"en",ENGLISH:"en",VOA:"en",VO:"ja",JA:"ja",JP:"ja",JAP:"ja",JAPANESE:"ja",VOSTA:"ja"};fn=6,dn=3,pn=3,mn=1;gn=15e3;me=[{name:"streamtape",domain:"streamtape.com"},{name:"sibnet",domain:"sibnet.ru"},{name:"vidmoly",domain:"vidmoly.to"},{name:"uqload",domain:"uqload.co"},{name:"voe",domain:"voe.sx"},{name:"dood",domain:"dood.to"},{name:"younetu",domain:"younetu.org"},{name:"netu",domain:"netu.tv"},{name:"vidoza",domain:"vidoza.net"},{name:"sendvid",domain:"sendvid.com"},{name:"myvi",domain:"myvi.ru"},{name:"moon",domain:"filemoon.sx"},{name:"luluvid",domain:"luluvid.com"},{name:"fsvid",domain:"fsvid.lol"},{name:"vidzy",domain:"vidzy.live"},{name:"lecteurvideo",domain:"lecteurvideo.com"},{name:"vidhsareup",domain:"vidhsareup.fun"},{name:"hgcloud",domain:"hgcloud.xyz"},{name:"up4fun",domain:"up4fun.top"},{name:"lulu",domain:"luluvdo.com"}],Fn=["voembed.net","vidmoly.biz","vidmoly.net","gn1r5n.org","streamhide.to"];he=new Set,Bn=["googleads","doubleclick","googlesyndication","googletagmanager","facebook.com/plugins","twitter.com/share","disqus.com","hotjar.com","analytics","tracking","pixel","gtag","adservice","adserver","ad.doubleclick","amazon-adsystem","criteo","taboola","outbrain"],Vn={sibnet:3,vidmoly:3,uqload:3,voe:3,dood:3,streamtape:3,sendvid:2,younetu:2,netu:2,moonplayer:2,filemoon:2,vidoza:2,myvi:2,luluvid:2,lulu:2,embed:2,player:2,video:2,cdn:1,hls:3,mp4:3,m3u8:3};Qe="googletagmanager"});function Q(e,t=2,n=0){return v(this,null,function*(){for(let r=0;r<t;r++){if(n&&Date.now()>=n)return null;let s=n?n-Date.now():0,i=Math.min(8e3,Math.max(2e3,s)),o=yield C(e,{timeout:i});if(o&&o.ok)return o;r<t-1&&(yield et(400))}return null})}function at(e){let t=z.get(e);return t&&Date.now()-t.ts<Xn?t.data:(t&&z.delete(e),null)}function $e(e,t){if(z.size>=Qn){let n=[...z.entries()].sort((r,s)=>r[1].ts-s[1].ts).slice(0,100).map(([r])=>r);for(let r of n)z.delete(r)}z.set(e,{data:t,ts:Date.now()})}function ee(e){return/^[\x00-\x7F\u00C0-\u024F\s\-,:!.'?&()0-9]+$/.test(e)}function Yn(e){return String(e).match(/^kitsu:(\d+)(?::(\d+))?$/)}function Zn(e){let t=String(e||"").match(/^(mal|anilist|anidb|tvdb):(\d+)(?::(\d+))?$/i);return t?{tracker:t[1].toLowerCase(),externalId:t[2],absEpisode:t[3]?parseInt(t[3],10):null}:null}function er(e){return v(this,null,function*(){var s;if(!e||e.tracker==="anidb"||e.tracker==="tvdb")return null;let t=e.tracker==="anilist",n=t?"query($id: Int){Media(id: $id, type: ANIME){idMal title{romaji english native}}}":"query($idMal: Int){Media(idMal: $idMal, type: ANIME){idMal title{romaji english native}}}",r=t?{id:Number(e.externalId)}:{idMal:Number(e.externalId)};if(!Number.isFinite((s=r.id)!=null?s:r.idMal))return null;try{let i=yield C("https://graphql.anilist.co",{method:"POST",headers:{"User-Agent":Gn,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:n,variables:r}),timeout:6e3});if(!i||!i.ok)return null;let o=null;try{o=yield i.json()}catch(l){return null}return o&&o.data&&o.data.Media?o.data.Media:null}catch(i){return null}})}function tr(e,t,n){return v(this,null,function*(){let r=yield er(e);if(!r||!r.title)return console.warn(`[Metadata] Tracker ${e.tracker}:${e.externalId} non r\xE9solu (0 requ\xEAte TMDB d\xE9pens\xE9e)`),[];let s=[r.title.english,r.title.romaji,r.title.native].map(i=>(i||"").trim()).filter(Boolean);for(let i of s){let o=yield Ce(i,t);if(!o)continue;let l=yield ue(String(o),t,n);if(l&&l.length>0)return console.log(`[Metadata] ${e.tracker}:${e.externalId} \u2192 TMDB ${o} via "${i}"`),l}return console.log(`[Metadata] AniList titles used directly for ${e.tracker}:${e.externalId}`),s})}function nr(e,t){return v(this,null,function*(){if(!/^tt\d+$/i.test(e))return null;let n=`${Z}/find/${e}?api_key=${Y}&external_source=imdb_id`,r=yield Q(n,1);if(!r)return null;let s=null;try{s=yield r.json()}catch(l){return null}let o=((t==="movie"?s&&s.movie_results:s&&s.tv_results)||[])[0];return o&&o.id?String(o.id):null})}function Ce(e,t){return v(this,null,function*(){let n=t==="movie"?"movie":"tv",r=encodeURIComponent(e),s=`${Z}/search/${n}?api_key=${Y}&query=${r}`,i=yield C(s);if(!i)return null;let o;try{o=yield i.json()}catch(c){return null}let l=o==null?void 0:o.results;return!l||!l.length?null:l[0].id})}function ct(r,s){return v(this,arguments,function*(e,t,n={}){var h,w,b,T,S,A;let i=`https://kitsu.io/api/edge/anime/${e}`,o=yield C(i);if(!o)return console.log(`[Metadata] Kitsu API error: failed to fetch ${e}`),[];let l;try{l=yield o.json()}catch($){return console.log(`[Metadata] Kitsu API error: invalid JSON for ${e}`),[]}let c=(h=l==null?void 0:l.data)==null?void 0:h.attributes;if(!c)return console.log(`[Metadata] Kitsu API error: no anime data for ${e}`),[];let a=(b=(w=c.titles)==null?void 0:w.en)==null?void 0:b.trim();if(a){let $=yield Ce(a,t);if($)return console.log(`[Metadata] Kitsu ${e} -> TMDB ${$} via "${a}"`),yield ue(String($),t,n)}let f=[],d=(T=c.canonicalTitle)==null?void 0:T.trim();a&&f.push(a),d&&!f.some($=>$.toLowerCase()===d.toLowerCase())&&f.push(d);let m=(A=(S=c.titles)==null?void 0:S.ja_jp)==null?void 0:A.trim();m&&!f.some($=>$.toLowerCase()===m.toLowerCase())&&ee(m)&&f.push(m);let p=c.abbreviatedTitles||[];for(let $ of p){let D=$==null?void 0:$.trim();D&&!f.some(_=>_.toLowerCase()===D.toLowerCase())&&ee(D)&&f.push(D)}let y=n.season?parseInt(n.season,10):null;if(y&&y>0){let $=[a,d].filter(Boolean);for(let D of $)for(let _ of Ee){let I=`${D} ${_(y)}`;f.some(q=>q.toLowerCase()===I.toLowerCase())||f.push(I)}}let u=c.startDate,g=u&&u.length>=4&&/^\d{4}/.test(u)?parseInt(u.substring(0,4),10):null;return f._metadata={isAnime:(c.originalLanguage||"")==="ja",name:c.canonicalTitle||"",originalLanguage:c.originalLanguage||"",year:g},console.log(`[Metadata] Kitsu fallback titles for ${e}: ${f.join(" | ")}`),f})}function ue(r,s){return v(this,arguments,function*(e,t,n={}){var p,y,u,g,h,w;let i=t==="movie"?"movie":"tv",o=n.season?parseInt(n.season,10):null,l=`tmdb:${e}:${i}:${o||""}`,c=at(l);if(c)return console.log(`[Metadata] Cache HIT for ${l}`),c;let a=[],f=null;try{let b=`${Z}/${i}/${e}?api_key=${Y}&language=en-US`,T=`${Z}/${i}/${e}/alternative_titles?api_key=${Y}`,S=`${Z}/${i}/${e}/translations?api_key=${Y}`,A=Date.now()+Jn,$=yield Q(b,2,A);$||console.warn(`[Metadata] TMDB ${i}/${e} introuvable \u2014 0 titre (ID invalide pour ce type ou r\xE9seau)`);let D=()=>A-Date.now(),_=n.allowEnrichment!==!1,I=null,q=null;if(_&&D()>Kn?[I,q]=yield Promise.all([Q(T,1,A),Q(S,1,A)]):_&&D()>Wn&&(q=yield Q(S,1,A)),$){let k=yield $.json(),U=k!=null?k:{},L=(p=i==="movie"?U.title:U.name)==null?void 0:p.trim(),R=(y=i==="movie"?U.original_title:U.original_name)==null?void 0:y.trim();if(U){let x=i==="movie"?U.release_date:U.first_air_date,O=x&&x.length>=4&&/^\d{4}/.test(x)?parseInt(x.substring(0,4),10):null;if(f={isAnime:U.original_language==="ja"||(U.genres||[]).some(N=>N.id===16),name:U.name||U.title||"",originalLanguage:U.original_language||"",year:O},i==="tv"&&Array.isArray(U.seasons)){let N={};for(let B of U.seasons)B&&B.season_number>0&&B.episode_count>0&&(N[B.season_number]=B.episode_count);Object.keys(N).length>0&&(f.seasonEpisodeCounts=N)}}if(L&&a.push(L),R&&R!==L&&ee(R)&&a.push(R),t!=="movie"&&n.season){let x=parseInt(n.season,10);if(x>0&&L)for(let O of Ee){let N=`${L} ${O(x)}`;a.includes(N)||a.push(N)}if(x>0&&R&&R!==L&&ee(R))for(let O of Ee){let N=`${R} ${O(x)}`;a.includes(N)||a.push(N)}}}if(I){let k=yield I.json(),U=k!=null?k:{},L=i==="movie"?U.titles:U.results;L&&Array.isArray(L)&&L.forEach(R=>{var O;let x=(O=R.title)==null?void 0:O.trim();x&&!a.some(N=>N.toLowerCase()===x.toLowerCase())&&ee(x)&&a.push(x)})}if(q){let k=yield q.json(),L=((k!=null?k:{}).translations||[]).find(x=>x.iso_639_1==="fr"),R=((g=(u=L==null?void 0:L.data)==null?void 0:u.name)==null?void 0:g.trim())||((w=(h=L==null?void 0:L.data)==null?void 0:h.title)==null?void 0:w.trim());if(R&&!a.some(x=>x.toLowerCase()===R.toLowerCase())&&a.splice(1,0,R),t!=="movie"&&n.season&&R){let x=parseInt(n.season,10);if(x>0){let O=`${R} Saison ${x}`;if(!a.some(N=>N.toLowerCase()===O.toLowerCase())){let N=a.indexOf(R);N!==-1?a.splice(N+1,0,O):a.splice(2,0,O)}}}}}catch(b){console.error(`[Metadata] TMDB API error: ${b.message}`)}let d=new Set,m=a.filter(b=>{let T=b.toLowerCase();return d.has(T)?!1:(d.add(T),!0)});return f&&(m._metadata=f),(m.length>0||f)&&$e(l,m),console.log(`[Metadata] Titles for ${e}: ${m.join(" | ")}`),m})}function rr(e,t,n){return v(this,null,function*(){var r,s,i,o,l,c;try{if(!e||e.length<3)return[];let a=n.season?parseInt(n.season,10):null,f=`kitsu-fb:${e.toLowerCase()}:${t}:${a||""}`,d=at(f);if(d)return console.log(`[Metadata] Kitsu fallback cache HIT for "${e}"`),d;let m=`https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(e)}&page[limit]=5`,p=yield C(m);if(!p)return[];let y=yield p.json();if(!((r=y==null?void 0:y.data)!=null&&r.length))return[];for(let u of y.data){let g=u.attributes||{},h=(i=(s=g.titles)==null?void 0:s.ja_jp)==null?void 0:i.trim(),w=(o=g.canonicalTitle)==null?void 0:o.trim(),b=((c=(l=g.titles)==null?void 0:l.en)==null?void 0:c.trim())||w;if(!h&&g.originalLanguage!=="ja"||!b)continue;console.log(`[Metadata] Kitsu search: "${e}" \u2192 "${b}" (ja=${!!h})`);let T=yield Ce(b,t);if(T){let A=yield ue(String(T),t,n),$=A._metadata;if($&&$.isAnime)return console.log(`[Metadata] Fallback success: TMDB ID ${T} for "${b}"`),$e(f,A),A}console.log(`[Metadata] Fallback: using Kitsu titles directly for ${u.id}`);let S=yield ct(u.id,t,n);return $e(f,S),S}return console.log(`[Metadata] Kitsu search: no valid results for "${e}"`),[]}catch(a){return console.warn(`[Metadata] Kitsu fallback error: ${a.message}`),[]}})}function lt(r,s){return v(this,arguments,function*(e,t,n={}){let i=(e==null?"":String(e).trim()).replace(/^tmdb[:/]/i,"").replace(/^(?:movie|series)[:/]/i,""),o=Yn(i),l=n.season!=null?n.season:null;if(console.log(`[Metadata] getTmdbTitles: id="${i}" type="${t}" season=${n.season}`),o){let d=o[1],m=o[2]?parseInt(o[2],10):null;l=n.season!=null?n.season:m,console.log(`[Metadata] Kitsu ID detected: ${d}, season=${l}`);let p=yield ct(d,t,M(E({},n),{season:l}));return p.effectiveSeason=l,p}if(!i){console.error(`[Metadata] Invalid/null TMDB ID received: "${e}"`);let d=[];return d.effectiveSeason=l,d}let c=Zn(i);if(c){n.season==null&&c.absEpisode!=null&&(l=c.absEpisode);let d=yield tr(c,t,M(E({},n),{season:l}));return d.effectiveSeason=l,d}let a=i;if(!/^\d+$/.test(i)){let d=/^tt\d+$/i.test(i)?i:/^imdb:/i.test(i)?i.slice(5):null,m=d?yield nr(d,t):null;if(!m){console.warn(`[Metadata] ID non-TMDB non r\xE9solu: "${i}" \u2192 aucun titre (\xE9chec rapide, 0 requ\xEAte TMDB)`);let p=[];return p.effectiveSeason=l,p}console.log(`[Metadata] ID ${i} \u2192 TMDB ${m}`),a=m}let f=yield ue(a,t,n);if(t!=="movie"&&f.length>0&&f._metadata){let d=f._metadata;if(d.isAnime)console.log(`[Metadata] \u2713 ID ${a}: "${d.name}" confirmed anime (${d.originalLanguage})`);else{console.warn(`[Metadata] \u26A0 ID ${a} = "${d.name}" (${d.originalLanguage}) - not anime!`);let m=/[\u3000-\u9FFF\uF900-\uFAFF]/.test(d.name||"");if(d.originalLanguage==="ja"||m){let y=yield rr(f[0],t,n);if(y.length>0)return console.log(`[Metadata] Fallback success: ${y.length} alternative titles`),y.effectiveSeason=l,y;console.warn(`[Metadata] Kitsu fallback failed for "${d.name}", using original titles`)}else console.log(`[Metadata] No anime indicators, skipping Kitsu fallback for "${d.name}"`)}}return f.effectiveSeason=l,f})}var Y,Z,Jn,Wn,Kn,Gn,z,Xn,Qn,Ee,ut=V(()=>{X();Y="8265bd1679663a7ea12ac168da84d2e8",Z="https://api.themoviedb.org/3",Jn=2e4,Wn=4e3,Kn=8e3,Gn="Nuvio-Providers/1.0";z=new Map,Xn=300*1e3,Qn=500;Ee=[e=>`Season ${e}`,e=>`Saison ${e}`,e=>`S${e}`]});var te,ft,dt,xe,J,Re,_e,Me,fe=V(()=>{te={BASE:"https://ww.animesultra.space",GQL:"https://ww.animesultra.space/v2/api/graphql"},ft="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",dt={"User-Agent":ft,Accept:"application/json, text/plain, */*","Accept-Language":"fr-FR,fr;q=0.9,en;q=0.8","Content-Type":"application/json",Origin:te.BASE,Referer:`${te.BASE}/`},xe={"User-Agent":ft,Referer:`${te.BASE}/`},J={GQL:1e4,RESOLVE:12e3,PROVIDER:45e3},Re=4e4,_e=4,Me=4});function sr(e){try{if(typeof AbortSignal!="undefined"&&typeof AbortSignal.timeout=="function")return AbortSignal.timeout(e)}catch(t){}}function ne(r){return v(this,arguments,function*(e,t={},n={}){if(j(n.signal))return null;let s=n.timeout||J.GQL,i=n.signal||sr(s),o;try{o=yield fetch(te.GQL,{method:"POST",headers:dt,body:JSON.stringify({query:e,variables:t}),signal:i})}catch(a){return j(n.signal)||console.log(`[AnimesUltra] r\xE9seau: ${a&&a.message||"pas de r\xE9ponse"}`),null}if(!o)return null;let l="";try{l=yield o.text()}catch(a){l=""}if(o.status!==200)return console.log(`[AnimesUltra] GraphQL HTTP ${o.status}`),null;let c=null;try{c=JSON.parse(l)}catch(a){return console.log("[AnimesUltra] GraphQL: r\xE9ponse non JSON"),null}return c&&c.errors&&c.errors.length&&!c.data?(console.log(`[AnimesUltra] GraphQL: ${c.errors[0].message}`),null):c?c.data:null})}var pt=V(()=>{X();fe()});function lr(e){return String(e||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}function de(e){let t=String(e||"");for(let n of ht)t=t.replace(n," ");return lr(t.replace(/\b(the\s+)?final\s+season\b/gi," ").replace(/\bfinale?\b/gi," ").replace(/\b(movie|film|ova|ona|special)\b/gi," "))}function gt(e){let t=String(e||"");for(let n of ht){let r=t.match(n);if(r)return parseInt(r[1],10)}return/\bsaison\s+finale\b/i.test(t)||/\bthe\s+final\s+season\b/i.test(t)?"final":null}function yt(e,t){let n=de(e),r=de(t);if(!n||!r)return 0;if(n===r)return 1;if(n.includes(r)||r.includes(n)){let c=n.length>r.length?n:r,a=n.length>r.length?r:n,f=c.split(" ").length-a.split(" ").length;return Math.max(.3,.82-f*.06)}let s=new Set(n.split(" ").filter(Boolean)),i=new Set(r.split(" ").filter(Boolean)),o=0;for(let c of s)i.has(c)&&o++;let l=s.size+i.size-o;return l>0?o/l:0}function wt(e,t){let n=0;for(let r of t){let s=yt(e,r);s>n&&(n=s)}return n}function ke(e,t){return!t||!t.length?0:yt(e,t[0])+wt(e,t)*.15}function De(e){return/movie|film/i.test(String(e||""))}function ur(){let e={};try{e=nt()||{}}catch(r){e={}}let t=String(e.language||"all").toLowerCase();return{language:t==="vf"||t==="vostfr"||t==="vo"?t:"all"}}function fr(e){let t=[],n=s=>{let i=String(s||"").replace(/\s+/g," ").trim();i.length<3||t.some(o=>o.toLowerCase()===i.toLowerCase())||t.push(i)};for(let s of e.slice(0,3))n(s);let r=String(e[0]||"").replace(/[^\w\s'-]/g," ").split(/\s+/).filter(Boolean);return r.length>3&&n(r.slice(-3).join(" ")),r.length>4&&n(r.slice(0,2).join(" ")),t.slice(0,5)}function dr(e,t){return v(this,null,function*(){let n=new Map,r=0;for(let s of fr(e)){if(!s||r>=5||j(t.signal))break;let i=String(s).trim();if(i.length<3)continue;r++;let o=yield ne(ir,{s:i,l:50},t),l=o&&o.animes&&Array.isArray(o.animes.items)?o.animes.items:[],c=!1;for(let a of l)!a||!a.url||(n.has(a.url)||n.set(a.url,a),wt(a.title,e)>=.95&&(c=!0));if(c)break}return[...n.values()]})}function pr(e,t,n){let r=null;for(let s of e){let i=De(s.format);if(n==="movie"&&!i||n==="tv"&&i)continue;let o=ke(s.title,t);if(o<.5)continue;let l=o*100;gt(s.title)===null&&(l+=10),l+=Math.min(8,Math.log10((parseInt(s.totalEpisodes,10)||1)+1)*3),(!r||l>r.score)&&(r={score:l,item:s})}return r?r.item:null}function mr(e,t){return v(this,null,function*(){let n=yield ne(or,{u:e.url},t),r=n&&n.anime;return r?(Array.isArray(r.seasons)&&r.seasons.length?r.seasons:[r]).filter(i=>i&&i.url):[e]})}function hr(e,t,n,r,s,i){let o=s&&s.seasonEpisodeCounts||{},l=t==="tv"?Number(o[n])||0:1,c=e.filter(u=>t==="movie"?De(u.format):!De(u.format)&&!/\b(ova|special)\b/i.test(String(u.format||""))).slice().sort((u,g)=>(Number(u.saisonNumber)||0)-(Number(g.saisonNumber)||0));if(!c.length)return[];if(t==="movie"){let u=null;for(let g of c){let w=ke(g.title,i)*100;s.year&&String(g.year)===String(s.year)&&(w+=25),(!u||w>u.score)&&(u={score:w,entry:g})}return!u||u.score<45?[]:[{entry:u.entry,episode:1,score:u.score}]}let a=[];c.forEach((u,g)=>{let h=parseInt(u.totalEpisodes,10)||0,w=gt(u.title),b=ke(u.title,i)*25;g+1===n&&(b+=30),w===n||w==="final"&&n>=3?b+=45:w===null&&n===1&&(b+=40),w===null&&n===1&&i&&i[0]&&de(u.title)===de(i[0])&&(b+=30),l&&h&&(h===l?b+=30:Math.abs(h-l)<=1&&(b+=15)),s.year&&u.year&&Math.abs(Number(u.year)-Number(s.year))<=1&&(b+=8),a.push({score:b,entry:u})}),a.sort((u,g)=>g.score-u.score);let f=[],d=(u,g)=>{if(!u||!u.url||!g||g<1)return;let h=`${u.url}#${g}`;f.some(w=>`${w.entry.url}#${w.episode}`===h)||f.push({entry:u,episode:g})},m=a.find(u=>u.score>=30);if(!m)return[];let p=m.entry,y=parseInt(p.totalEpisodes,10)||0;if(n===1&&y&&r>y){let u=r;for(let g of c){let h=parseInt(g.totalEpisodes,10)||0;if(h){if(u<=h){d(g,u);break}u-=h}}}d(p,r);for(let u of a){if(f.length>=4)break;u.score>=30&&d(u.entry,r)}if(n>1){let u=r;for(let g=0;g<n-1&&g<c.length;g++)u+=parseInt(c[g].totalEpisodes,10)||0;d(c[0],u)}return f}function gr(e){return!e||!e.episode?null:(Array.isArray(e.episode.servers)?e.episode.servers:[]).filter(n=>n&&typeof n.serverUrl=="string"&&/^https?:\/\//.test(n.serverUrl))}function mt(e,t,n){return v(this,null,function*(){let r=yield ne(cr,{u:e,e:t},n);return gr(r&&r.anime)})}function yr(e,t,n){return v(this,null,function*(){let r=yield ne(ar,{u:e},n),s=r&&r.anime,i=(s&&Array.isArray(s.episodes)?s.episodes:[]).map(l=>parseInt(l&&l.episodeNumber,10)).filter(l=>Number.isFinite(l));if(!i.length)return null;if(i.includes(t))return t;let o=i.filter(l=>l<=t).sort((l,c)=>c-l)[0];return o||i.sort((l,c)=>l-c)[0]})}function re(e){let t=String(e.serverType||"").toLowerCase();return t==="vf"||t==="vff"||t==="vfq"?"vf":t==="vostfr"||t==="vostf"||t==="vo"?"vostfr":""}function vr(e,t){let n=e.filter(i=>{let o=String(i.serverUrl||"").toLowerCase();return re(i)&&!wr.some(l=>o.includes(l))}),r=t.language==="vostfr"?"vostfr":"vf",s=i=>re(i)===r?0:1;return n.slice().sort((i,o)=>s(i)-s(o))}function Sr(e,t,n){let r=re(t),s=r==="vf"?"VF":"VOSTFR",i=e.url,o=e.type||(/\.m3u8(\?|$)/i.test(i)?"hls":/\.mp4(\?|$)/i.test(i)?"mp4":void 0);return M(E({url:i,name:`AnimesUltra \xB7 ${t.serverName||"lecteur"}`,title:`[${s}] Ep ${n}`,quality:e.quality||"HD",language:r==="vf"?"fr":"ja"},o?{type:o}:{}),{provider:"AnimesUltra",headers:E(E({},xe),e.headers||{})})}function br(e,t,n,r,s){return v(this,null,function*(){let i=[],o=new Set,l={vf:0,vostfr:0},c=vr(e,t),a=new Set(c.map(re)),f=a.size>1?Math.max(2,Math.ceil(_e/a.size)):Me;for(let d of c){if(i.length>=_e||j(s.signal)||Ae(r,Re))break;let m=re(d);if(!(l[m]>=Math.min(f,Me)))try{let p=yield G(Te({url:d.serverUrl,language:m,headers:E({},xe)}),J.RESOLVE,"animesultra-serveur");if(l[m]++,!p||p.isDirect!==!0||!p.url||String(p.url).includes("[object"))continue;let y=`${p.url}|${m}`;if(o.has(y))continue;o.add(y),i.push(Sr(p,d,n))}catch(p){l[m]++,console.log(`[AnimesUltra] ${d.serverName||"lecteur"} en \xE9chec: ${p&&p.message||p}`)}}return i})}function vt(i,o,l,c){return v(this,arguments,function*(e,t,n,r,s={}){let a=s.signal||null,f=Date.now(),d=String(e==null?"":e).trim();if(!/^\d+$/.test(d))return console.log(`[AnimesUltra] id non num\xE9rique ignor\xE9: ${e}`),[];let m=t==="movie"?"movie":"tv",p=m==="movie"?1:Math.max(1,parseInt(n,10)||1),y=m==="movie"?1:Math.max(1,parseInt(r,10)||1),u=[];try{u=(yield lt(d,m,{season:p}))||[]}catch(_){u=[]}if(!u.length)return[];let g=u._metadata||{},h=yield dr(u,s);if(!h.length)return console.log(`[AnimesUltra] ${u[0]} absent du catalogue`),[];let w=pr(h,u,m);if(!w)return console.log(`[AnimesUltra] aucune fiche correspondant \xE0 ${u[0]}`),[];let b=yield mr(w,s),T=hr(b,m,p,y,g,u);if(!T.length)return console.log(`[AnimesUltra] saison ${p} introuvable pour ${w.url}`),[];let S=null,A=null;for(let _ of T){if(j(a)||Ae(f,Re))break;if(A=yield mt(_.entry.url,_.episode,s),A&&A.length){S=_;break}let I=yield yr(_.entry.url,_.episode,s);if(I&&I!==_.episode&&(A=yield mt(_.entry.url,I,s),A&&A.length)){S={entry:_.entry,episode:I};break}}if(!S||!A||!A.length)return console.log(`[AnimesUltra] aucun lecteur pour ${w.url} S${p}E${y}`),[];let $=ur(),D=yield br(A,$,S.episode,f,{signal:a});return console.log(`[AnimesUltra] ${m} ${d}${m==="tv"?` S${p}E${y}`:""} \u2192 ${S.entry.url} ep ${S.episode} \xB7 ${D.length} flux`),D})}var ir,or,ar,cr,ht,wr,St=V(()=>{X();ut();pt();fe();ir=`query($s:String,$l:Int){
+var __provider = (() => {
+  var __defProp = Object.defineProperty;
+  var __defProps = Object.defineProperties;
+  var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+  var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+  }) : x)(function(x) {
+    if (typeof require !== "undefined") return require.apply(this, arguments);
+    throw Error('Dynamic require of "' + x + '" is not supported');
+  });
+  var __objRest = (source, exclude) => {
+    var target = {};
+    for (var prop in source)
+      if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+        target[prop] = source[prop];
+    if (source != null && __getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(source)) {
+        if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+          target[prop] = source[prop];
+      }
+    return target;
+  };
+  var __esm = (fn, res) => function __init() {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  };
+  var __commonJS = (cb, mod) => function __require2() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  };
+  var __async = (__this, __arguments, generator) => {
+    return new Promise((resolve, reject) => {
+      var fulfilled = (value) => {
+        try {
+          step(generator.next(value));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      var rejected = (value) => {
+        try {
+          step(generator.throw(value));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+      step((generator = generator.apply(__this, __arguments)).next());
+    });
+  };
+
+  // src/utils/turnstile.js
+  function delay(ms) {
+    const d = Number(ms) > 0 ? Number(ms) : 0;
+    if (HAS_TIMERS) return new Promise((resolve) => setTimeout(resolve, d));
+    const target = Date.now() + d;
+    return new Promise((resolve) => {
+      const check = () => Date.now() >= target ? resolve() : Promise.resolve().then(check);
+      check();
+    });
+  }
+  function readSettings() {
+    try {
+      if (typeof globalThis !== "undefined" && globalThis.SCRAPER_SETTINGS && typeof globalThis.SCRAPER_SETTINGS === "object") {
+        return globalThis.SCRAPER_SETTINGS;
+      }
+    } catch (e) {
+    }
+    return {};
+  }
+  function getTurnstileSolverConfig() {
+    const s = readSettings();
+    const apiKey = typeof s.turnstileApiKey === "string" ? s.turnstileApiKey.trim() : "";
+    const service = (typeof s.turnstileService === "string" ? s.turnstileService : "capsolver").toLowerCase();
+    const enabled = s.turnstileEnabled === true || s.turnstileEnabled === "true";
+    return { enabled: enabled && apiKey.length > 0, service, apiKey };
+  }
+  function isTurnstileSolverEnabled() {
+    return getTurnstileSolverConfig().enabled;
+  }
+  function extractTurnstileSitekey(html) {
+    const text = String(html || "");
+    const patterns = [
+      /data-sitekey=["']([^"']+)["']/,
+      /turnstile\.render\([^)]*?sitekey\s*:\s*["']([^"']+)["']/,
+      /sitekey\s*:\s*["']([^"']+)["']/
+    ];
+    for (const re of patterns) {
+      const m = text.match(re);
+      if (m && m[1]) return m[1];
+    }
+    return null;
+  }
+  function postJson(url, body, timeoutMs) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(body),
+          signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : void 0
+        });
+        if (!res) return null;
+        const json = yield res.json().catch(() => null);
+        return json && typeof json === "object" ? json : null;
+      } catch (e) {
+        return null;
+      }
+    });
+  }
+  function getJson(url, timeoutMs) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield fetch(url, {
+          headers: { Accept: "application/json" },
+          signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : void 0
+        });
+        if (!res) return null;
+        const json = yield res.json().catch(() => null);
+        return json && typeof json === "object" ? json : null;
+      } catch (e) {
+        return null;
+      }
+    });
+  }
+  function solveWithCapSolver(apiKey, pageUrl, sitekey, deadline) {
+    return __async(this, null, function* () {
+      const created = yield postJson("https://api.capsolver.com/createTask", {
+        clientKey: apiKey,
+        task: { type: "AntiTurnstileTaskProxyLess", websiteURL: pageUrl, websiteKey: sitekey }
+      }, 8e3);
+      if (!created || created.errorId || !created.taskId) {
+        if (created && created.errorCode) console.warn(`[Turnstile] CapSolver refus: ${created.errorCode}`);
+        return null;
+      }
+      while (Date.now() < deadline) {
+        yield delay(POLL_INTERVAL_MS);
+        const res = yield postJson("https://api.capsolver.com/getTaskResult", {
+          clientKey: apiKey,
+          taskId: created.taskId
+        }, 8e3);
+        if (!res) continue;
+        if (res.status === "ready" && res.solution && res.solution.token) return res.solution.token;
+        if (res.errorId) {
+          if (res.errorCode) console.warn(`[Turnstile] CapSolver erreur: ${res.errorCode}`);
+          return null;
+        }
+      }
+      return null;
+    });
+  }
+  function solveWith2Captcha(apiKey, pageUrl, sitekey, deadline) {
+    return __async(this, null, function* () {
+      const form = `key=${encodeURIComponent(apiKey)}&method=turnstile&sitekey=${encodeURIComponent(sitekey)}&pageurl=${encodeURIComponent(pageUrl)}&json=1`;
+      const created = yield getJson(`https://2captcha.com/in.php?${form}`, 8e3);
+      if (!created || created.status !== 1 || !created.request) {
+        if (created && created.request) console.warn(`[Turnstile] 2Captcha refus: ${created.request}`);
+        return null;
+      }
+      while (Date.now() < deadline) {
+        yield delay(POLL_INTERVAL_MS);
+        const res = yield getJson(
+          `https://2captcha.com/res.php?key=${encodeURIComponent(apiKey)}&action=get&id=${encodeURIComponent(created.request)}&json=1`,
+          8e3
+        );
+        if (!res) continue;
+        if (res.status === 1 && typeof res.request === "string") return res.request;
+        if (res.request && res.request !== "CAPCHA_NOT_READY") {
+          console.warn(`[Turnstile] 2Captcha erreur: ${res.request}`);
+          return null;
+        }
+      }
+      return null;
+    });
+  }
+  function solveTurnstile() {
+    return __async(this, arguments, function* ({ pageUrl, sitekey, html, budgetMs } = {}) {
+      const cfg = getTurnstileSolverConfig();
+      if (!cfg.enabled) return null;
+      if (!pageUrl || typeof pageUrl !== "string") return null;
+      const key = sitekey || extractTurnstileSitekey(html);
+      if (!key) {
+        console.warn("[Turnstile] Sitekey introuvable dans la page embed");
+        return null;
+      }
+      const budget = Number(budgetMs) > 0 ? Number(budgetMs) : SOLVE_BUDGET_MS;
+      const deadline = Date.now() + budget;
+      try {
+        const token = cfg.service === "2captcha" ? yield solveWith2Captcha(cfg.apiKey, pageUrl, key, deadline) : yield solveWithCapSolver(cfg.apiKey, pageUrl, key, deadline);
+        if (token) console.log("[Turnstile] Challenge r\xE9solu par le solveur configur\xE9");
+        else console.warn("[Turnstile] Solveur: pas de token dans le budget imparti");
+        return token || null;
+      } catch (e) {
+        return null;
+      }
+    });
+  }
+  var SOLVE_BUDGET_MS, POLL_INTERVAL_MS, HAS_TIMERS;
+  var init_turnstile = __esm({
+    "src/utils/turnstile.js"() {
+      SOLVE_BUDGET_MS = 12e3;
+      POLL_INTERVAL_MS = 2500;
+      HAS_TIMERS = typeof setTimeout === "function";
+    }
+  });
+
+  // src/utils/resolvers.js
+  function isTruncatedBody(text) {
+    return typeof text === "string" && text.endsWith(RUNTIME_TRUNCATION_SUFFIX);
+  }
+  function responseLooksHtml(response, bodyText) {
+    let ctype = "";
+    try {
+      ctype = response && response.headers && typeof response.headers.get === "function" ? response.headers.get("content-type") || "" : "";
+    } catch (e) {
+      ctype = "";
+    }
+    if (/html/i.test(ctype)) return true;
+    const sniffable = !ctype || /text\/plain/i.test(ctype);
+    if (!sniffable) return false;
+    return /^\s*<(!doctype|html|\?xml|head|body)/i.test(bodyText || "");
+  }
+  function looksSilentlyTruncatedHtml(response, bodyText) {
+    if (typeof bodyText !== "string" || bodyText.length < SILENT_TRUNCATION_MIN_CHARS) return false;
+    if (!responseLooksHtml(response, bodyText)) return false;
+    if (!/<html[\s>]/i.test(bodyText)) return false;
+    return !/<\/html\s*>/i.test(bodyText);
+  }
+  function sleep(ms) {
+    const delay2 = Number(ms) > 0 ? Number(ms) : 0;
+    if (HAS_NATIVE_TIMERS) {
+      return new Promise((resolve) => {
+        setTimeout(resolve, delay2);
+      });
+    }
+    const capped = Math.min(delay2, TV_BUSY_WAIT_MAX_MS);
+    if (capped < delay2) {
+      console.warn(`[sleep] NuvioTV: spin plafonn\xE9 \xE0 ${capped}ms (demand\xE9 ${delay2}ms)`);
+    }
+    const target = Date.now() + capped;
+    return new Promise((resolve) => {
+      const check = () => Date.now() >= target ? resolve() : Promise.resolve().then(check);
+      check();
+    });
+  }
+  function dedupeStreams(streams) {
+    const rawList = Array.isArray(streams) ? streams : [];
+    const seenUrls = /* @__PURE__ */ new Set();
+    const out = [];
+    for (const s of rawList) {
+      if (!s) continue;
+      const u = s.url;
+      if (typeof u === "string") {
+        if (!u || u.includes("[object")) continue;
+        const dedupKey = `${u}|${String(s.language || "").toUpperCase()}`;
+        if (seenUrls.has(dedupKey)) continue;
+        seenUrls.add(dedupKey);
+      }
+      out.push(s);
+    }
+    return out;
+  }
+  function createProvider(name, extractFn, opts = {}) {
+    const PROVIDER_TIMEOUT = safeConfig(`NUVIO_TIMEOUT_${name.toUpperCase().replace(/[^a-z0-9]/g, "_")}`, opts.timeout || PROVIDER_BUDGET_MS);
+    const qualityOpts = opts.quality || { includeCodec: true, includeFps: false };
+    const maxStreams = opts.maxStreams || MAX_STREAMS_PER_PROVIDER;
+    return function getStreams(_0, _1, _2, _3) {
+      return __async(this, arguments, function* (tmdbId, mediaType, season, episode, options = {}) {
+        const se = mediaType === "movie" ? "" : ` S${season}E${episode}`;
+        const label = `${name} ${mediaType} ${tmdbId}${se}`;
+        const externalSignal = options && options.signal ? options.signal : null;
+        const { signal } = setupAbortSignal(externalSignal);
+        if (isAborted(signal)) return [];
+        const startTime = Date.now();
+        console.log(`[${name}] Request: ${label} (build ${BUILD_HASH})`);
+        try {
+          const rawStreams = yield withTimeout(
+            extractFn(tmdbId, mediaType, season, episode, { signal }),
+            PROVIDER_TIMEOUT,
+            label
+          );
+          const budgetDeadline = startTime + Math.max(5e3, PROVIDER_TIMEOUT - 5e3);
+          const dedupedRaw = dedupeStreams(rawStreams);
+          const truncated = dedupedRaw.slice(0, maxStreams * 2);
+          let expanded = yield expandStreamQualities(truncated, __spreadProps(__spreadValues({}, qualityOpts), { budgetDeadline }));
+          if (opts.probePlayable && !isEnrichmentBudgetSpent({ budgetDeadline })) {
+            const maxProbes = Number(opts.maxProbes) > 0 ? Number(opts.maxProbes) : 6;
+            const probed = expanded.slice(0, maxProbes);
+            const unprobed = expanded.slice(maxProbes);
+            const checked = yield Promise.all(probed.map((s) => __async(null, null, function* () {
+              if (!s || !s.url) return null;
+              const verdict = yield verifyPlayableUrl(s.url, s.headers, { timeoutMs: opts.probeTimeout || 5e3 });
+              if (verdict === "dead") {
+                console.log(`[${name}] \u2717 Flux injouable \xE9cart\xE9 : ${String(s.url).slice(0, 60)}\u2026`);
+                return null;
+              }
+              return { stream: s, verdict };
+            })));
+            expanded = checked.filter(Boolean).sort((a, b) => (a.verdict === "ok" ? 0 : 1) - (b.verdict === "ok" ? 0 : 1)).map((x) => x.stream).concat(unprobed);
+          }
+          const elapsed = Date.now() - startTime;
+          console.log(`[${name}] Done: ${expanded.length} streams in ${elapsed}ms`);
+          return expanded.slice(0, maxStreams);
+        } catch (error) {
+          if (error && error.message && error.message.includes("[Timeout]")) {
+            console.warn(`[${name}] ${error.message}`);
+          } else if (error && error.name === "AbortError") {
+            console.warn(`[${name}] Request aborted: ${label}`);
+          } else {
+            console.error(`[${name}] Error:`, error && error.message || error);
+          }
+          return [];
+        }
+      });
+    };
+  }
+  function getScraperSettings() {
+    try {
+      if (typeof globalThis !== "undefined" && globalThis.SCRAPER_SETTINGS && typeof globalThis.SCRAPER_SETTINGS === "object") {
+        return globalThis.SCRAPER_SETTINGS;
+      }
+    } catch (e) {
+    }
+    return {};
+  }
+  function createSettingsLayout(items) {
+    const layout = Array.isArray(items) ? items : [];
+    return function onSettings() {
+      return __async(this, null, function* () {
+        return layout;
+      });
+    };
+  }
+  function setupAbortSignal(externalSignal) {
+    const controller = createAbortController();
+    const signal = controller ? controller.signal : externalSignal;
+    if (controller && externalSignal && !externalSignal.aborted) {
+      try {
+        if (typeof externalSignal.addEventListener === "function") {
+          externalSignal.addEventListener("abort", function() {
+            try {
+              controller.abort();
+            } catch (e) {
+            }
+          });
+        }
+      } catch (e) {
+      }
+    }
+    return { signal, controller };
+  }
+  function canonicalizeHeaders(headers) {
+    if (!headers || typeof headers !== "object") return headers;
+    const out = {};
+    for (const key of Object.keys(headers)) {
+      const name = String(key).trim();
+      if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name)) {
+        console.warn(`[headers] nom d'en-t\xEAte invalide ignor\xE9: ${JSON.stringify(name).slice(0, 60)}`);
+        continue;
+      }
+      const value = headers[key];
+      if (value == null) continue;
+      const text = String(value);
+      if (/[\r\n]/.test(text)) {
+        console.warn(`[headers] valeur d'en-t\xEAte avec saut de ligne ignor\xE9e: ${name}`);
+        continue;
+      }
+      const canonical = CANONICAL_HEADER_NAMES[name.toLowerCase()];
+      out[canonical || name] = text;
+    }
+    return out;
+  }
+  function sanitizeRequestUrl(url) {
+    if (typeof url !== "string" || !url) return url;
+    return url.replace(/[\u0080-\uFFFF\s]/g, (ch) => encodeURIComponent(ch));
+  }
+  function formatSizeBytes(bytes) {
+    if (!bytes || bytes <= 0) return null;
+    const gb = bytes / (1024 * 1024 * 1024);
+    if (gb >= 1) return `${Math.round(gb * 10) / 10} GB`;
+    const mb = bytes / (1024 * 1024);
+    if (mb >= 1) return `${Math.round(mb * 10) / 10} MB`;
+    const kb = bytes / 1024;
+    return `${Math.round(kb)} KB`;
+  }
+  function fetchVideoSize(_0) {
+    return __async(this, arguments, function* (url, headers = {}) {
+      if (!url) return null;
+      if (!HAS_NATIVE_TIMERS) return null;
+      try {
+        const res = yield safeFetch(url, { method: "HEAD", headers, timeout: 5e3 });
+        if (!res || !res.ok) return null;
+        const cl = getResponseHeader(res.headers, "content-length");
+        if (!cl) return null;
+        const bytes = Number(cl);
+        if (!Number.isFinite(bytes) || bytes <= 0) return null;
+        return formatSizeBytes(bytes);
+      } catch (e) {
+        return null;
+      }
+    });
+  }
+  function isBudgetExhausted(startTime, budgetMs) {
+    const elapsed = Date.now() - (startTime || 0);
+    return elapsed > (budgetMs || TV_BUDGET_MS);
+  }
+  function createAbortController() {
+    try {
+      if (typeof AbortController !== "undefined") {
+        return new AbortController();
+      }
+    } catch (_) {
+    }
+    return null;
+  }
+  function isAborted(signal) {
+    return signal && (typeof signal.aborted === "boolean" ? signal.aborted : false);
+  }
+  function safeConfig(key, defaultVal) {
+    try {
+      if (typeof process !== "undefined" && process.env && process.env[key]) {
+        const val = parseInt(process.env[key], 10);
+        return isNaN(val) ? defaultVal : val;
+      }
+    } catch (_) {
+    }
+    return defaultVal;
+  }
+  function withTimeout(promise, ms, label = "Operation") {
+    return __async(this, null, function* () {
+      if (!ms || ms <= 0 || !HAS_NATIVE_TIMERS) return promise;
+      let timer;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`[Timeout] ${label} exceeded ${ms}ms`)), ms);
+      });
+      try {
+        return yield Promise.race([promise, timeout]);
+      } finally {
+        clearTimeout(timer);
+      }
+    });
+  }
+  function isKnownFakeDirectUrl(url) {
+    if (!url || typeof url !== "string") return true;
+    const u = url.toLowerCase();
+    return u.includes("test-videos.co.uk") || u.includes("big_buck_bunny") || u.includes("bigbuckbunny") || u.includes("sample-videos.com") || u.includes("example.com") || u.includes("localhost") || // Leurre anti-scraper fsvid/vidzy : "troll/master.m3u8" est identique
+    // pour tous les embeds (vidéo de test). Empêche le fallback générique
+    // de le renvoyer comme URL directe si resolveFsvidVidzy échoue.
+    u.includes("/troll/master.m3u8");
+  }
+  function isPlayableMediaUrl(url) {
+    if (!url || typeof url !== "string") return false;
+    const u = url.toLowerCase();
+    if (isKnownFakeDirectUrl(u)) return false;
+    return /\.(mp4|m3u8|mkv|webm|mpd)(\?.*)?$/.test(u) || u.includes("/hls2/") || u.includes("/master.m3u8");
+  }
+  function nearestQualityTier(height) {
+    if (!Number.isFinite(height) || height <= 0) return DEFAULT_QUALITY_TIER;
+    let nearest = STRICT_QUALITY_TIERS[0];
+    let minDiff = Math.abs(height - nearest);
+    for (const tier of STRICT_QUALITY_TIERS) {
+      const diff = Math.abs(height - tier);
+      if (diff < minDiff) {
+        minDiff = diff;
+        nearest = tier;
+      }
+    }
+    return nearest;
+  }
+  function normalizeQualityLabel(value) {
+    const raw = String(value || "").trim().toLowerCase();
+    if (!raw) return `${DEFAULT_QUALITY_TIER}p`;
+    if (raw === "4k" || raw === "uhd" || raw.includes("2160")) return "2160p";
+    if (raw.includes("fhd") || raw.includes("fullhd") || raw.includes("1080")) return "1080p";
+    if (raw.includes("hd") || raw.includes("720")) return "720p";
+    const numericMatch = raw.match(/(\d{3,4})\s*p?/i);
+    if (numericMatch) {
+      const tier = nearestQualityTier(Number(numericMatch[1]));
+      return `${tier}p`;
+    }
+    return `${DEFAULT_QUALITY_TIER}p`;
+  }
+  function parseCodecs(codecsStr) {
+    if (!codecsStr || typeof codecsStr !== "string") return { video: null, audio: null };
+    const parts = codecsStr.split(",").map((s) => s.trim());
+    let video = null, audio = null;
+    for (const codec of parts) {
+      const base = codec.split(".")[0].toLowerCase();
+      const known = CODEC_PRIORITY[base];
+      if (!known) continue;
+      if (["H.264", "H.265", "AV1", "VP9"].includes(known)) {
+        if (!video) video = { codec: known, raw: codec };
+      } else if (["AAC", "AC3", "EAC3", "Opus"].includes(known)) {
+        if (!audio) audio = { codec: known, raw: codec };
+      }
+    }
+    return { video, audio };
+  }
+  function getCachedManifest(key) {
+    const entry = manifestCache.get(key);
+    if (entry && Date.now() - entry.ts < MANIFEST_CACHE_TTL) return entry.data;
+    return null;
+  }
+  function setCachedManifest(key, data) {
+    manifestCache.set(key, { data, ts: Date.now() });
+  }
+  function getCachedFetch(key) {
+    const entry = fetchCache.get(key);
+    if (entry && Date.now() - entry.ts < FETCH_CACHE_TTL) return entry.data;
+    return null;
+  }
+  function setCachedFetch(key, data) {
+    if (fetchCache.size >= 300) {
+      const toRemove = Math.ceil(300 * 0.2);
+      const sorted = [...fetchCache.entries()].sort((a, b) => a[1].ts - b[1].ts).slice(0, toRemove);
+      for (const [k] of sorted) fetchCache.delete(k);
+    }
+    fetchCache.set(key, { data, ts: Date.now() });
+  }
+  function qualityRank(value) {
+    const q = normalizeQualityLabel(value).toLowerCase();
+    const match = q.match(/(\d{3,4})p/);
+    const height = match ? Number(match[1]) : DEFAULT_QUALITY_TIER;
+    const tier = nearestQualityTier(height);
+    return STRICT_QUALITY_TIERS.length - 1 - STRICT_QUALITY_TIERS.indexOf(tier);
+  }
+  function appendQualityToTitle(title, quality, codec, fps) {
+    const parts = [];
+    const q = normalizeQualityLabel(quality);
+    if (q && !(title || "").includes(q)) parts.push(q);
+    if (codec && codec !== "H.264") parts.push(codec);
+    if (fps && fps > 30) parts.push(`${fps}fps`);
+    if (parts.length === 0) return title;
+    return `${title} [${parts.join(" ")}]`;
+  }
+  function inferType(url) {
+    if (!url || typeof url !== "string") return null;
+    const u = url.toLowerCase();
+    if (u.includes(".m3u8") || u.includes("/hls/") || u.includes("/hls2/") || u.includes("master.m3u8") || u.includes("playlist.m3u8")) return "hls";
+    if (u.includes(".mpd")) return "dash";
+    if (/[?&]format=hls\b/.test(u) || /\/v1\/(anime|tv|movie)\?/.test(u)) return "hls";
+    if (u.includes(".mp4")) return "mp4";
+    if (u.includes(".mkv")) return "mkv";
+    if (u.includes(".webm")) return "webm";
+    if (u.includes(".ts") && !u.includes("test") && !u.includes("textures")) return "hls";
+    return null;
+  }
+  function buildEnrichedQuality(stream) {
+    const base = normalizeQualityLabel(stream.quality || "HD");
+    const parts = [base];
+    if (stream.codec) {
+      const c = String(stream.codec).toUpperCase();
+      if (c && !base.toUpperCase().includes(c)) parts.push(c);
+    }
+    if (stream.audioCodec) {
+      const a = String(stream.audioCodec).toUpperCase();
+      if (a && !parts.some((p) => p.toUpperCase() === a)) parts.push(a);
+    }
+    return parts.join(" ");
+  }
+  function formatSizeWithMetadata(size, stream) {
+    if (!size) return size;
+    const extras = [];
+    if (stream.codec) extras.push(String(stream.codec).toUpperCase());
+    if (stream.audioCodec) extras.push(String(stream.audioCodec).toUpperCase());
+    if (extras.length === 0) return size;
+    return `${size} ${extras.join(" ")}`;
+  }
+  function normalizeLanguageCode(raw) {
+    if (!raw) return null;
+    const key = String(raw).trim().toUpperCase();
+    if (!key) return null;
+    if (LANGUAGE_CODE_MAP[key]) return LANGUAGE_CODE_MAP[key];
+    const lower = key.toLowerCase();
+    return lower;
+  }
+  function inferLanguage(stream) {
+    if (stream.language) return stream.language;
+    const name = stream.name || "";
+    const match = name.match(/\((\w+)\)/);
+    if (match) {
+      const lang = match[1].toUpperCase();
+      if (["VF", "VOSTFR", "VO", "VOSTF", "VOA", "VOST"].includes(lang)) return lang;
+    }
+    return null;
+  }
+  function expandSingleStreamQualities(_0) {
+    return __async(this, arguments, function* (stream, options = {}) {
+      var _a, _b, _c, _d, _e, _f, _g;
+      if (!stream || !stream.url || typeof stream.url !== "string") return [];
+      const url = stream.url;
+      const lower = url.toLowerCase();
+      if (!lower.includes(".m3u8") && !lower.includes("/hls/")) {
+        return [__spreadProps(__spreadValues({}, stream), { quality: normalizeQualityLabel(stream.quality || "HD"), type: inferType(url) })];
+      }
+      const cacheKey = url;
+      if (!options.forceRefresh) {
+        const cached = getCachedManifest(cacheKey);
+        if (cached) return cached;
+      }
+      let res = null;
+      try {
+        res = yield withTimeout(
+          safeFetch(url, { headers: stream.headers || {}, timeout: options.manifestTimeout || 12e3 }),
+          options.manifestTimeout || 12e3,
+          "manifest-parse"
+        );
+      } catch (e) {
+        res = null;
+      }
+      if (!res) {
+        return [__spreadProps(__spreadValues({}, stream), { quality: normalizeQualityLabel(stream.quality || "HD"), type: "hls" })];
+      }
+      let manifest = null;
+      try {
+        manifest = yield withTimeout(res.text(), options.manifestTimeout || 12e3, "manifest-body");
+      } catch (e) {
+        manifest = null;
+      }
+      if (!manifest) {
+        return [__spreadProps(__spreadValues({}, stream), { quality: normalizeQualityLabel(stream.quality || "HD"), type: "hls" })];
+      }
+      if (res.truncated || isTruncatedBody(manifest)) {
+        return [__spreadProps(__spreadValues({}, stream), { quality: normalizeQualityLabel(stream.quality || "HD"), type: "hls" })];
+      }
+      if (!/#EXT-X-STREAM-INF/i.test(manifest)) {
+        return [__spreadProps(__spreadValues({}, stream), { quality: normalizeQualityLabel(stream.quality || "HD"), type: "hls" })];
+      }
+      const lines = manifest.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      const variants = [];
+      for (let index = 0; index < lines.length; index++) {
+        const line = lines[index];
+        if (!line.startsWith("#EXT-X-STREAM-INF:")) continue;
+        const nextLine = lines[index + 1];
+        if (!nextLine || nextLine.startsWith("#")) continue;
+        const resolution = (_a = line.match(/RESOLUTION=\d+x(\d+)/i)) == null ? void 0 : _a[1];
+        const frameRate = (_b = line.match(/FRAME-RATE=([0-9.]+)/i)) == null ? void 0 : _b[1];
+        const bandwidth = (_c = line.match(/BANDWIDTH=(\d+)/i)) == null ? void 0 : _c[1];
+        const codecs = (_d = line.match(/CODECS="([^"]+)"/i)) == null ? void 0 : _d[1];
+        let quality = resolution ? `${resolution}p` : null;
+        if (!quality && bandwidth) {
+          const bw = Number(bandwidth);
+          if (bw >= 8e6) quality = "2160p";
+          else if (bw >= 5e6) quality = "1080p";
+          else if (bw >= 25e5) quality = "720p";
+          else if (bw >= 12e5) quality = "480p";
+          else quality = "360p";
+        }
+        if (!quality && frameRate) quality = `${normalizeQualityLabel(stream.quality || "HD")}`;
+        const parsedCodec = parseCodecs(codecs);
+        const fps = frameRate ? Math.round(parseFloat(frameRate)) : null;
+        let variantUrl = nextLine;
+        try {
+          const parsed = new URL(nextLine, url);
+          const baseSearch = new URL(url).search;
+          const isBareSibling = !/^[a-z][a-z0-9+.-]*:/i.test(nextLine) && !nextLine.includes("/") && !nextLine.includes("?");
+          const hasSignedQuery = /[?&](t|s|e|h|f|hash|token|sig|signature|expires|exp)=/i.test(baseSearch);
+          const isDecoySelfMaster = /(vidzy|fsvid)/i.test(url) && /\/master\.m3u8$/i.test(new URL(url).pathname) && /^index\.m3u8$/i.test(nextLine) && !/#EXT-X-MEDIA/i.test(manifest);
+          if (isDecoySelfMaster) continue;
+          if (baseSearch && isBareSibling && hasSignedQuery) parsed.search = baseSearch;
+          variantUrl = parsed.toString();
+          if (variantUrl.split("#")[0] === url.split("#")[0]) continue;
+        } catch (e) {
+        }
+        variants.push(__spreadProps(__spreadValues({}, stream), {
+          url: variantUrl,
+          quality: normalizeQualityLabel(quality || stream.quality || "HD"),
+          type: "hls",
+          codec: ((_e = parsedCodec.video) == null ? void 0 : _e.codec) || null,
+          audioCodec: ((_f = parsedCodec.audio) == null ? void 0 : _f.codec) || null,
+          fps,
+          bandwidth: bandwidth ? parseInt(bandwidth) : null,
+          title: appendQualityToTitle(
+            stream.title || stream.name || "Stream",
+            quality || stream.quality || "HD",
+            options.includeCodec !== false ? (_g = parsedCodec.video) == null ? void 0 : _g.codec : null,
+            options.includeFps !== false ? fps : null
+          )
+        }));
+      }
+      if (variants.length === 0) {
+        return [__spreadProps(__spreadValues({}, stream), { quality: normalizeQualityLabel(stream.quality || "HD"), type: "hls" })];
+      }
+      const unique = [];
+      const seen = /* @__PURE__ */ new Set();
+      for (const variant of variants) {
+        if (seen.has(variant.url)) continue;
+        seen.add(variant.url);
+        unique.push(variant);
+      }
+      unique.sort((a, b) => qualityRank(b.quality) - qualityRank(a.quality));
+      const maxV = options.maxVariants || unique.length;
+      const trimmed = unique.slice(0, maxV);
+      setCachedManifest(cacheKey, trimmed);
+      return trimmed;
+    });
+  }
+  function filterByPreferredCodec(streams, preferred) {
+    if (!preferred || !streams.length) return streams;
+    const pref = preferred.toUpperCase();
+    const hasPreferred = streams.some((s) => {
+      var _a;
+      return ((_a = s.codec) == null ? void 0 : _a.toUpperCase()) === pref;
+    });
+    if (!hasPreferred) return streams;
+    return streams.filter((s) => {
+      var _a;
+      return ((_a = s.codec) == null ? void 0 : _a.toUpperCase()) === pref;
+    });
+  }
+  function sortStreams(streams) {
+    return [...streams].sort((a, b) => {
+      const qDiff = qualityRank(b.quality) - qualityRank(a.quality);
+      if (qDiff !== 0) return qDiff;
+      if (a.codec && b.codec) {
+        const getOrder = (c) => CODEC_PREFERENCE.indexOf(c) >= 0 ? CODEC_PREFERENCE.indexOf(c) : 99;
+        return getOrder(a.codec) - getOrder(b.codec);
+      }
+      return 0;
+    });
+  }
+  function isEnrichmentBudgetSpent(options) {
+    const deadline = Number(options && options.budgetDeadline);
+    return deadline > 0 && Date.now() > deadline;
+  }
+  function expandStreamQualities(_0) {
+    return __async(this, arguments, function* (streams, options = {}) {
+      const input = Array.isArray(streams) ? streams : [];
+      const expanded = [];
+      const manifestCap = Number(options.maxManifestFetches) > 0 ? Number(options.maxManifestFetches) : HAS_NATIVE_TIMERS ? MAX_MANIFEST_EXPANSIONS : TV_MAX_MANIFEST_EXPANSIONS;
+      const skipManifests = options.skipManifestExpansion === true;
+      let manifestFetches = 0;
+      const results = yield Promise.allSettled(
+        input.map((stream) => {
+          const url = stream && typeof stream.url === "string" ? stream.url : "";
+          const lower = url.toLowerCase();
+          const needsManifest = lower.includes(".m3u8") || lower.includes("/hls/");
+          if (!needsManifest) return expandSingleStreamQualities(stream, options);
+          if (skipManifests || isEnrichmentBudgetSpent(options) || manifestFetches >= manifestCap) {
+            return Promise.resolve([__spreadProps(__spreadValues({}, stream), {
+              quality: normalizeQualityLabel(stream && stream.quality || "HD"),
+              type: "hls"
+            })]);
+          }
+          manifestFetches++;
+          return expandSingleStreamQualities(stream, options);
+        })
+      );
+      for (let i = 0; i < results.length; i++) {
+        const r = results[i];
+        const stream = input[i];
+        if (r.status === "fulfilled") {
+          for (const variant of r.value) {
+            expanded.push(variant);
+          }
+        } else if (stream) {
+          expanded.push(__spreadProps(__spreadValues({}, stream), { quality: normalizeQualityLabel(stream.quality || "HD"), type: inferType(stream.url) }));
+        }
+      }
+      const deduped = [];
+      const seen = /* @__PURE__ */ new Set();
+      for (const stream of expanded) {
+        if (!(stream == null ? void 0 : stream.url)) continue;
+        if (isKnownFakeDirectUrl(stream.url)) continue;
+        const rawLang = stream.language || inferLanguage(stream) || "";
+        const dedupKey = `${stream.url}|${String(rawLang).toUpperCase()}`;
+        if (seen.has(dedupKey)) continue;
+        seen.add(dedupKey);
+        deduped.push(stream);
+      }
+      let sorted = sortStreams(deduped);
+      sorted = sorted.map((s) => {
+        const rawLang = inferLanguage(s) || s.language || null;
+        const lang = normalizeLanguageCode(rawLang);
+        const baseTitle = s.title || s.name;
+        let title = s.title;
+        if (rawLang && lang && baseTitle && String(rawLang).toUpperCase() !== lang.toUpperCase() && !baseTitle.toUpperCase().includes(String(rawLang).toUpperCase())) {
+          title = `${baseTitle} [${String(rawLang).toUpperCase()}]`;
+        }
+        const enrichedQuality = buildEnrichedQuality(s);
+        const displayName = s.name || baseTitle || null;
+        return __spreadProps(__spreadValues(__spreadValues(__spreadValues(__spreadValues(__spreadValues({}, s), title !== s.title ? { title } : {}), displayName && displayName !== s.name ? { name: displayName } : {}), title || !displayName ? {} : { title: displayName }), enrichedQuality !== s.quality ? { quality: enrichedQuality } : {}), {
+          type: s.type || inferType(s.url),
+          language: lang
+        });
+      });
+      const directVideoRe = /\.(mp4|mkv|webm)(\?.*)?$/i;
+      const sizeProbeEnabled = options.sizeProbe !== false && !isEnrichmentBudgetSpent(options);
+      const streamsNeedingSize = sizeProbeEnabled ? sorted.filter((s) => !s.size && s.url && directVideoRe.test(s.url)).slice(0, HAS_NATIVE_TIMERS ? MAX_SIZE_PROBES : TV_MAX_SIZE_PROBES) : [];
+      if (streamsNeedingSize.length > 0) {
+        const sizeResults = yield Promise.allSettled(
+          streamsNeedingSize.map((s) => fetchVideoSize(s.url, s.headers))
+        );
+        for (let i = 0; i < streamsNeedingSize.length; i++) {
+          const size = sizeResults[i].status === "fulfilled" ? sizeResults[i].value : null;
+          if (size) streamsNeedingSize[i].size = formatSizeWithMetadata(size, streamsNeedingSize[i]);
+        }
+      }
+      if (options.preferredCodec) {
+        return filterByPreferredCodec(sorted, options.preferredCodec);
+      }
+      return sorted;
+    });
+  }
+  function safeFetch(_0) {
+    return __async(this, arguments, function* (url, options = {}) {
+      const start = Date.now();
+      const SLOW_THRESHOLD = 15e3;
+      const method = (options.method || "GET").toUpperCase();
+      let headerTag = "";
+      if (options.headers && typeof options.headers === "object") {
+        const keys = Object.keys(options.headers).sort();
+        if (keys.length) {
+          headerTag = "|" + keys.map((k) => `${k.toLowerCase()}=${String(options.headers[k]).slice(0, 80)}`).join("&");
+        }
+      }
+      const cacheKey = method + "|" + url + headerTag;
+      if (method === "GET") {
+        const cached = getCachedFetch(cacheKey);
+        if (cached) {
+          return {
+            text: () => Promise.resolve(cached.bodyText),
+            json: () => __async(null, null, function* () {
+              try {
+                return JSON.parse(cached.bodyText);
+              } catch (e) {
+                throw e;
+              }
+            }),
+            ok: cached.ok,
+            status: cached.status,
+            url: cached.finalUrl || url,
+            headers: cached.headers || {},
+            truncated: false
+          };
+        }
+      }
+      try {
+        const _a = options, { timeout, signal: externalSignal } = _a, rest = __objRest(_a, ["timeout", "signal"]);
+        const effectiveTimeout = timeout > 0 ? timeout : DEFAULT_FETCH_TIMEOUT;
+        if (isAborted(externalSignal)) {
+          return null;
+        }
+        const fetchOpts = __spreadProps(__spreadValues({}, rest), {
+          headers: canonicalizeHeaders(__spreadValues(__spreadValues({}, HEADERS), rest.headers)),
+          redirect: "follow"
+        });
+        const hasNativeTimeout = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout !== "undefined";
+        if (effectiveTimeout > 0 && hasNativeTimeout) {
+          const timeoutSignal2 = AbortSignal.timeout(effectiveTimeout);
+          if (externalSignal) {
+            const controller = createAbortController();
+            if (controller) {
+              fetchOpts.signal = controller.signal;
+              const onAbort = () => {
+                controller.abort();
+              };
+              try {
+                externalSignal.addEventListener("abort", onAbort);
+              } catch (_) {
+              }
+              try {
+                timeoutSignal2.addEventListener("abort", onAbort);
+              } catch (_) {
+              }
+            } else {
+              fetchOpts.signal = externalSignal;
+            }
+          } else {
+            fetchOpts.signal = timeoutSignal2;
+          }
+        } else if (externalSignal) {
+          fetchOpts.signal = externalSignal;
+        }
+        const response = yield fetch(sanitizeRequestUrl(url), fetchOpts);
+        const elapsed = Date.now() - start;
+        if (elapsed > SLOW_THRESHOLD) {
+          console.warn(`[safeFetch] Slow request (${elapsed}ms): ${(url || "").slice(0, 120)}`);
+        }
+        if (!response) return null;
+        const status = response.status;
+        if (status === 0) return null;
+        let bodyText = "";
+        let truncated = false;
+        try {
+          const rawText = yield response.text();
+          if (rawText && rawText.endsWith(RUNTIME_TRUNCATION_SUFFIX)) {
+            truncated = true;
+            bodyText = rawText;
+          } else if (rawText && looksSilentlyTruncatedHtml(response, rawText)) {
+            truncated = true;
+            bodyText = rawText;
+            console.warn(`[safeFetch] HTML silently truncated by runtime (${rawText.length} chars, no </html>): ${(url || "").slice(0, 100)}`);
+          } else if (rawText && rawText.length >= MAX_SAFE_FETCH_BODY_BYTES) {
+            truncated = true;
+            console.warn(`[safeFetch] Response truncated (${rawText.length} bytes > ${MAX_SAFE_FETCH_BODY_BYTES}): ${(url || "").slice(0, 100)}`);
+            bodyText = rawText.slice(0, MAX_SAFE_FETCH_BODY_BYTES);
+          } else {
+            bodyText = rawText || "";
+          }
+        } catch (e) {
+          bodyText = "";
+        }
+        if (truncated && responseLooksHtml(response, bodyText)) {
+          console.warn(`[safeFetch] HTML body truncated \u2192 refusing partial parse: ${(url || "").slice(0, 100)}`);
+          return null;
+        }
+        if (method === "GET" && status >= 200 && status < 300 && !truncated) {
+          setCachedFetch(cacheKey, {
+            bodyText,
+            ok: true,
+            status,
+            finalUrl: response.url,
+            headers: response.headers
+          });
+        }
+        return {
+          text: () => Promise.resolve(bodyText),
+          json: () => __async(null, null, function* () {
+            try {
+              return JSON.parse(bodyText);
+            } catch (e) {
+              throw e;
+            }
+          }),
+          ok: response.ok,
+          status,
+          url: response.url,
+          headers: response.headers,
+          truncated
+        };
+      } catch (e) {
+        const elapsed = Date.now() - start;
+        if (elapsed > SLOW_THRESHOLD) {
+          console.warn(`[safeFetch] Slow request failed (${elapsed}ms): ${(url || "").slice(0, 120)}`);
+        }
+        return null;
+      }
+    });
+  }
+  function unpack(code) {
+    try {
+      if (!code.includes("p,a,c,k,e,d")) return code;
+      const extractEvalBlocks = (input) => {
+        const blocks2 = [];
+        let pos = 0;
+        while (true) {
+          const start = input.indexOf("eval(function(p,a,c,k,e,d)", pos);
+          if (start === -1) break;
+          let i = start;
+          let depth = 0;
+          let inSingle = false;
+          let inDouble = false;
+          let escaped = false;
+          for (; i < input.length; i++) {
+            const ch = input[i];
+            if (escaped) {
+              escaped = false;
+              continue;
+            }
+            if (ch === "\\") {
+              escaped = true;
+              continue;
+            }
+            if (!inDouble && ch === "'") inSingle = !inSingle;
+            else if (!inSingle && ch === '"') inDouble = !inDouble;
+            if (inSingle || inDouble) continue;
+            if (ch === "(") depth++;
+            else if (ch === ")") {
+              depth--;
+              if (depth === 0) {
+                i++;
+                break;
+              }
+            }
+          }
+          if (i > start) blocks2.push(input.slice(start, i));
+          pos = i;
+        }
+        return blocks2;
+      };
+      const decodeBlock = (block) => {
+        const parseString = (src, start) => {
+          const quote = src[start];
+          if (quote !== "'" && quote !== '"') return null;
+          let i2 = start + 1;
+          let out = "";
+          let escaped = false;
+          for (; i2 < src.length; i2++) {
+            const ch = src[i2];
+            if (escaped) {
+              out += ch;
+              escaped = false;
+              continue;
+            }
+            if (ch === "\\") {
+              escaped = true;
+              continue;
+            }
+            if (ch === quote) return { value: out, end: i2 + 1 };
+            out += ch;
+          }
+          return null;
+        };
+        const skipWs = (src, i2) => {
+          while (i2 < src.length && /\s/.test(src[i2])) i2++;
+          return i2;
+        };
+        const parseIntAt = (src, i2) => {
+          i2 = skipWs(src, i2);
+          const m = src.slice(i2).match(/^\d+/);
+          if (!m) return null;
+          return { value: parseInt(m[0], 10), end: i2 + m[0].length };
+        };
+        const callStart = block.indexOf("}(");
+        if (callStart === -1) return null;
+        let i = callStart + 2;
+        i = skipWs(block, i);
+        const pStr = parseString(block, i);
+        if (!pStr) return null;
+        let p = pStr.value;
+        i = skipWs(block, pStr.end);
+        if (block[i] !== ",") return null;
+        const aNum = parseIntAt(block, i + 1);
+        if (!aNum) return null;
+        const a = aNum.value;
+        i = skipWs(block, aNum.end);
+        if (block[i] !== ",") return null;
+        const cNum = parseIntAt(block, i + 1);
+        if (!cNum) return null;
+        let c = cNum.value;
+        i = skipWs(block, cNum.end);
+        if (block[i] !== ",") return null;
+        const kStr = parseString(block, skipWs(block, i + 1));
+        if (!kStr) return null;
+        const splitPart = block.slice(kStr.end, kStr.end + 20);
+        if (!/\.split\(\s*['"]\|['"]\s*\)/.test(splitPart)) return null;
+        const k = kStr.value.split("|");
+        const e = (x) => (x < a ? "" : e(parseInt(x / a, 10))) + ((x = x % a) > 35 ? String.fromCharCode(x + 29) : x.toString(36));
+        const dict = {};
+        while (c--) dict[e(c)] = k[c] || e(c);
+        return p.replace(/\b\w+\b/g, (w) => dict[w] || w);
+      };
+      let result = code;
+      const blocks = extractEvalBlocks(code);
+      for (const block of blocks) {
+        try {
+          const decoded = decodeBlock(block);
+          if (decoded) result = result.replace(block, decoded);
+        } catch (e) {
+        }
+      }
+      return result;
+    } catch (err) {
+      return code;
+    }
+  }
+  function resolveSibnet(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url, { headers: { "Referer": "https://video.sibnet.ru/" } });
+        if (!res) return { url };
+        const html = yield res.text();
+        let videoUrl = null;
+        const fileMatch = html.match(/file\s*:\s*["']([^"']*\.mp4[^"']*)['"]/i);
+        if (fileMatch) {
+          videoUrl = fileMatch[1];
+        }
+        if (!videoUrl) {
+          const srcMatch = html.match(/src\s*:\s*["']([^"']*\.mp4[^"']*)['"]/i);
+          if (srcMatch) videoUrl = srcMatch[1];
+        }
+        if (!videoUrl) {
+          const playerSrcMatch = html.match(/player\.src\(\s*\[\s*\{\s*src\s*:\s*["']([^"']+\.mp4[^"']*)['"]/i);
+          if (playerSrcMatch) videoUrl = playerSrcMatch[1];
+        }
+        if (!videoUrl) {
+          const genericMatch = html.match(/["']((?:https?:)?\/\/[^"'\s]+\.mp4[^"'\s]*)["']/i);
+          if (genericMatch) videoUrl = genericMatch[1];
+        }
+        if (!videoUrl) return { url };
+        if (videoUrl.startsWith("//")) videoUrl = "https:" + videoUrl;
+        else if (videoUrl.startsWith("/")) videoUrl = "https://video.sibnet.ru" + videoUrl;
+        try {
+          const headRes = yield safeFetch(videoUrl, {
+            method: "HEAD",
+            headers: { "Referer": "https://video.sibnet.ru/" },
+            timeout: 5e3
+          });
+          if (headRes && headRes.url && headRes.url !== videoUrl && headRes.url.includes(".mp4")) {
+            videoUrl = headRes.url;
+          }
+        } catch (_) {
+        }
+        return { url: videoUrl, headers: { "Referer": "https://video.sibnet.ru/" } };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveVidmoly(url) {
+    return __async(this, null, function* () {
+      var _a, _b;
+      try {
+        const originalDomain = ((_a = url.match(/^https?:\/\/([^/]+)/)) == null ? void 0 : _a[1]) || "";
+        const originalReferer = originalDomain ? `https://${originalDomain}/` : "https://vidmoly.biz/";
+        const tldVariants = ["biz", "net", "ru", "is", "to"];
+        const domains = [url];
+        for (const tld of tldVariants) {
+          const altUrl = url.replace(/vidmoly\.(net|to|ru|is|biz|me)/, `vidmoly.${tld}`);
+          if (altUrl !== url) domains.push(altUrl);
+        }
+        const uniqueDomains = [...new Set(domains)].slice(0, 4);
+        for (const fetchUrl of uniqueDomains) {
+          try {
+            const fetchDomain = ((_b = fetchUrl.match(/^https?:\/\/([^/]+)/)) == null ? void 0 : _b[1]) || "";
+            const ref = fetchDomain ? `https://${fetchDomain}/` : originalReferer;
+            let res = yield safeFetch(fetchUrl, { headers: { "Referer": ref, "Origin": ref } });
+            if (!res || !res.ok) continue;
+            const serveRefOf = (r, fallbackRef) => {
+              var _a2;
+              const finalDomain = r && r.url && ((_a2 = r.url.match(/^https?:\/\/([^/]+)/)) == null ? void 0 : _a2[1]) || "";
+              return finalDomain ? `https://${finalDomain}/` : fallbackRef;
+            };
+            let html = yield res.text();
+            const hasJsRedirect = /window\.location\.replace/.test(html);
+            if (html.length < 500 && !hasJsRedirect || html.includes("finisheddaysflamboyant")) continue;
+            if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+            const match = html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i) || html.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);
+            if (match) {
+              const serveRef = serveRefOf(res, ref);
+              return { url: match[1], headers: { "Referer": serveRef, "Origin": serveRef } };
+            }
+            const jsRedirect = html.match(/window\.location\.replace\(['"]([^'"]+)['"]\)/) || html.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);
+            if (jsRedirect && jsRedirect[1] !== fetchUrl) {
+              res = yield safeFetch(jsRedirect[1], { headers: { "Referer": ref, "Origin": ref } });
+              if (res) {
+                html = yield res.text();
+                if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+                const match2 = html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i) || html.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);
+                if (match2) {
+                  const serveRef = serveRefOf(res, ref);
+                  return { url: match2[1], headers: { "Referer": serveRef, "Origin": serveRef } };
+                }
+              }
+            }
+          } catch (e) {
+          }
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveMailRu(url) {
+    return __async(this, null, function* () {
+      var _a;
+      try {
+        const id = (_a = url.match(/\/video\/embed\/(\d+)/)) == null ? void 0 : _a[1];
+        if (!id) return { url };
+        const metaUrl = `https://my.mail.ru/+/video/meta/${id}`;
+        const res = yield safeFetch(metaUrl, {
+          headers: { "Referer": url, "Accept": "application/json" }
+        });
+        if (!res || !res.ok) return { url };
+        let data = null;
+        try {
+          data = JSON.parse(yield res.text());
+        } catch (e) {
+          return { url };
+        }
+        const videos = Array.isArray(data == null ? void 0 : data.videos) ? data.videos : [];
+        const sorted = [...videos].sort(
+          (a, b) => (parseInt(b.key, 10) || 0) - (parseInt(a.key, 10) || 0)
+        );
+        const best = sorted.find((v) => v && v.url);
+        if (!best) return { url };
+        let videoUrl = best.url.startsWith("//") ? "https:" + best.url : best.url;
+        return {
+          url: videoUrl,
+          headers: { "Referer": "https://my.mail.ru/" },
+          quality: best.key || void 0
+        };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveVk(url) {
+    return __async(this, null, function* () {
+      try {
+        let oid = null;
+        let vid = null;
+        const mOid = url.match(/[?&]oid=(-?\d+)/i);
+        const mId = url.match(/[?&]id=(\d+)/i);
+        if (mOid && mId) {
+          oid = mOid[1];
+          vid = mId[1];
+        }
+        if (oid == null) {
+          const m = url.match(/video(-?\d+)_(\d+)/);
+          if (m) {
+            oid = m[1];
+            vid = m[2];
+          }
+        }
+        if (oid == null || vid == null) return { url };
+        const res = yield safeFetch("https://vk.com/al_video.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Requested-With": "XMLHttpRequest",
+            "Referer": "https://vk.com/",
+            "Origin": "https://vk.com",
+            "Accept": "*/*",
+            "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8"
+          },
+          body: `act=show&al=1&video=${oid}_${vid}&module=video`,
+          timeout: 1e4
+        });
+        if (!res || !res.ok) return { url };
+        const text = yield res.text();
+        const unescape = (s) => s.split("\\/").join("/");
+        if (!/"(hls|url\d+)"\s*:/.test(text) && /(retir[eé]e|removed|&#233;t&#233; retir|expired)/i.test(text)) {
+          console.warn(`[Resolver] VK vid\xE9o indisponible (retir\xE9e/expir\xE9e): ${url.slice(0, 70)}`);
+          return { url, isDead: true };
+        }
+        const hls = text.match(/"hls"\s*:\s*"([^"]+)"/);
+        if (hls && hls[1]) {
+          const hlsUrl = unescape(hls[1]);
+          if (/^https?:/.test(hlsUrl)) {
+            return {
+              url: hlsUrl,
+              headers: { "Referer": "https://vk.com/", "User-Agent": USER_AGENT }
+            };
+          }
+        }
+        for (const q of ["1080", "720", "480", "360", "240"]) {
+          const m = text.match(new RegExp('"url' + q + '"\\s*:\\s*"([^"]+)"'));
+          if (!m || !m[1]) continue;
+          const mp4 = unescape(m[1]);
+          if (!/^https?:/.test(mp4)) continue;
+          return {
+            url: mp4,
+            headers: { "Referer": "https://vk.com/", "User-Agent": USER_AGENT },
+            quality: `${q}p`
+          };
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveUqload(url) {
+    return __async(this, null, function* () {
+      var _a;
+      const normalizedPath = url.replace(/^https?:\/\/[^/]+/, "");
+      const originalDomain = ((_a = url.match(/^https?:\/\/([^/]+)/)) == null ? void 0 : _a[1]) || "uqload.co";
+      const fallbackDomains = [originalDomain];
+      if (originalDomain.endsWith(".bz")) fallbackDomains.push("uqload.co", "uqload.to");
+      if (originalDomain.endsWith(".to")) fallbackDomains.push("uqload.co");
+      if (originalDomain.endsWith(".cx")) fallbackDomains.push("uqload.co", "uqload.vc");
+      const uniqueDomains = [...new Set(fallbackDomains)];
+      const EXPIRED_MARKERS = [
+        "file is no longer available",
+        "expired or has been deleted",
+        "file no longer exists"
+      ];
+      const isExpiredPage = (html) => {
+        const low = html.toLowerCase();
+        return EXPIRED_MARKERS.some((m) => low.includes(m));
+      };
+      const isRestrictedStub = (html) => html.length < 200 && /restricted for this domain/i.test(html);
+      let fetchedPages = 0;
+      let restrictedPages = 0;
+      const refererChain = [
+        `https://${uniqueDomains[0]}/`,
+        // self (comportement historique, autres providers)
+        "https://lecteurvideo.com/",
+        // parent lecteurvideo (chaîne wookafr)
+        ""
+        // sans Referer
+      ];
+      const extractFile = (content) => content.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i) || content.match(/sources\s*:\s*\[[^\]]*?\{[^}]*?file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i) || content.match(/sources\s*:\s*\[["']([^"']+\.(?:mp4|m3u8)[^"']*)["']\]/i) || content.match(/["'](https?:\/\/[^"']*\/hls\d?\/[^"']*\.m3u8[^"']*)["']/i) || content.match(/["'](https?:\/\/[^"']+\.mp4[^"']*)["']/i);
+      for (const domain of uniqueDomains) {
+        const tryUrl = `https://${domain}${normalizedPath}`;
+        for (const referer of refererChain) {
+          try {
+            const headers = __spreadValues({}, HEADERS);
+            if (referer) headers["Referer"] = referer;
+            const res = yield safeFetch(tryUrl, { headers });
+            if (!res) continue;
+            let html = yield res.text();
+            if (isExpiredPage(html)) {
+              console.warn(`[Resolver] uqload embed dead (expired/deleted): ${url.slice(0, 80)}`);
+              return { url, isDead: true };
+            }
+            fetchedPages++;
+            if (isRestrictedStub(html)) {
+              restrictedPages++;
+              continue;
+            }
+            if (!html.includes("p,a,c,k,e,d") && !html.includes("eval(function") && !extractFile(html)) continue;
+            if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+            const match = extractFile(html);
+            if (match) {
+              const playHeaders = { "Referer": `https://${domain}/` };
+              return { url: match[1], headers: playHeaders };
+            }
+          } catch (e) {
+          }
+        }
+      }
+      if (fetchedPages > 0 && restrictedPages === fetchedPages) {
+        console.warn(`[Resolver] uqload embed dead (restricted on all referers): ${url.slice(0, 80)}`);
+        return { url, isDead: true };
+      }
+      return { url };
+    });
+  }
+  function decodeVoePlayerConfig(html) {
+    if (!html || html.indexOf("application/json") < 0) return null;
+    const m = html.match(/<script[^>]*type=["']application\/json["'][^>]*>([\s\S]*?)<\/script>/);
+    if (!m) return null;
+    let payload = null;
+    try {
+      const arr = JSON.parse(m[1]);
+      if (Array.isArray(arr) && typeof arr[0] === "string") payload = arr[0];
+      else if (typeof arr === "string") payload = arr;
+    } catch (e) {
+      return null;
+    }
+    if (!payload) return null;
+    const lenientB64 = (s) => {
+      const clean = String(s || "").replace(/[^A-Za-z0-9+/=]/g, "");
+      const pad = clean.length % 4;
+      const padded = pad ? clean + "=".repeat(4 - pad) : clean;
+      return _atob(padded);
+    };
+    const rot13 = (s) => s.replace(/[a-zA-Z]/g, (c) => {
+      const base = c <= "Z" ? 65 : 97;
+      return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base);
+    });
+    try {
+      let s = rot13(payload);
+      s = lenientB64(s);
+      let shifted = "";
+      for (let i = 0; i < s.length; i++) shifted += String.fromCharCode(s.charCodeAt(i) - 3);
+      const reversed = shifted.split("").reverse().join("");
+      const decoded = lenientB64(reversed);
+      const obj = JSON.parse(decoded);
+      if (obj && typeof obj === "object" && typeof obj.source === "string" && /^https?:\/\//.test(obj.source)) {
+        return obj;
+      }
+    } catch (e) {
+    }
+    return null;
+  }
+  function resolveVoe(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url);
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes('<div id="root">') && html.includes("/assets/index-")) {
+          return { url };
+        }
+        let fetchUrl = url;
+        for (let hop = 0; hop < 3; hop++) {
+          const redirect = html.match(/window\.location\.href\s*=\s*['"]([^'"]+)['"]/);
+          if (!redirect || redirect[1] === fetchUrl) break;
+          fetchUrl = redirect[1];
+          const res2 = yield safeFetch(fetchUrl);
+          if (!res2) break;
+          html = yield res2.text();
+        }
+        const cfg = decodeVoePlayerConfig(html);
+        if (cfg) {
+          const directUrl = String(cfg.direct_access_url || "");
+          const masterUrl = String(cfg.source || "");
+          const finalUrl = masterUrl || directUrl;
+          if (finalUrl && !isKnownFakeDirectUrl(finalUrl)) {
+            return { url: finalUrl, headers: { "Referer": fetchUrl + "/" } };
+          }
+          if (directUrl && !isKnownFakeDirectUrl(directUrl)) {
+            return { url: directUrl, headers: { "Referer": fetchUrl + "/" } };
+          }
+        }
+        if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+        const match = html.match(/'hls'\s*:\s*'([^']+)'/) || html.match(/"hls"\s*:\s*"([^"]+)"/) || html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i) || html.match(/https?:\/\/[^"']+\.m3u8[^"']*/);
+        if (match) {
+          let videoUrl = match[1] || match[0];
+          if (videoUrl.includes("base64")) videoUrl = _atob(videoUrl.split(",")[1] || videoUrl);
+          if (videoUrl.includes("test-videos.co.uk") || isKnownFakeDirectUrl(videoUrl)) return { url };
+          return { url: videoUrl, headers: { "Referer": fetchUrl } };
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveFsvidVidzy(url) {
+    return __async(this, null, function* () {
+      try {
+        const embedDomain = (url.match(/^https?:\/\/([^/]+)/) || [])[1] || "";
+        const embedRef = embedDomain ? `https://${embedDomain}/` : "https://fsvid.lol/";
+        const res = yield safeFetch(url, { headers: { Referer: embedRef } });
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+        let videoUrl = null;
+        const hostname = embedDomain ? embedDomain.split("/")[0] : (embedRef.split("//")[1] || "").replace(/\//g, "");
+        const newPattern = html.match(/\}\)\(["']([A-Za-z0-9+/=_-]{50,})["']\)/);
+        if (newPattern && html.includes("reverse().join")) {
+          const b64 = newPattern[1].replace(/-/g, "+").replace(/_/g, "/");
+          let bin = "";
+          try {
+            bin = atob(b64);
+          } catch (e) {
+          }
+          if (bin) {
+            let H = 0;
+            for (let j = 0; j < hostname.length; j++) {
+              H = H + hostname.charCodeAt(j) & 255;
+            }
+            const a = bin.split("").reverse().join("");
+            for (let BC = 0; BC < 256; BC++) {
+              let decoded = "";
+              for (let i = 0; i < a.length; i++) {
+                const kk = 61 + i * 89 + H + BC & 255;
+                decoded += String.fromCharCode(a.charCodeAt(i) ^ kk);
+              }
+              if (/^https?:\/\//.test(decoded) && decoded.includes(".m3u8") && !decoded.includes("/troll/")) {
+                videoUrl = decoded;
+                break;
+              }
+            }
+          }
+        }
+        if (!videoUrl) {
+          const legacyPattern = /(?:var|let|const)\s*k=\[([0-9,\s]+)\],b=atob\(s\)[\s\S]*?return\s+\w+\}\)\(["']([A-Za-z0-9+/=_-]+)["']\)/g;
+          let match;
+          while ((match = legacyPattern.exec(html)) !== null) {
+            const key = match[1].split(",").map((n) => parseInt(n, 10));
+            const b64 = match[2].replace(/-/g, "+").replace(/_/g, "/");
+            let bin = "";
+            try {
+              bin = atob(b64);
+            } catch (e) {
+              continue;
+            }
+            let decoded = "";
+            for (let i = 0; i < bin.length; i++) {
+              decoded += String.fromCharCode(bin.charCodeAt(i) ^ key[i % key.length]);
+            }
+            if (decoded.startsWith("http") && decoded.includes(".m3u8") && !decoded.includes("/troll/")) {
+              videoUrl = decoded;
+              break;
+            }
+          }
+        }
+        if (!videoUrl) {
+          const all = html.match(/https?:\/\/[^\s"'<>\\)]+?\.m3u8[^\s"'<>\\)]*/g) || [];
+          const real = all.filter((u) => !u.includes("/troll/") && !u.includes("_fsvHls") && !u.includes("troll.m3u8"));
+          videoUrl = real.find((u) => u.includes("master.m3u8") && u.includes("?")) || real.find((u) => u.includes("master.m3u8")) || real[0] || null;
+        }
+        if (!videoUrl) return { url };
+        const referer = url.includes("vidzy") ? "https://vidzy.live/" : "https://fsvid.lol/";
+        return { url: videoUrl, headers: { Referer: referer } };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveStreamtape(url) {
+    return __async(this, null, function* () {
+      try {
+        const idMatch = url.match(/\/(?:e|v)\/([A-Za-z0-9]+)/) || url.match(/[?&]id=([A-Za-z0-9]+)/);
+        const fileId = idMatch ? idMatch[1] : null;
+        const pageUrl = fileId ? `https://streamtape.com/e/${fileId}/` : url;
+        const res = yield safeFetch(pageUrl);
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("p,a,c,k,e,d")) html = unpack(html);
+        const tokenMatches = html.match(/token=([A-Za-z0-9_-]+)/g);
+        const expiresMatches = html.match(/expires=(\d+)/g);
+        const ipMatches = html.match(/ip=([A-Za-z0-9]+)/g);
+        let token = null;
+        if (tokenMatches && tokenMatches.length > 0) {
+          const counts = /* @__PURE__ */ new Map();
+          for (const t of tokenMatches) {
+            const v = t.split("=")[1];
+            if (v) counts.set(v, (counts.get(v) || 0) + 1);
+          }
+          let best = 0;
+          for (const [v, c] of counts) {
+            if (c >= best) {
+              token = v;
+              best = c;
+            }
+          }
+        }
+        if (fileId && token) {
+          const expires = expiresMatches && expiresMatches.length > 0 ? expiresMatches[expiresMatches.length - 1].split("=")[1] : null;
+          const ip = ipMatches && ipMatches.length > 0 ? ipMatches[ipMatches.length - 1].split("=")[1] : null;
+          if (expires && ip) {
+            return {
+              url: `https://streamtape.com/get_video?id=${fileId}&expires=${expires}&ip=${ip}&token=${token}`,
+              headers: { "Referer": "https://streamtape.com/" }
+            };
+          }
+        }
+        if (/get_video\?/i.test(url) && /[?&]token=/i.test(url)) {
+          return { url, headers: { "Referer": "https://streamtape.com/" }, isDirect: true };
+        }
+        const match = html.match(/robotlink['"]\)\.innerHTML\s*=\s*['"]([^'"]+)['"]\s*\+\s*([^;]+)/);
+        if (match) {
+          let videoUrl = "https:" + match[1];
+          const parts = match[2].split("+");
+          for (const p of parts) {
+            const innerMatch = p.match(/['"]([^'"]+)['"]/);
+            if (innerMatch) {
+              let val = innerMatch[1];
+              const sub = p.match(/substring\((\d+)\)/);
+              if (sub) val = val.substring(parseInt(sub[1]));
+              videoUrl += val;
+            }
+          }
+          return { url: videoUrl, headers: { "Referer": "https://streamtape.com/" } };
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveSendvid(url) {
+    return __async(this, null, function* () {
+      try {
+        if (url.includes("daisukianime")) {
+          const idMatch = url.match(/[?&]id=([a-z0-9]+)/i);
+          if (idMatch) url = `https://sendvid.com/embed/${idMatch[1]}`;
+        }
+        const embedUrl = url.includes("/embed/") ? url : url.replace(/sendvid\.com\/([a-z0-9]+)/i, "sendvid.com/embed/$1");
+        const res = yield safeFetch(embedUrl, { headers: { "Referer": "https://sendvid.com/" } });
+        if (!res) return { url };
+        if (res.status === 502 || res.status === 503) {
+          console.warn(`[Sendvid] Service temporarily unavailable (${res.status}): ${embedUrl.slice(0, 60)}`);
+          return { url: embedUrl, isDirect: false };
+        }
+        const html = yield res.text();
+        const match = html.match(/video_source\s*:\s*["']([^"']+\.mp4[^"']*)["|']/) || html.match(/source\s+src=["']([^"']+\.mp4[^"']*)["|']/) || html.match(/<source[^>]+src=["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/) || html.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["|']/) || html.match(/["'](https?:\/\/[^"']+\.mp4[^"']*)["']/);
+        if (match) return { url: match[1], headers: { "Referer": "https://sendvid.com/" } };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveLuluvid(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url);
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("p,a,c,k,e,d")) html = unpack(html);
+        const match = html.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/) || html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/);
+        if (match) {
+          let videoUrl = match[1];
+          if (videoUrl.includes("base64")) videoUrl = _atob(videoUrl.split(",")[1] || videoUrl);
+          return { url: videoUrl, headers: { "Referer": url } };
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveHGCloud(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url);
+        if (!res) return { url };
+        const html = yield res.text();
+        const match = html.match(/["'](https?:\/\/[^"']+\.m3u8[^"']*)["']/);
+        if (match) return { url: match[1], headers: { "Referer": url } };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function fetchFresh(_0) {
+    return __async(this, arguments, function* (url, options = {}) {
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = yield fetch(`${url}${sep}_=${Date.now()}`, __spreadProps(__spreadValues({}, options), { redirect: "follow" }));
+        if (!res || !res.ok) return null;
+        const text = yield res.text();
+        return { text: text || "", res, finalUrl: res.url || url };
+      } catch (e) {
+        return null;
+      }
+    });
+  }
+  function extractSitekey(html) {
+    const text = String(html || "");
+    const m = text.match(/data-sitekey=["']([^"']+)["']/) || text.match(/turnstile\.render\([^)]*?sitekey\s*:\s*["']([^"']+)["']/) || text.match(/sitekey\s*:\s*["']([^"']+)["']/);
+    return m ? m[1] : null;
+  }
+  function freshPageText(url) {
+    return __async(this, null, function* () {
+      const page = yield fetchFresh(url, { headers: { Referer: "https://playmogo.com/" } });
+      return page ? page.text : "";
+    });
+  }
+  function trySolveDoodGate(pageUrl, finalDomain, gatedHtml, sitekey) {
+    return __async(this, null, function* () {
+      if (!isTurnstileSolverEnabled()) return null;
+      const token = yield solveTurnstile({ pageUrl, html: gatedHtml, sitekey });
+      if (!token) return null;
+      const validate = yield fetchFresh(
+        `https://${finalDomain}/dood?op=validate&gc_response=${encodeURIComponent(token)}`,
+        { headers: { Referer: pageUrl } }
+      );
+      if (!validate) return null;
+      let cookie = null;
+      try {
+        const raw = validate.res && validate.res.headers && typeof validate.res.headers.get === "function" ? validate.res.headers.get("set-cookie") : null;
+        if (raw) cookie = String(raw).split(";")[0];
+      } catch (e) {
+      }
+      const page = yield fetchFresh(pageUrl, {
+        headers: __spreadValues({ Referer: `https://${finalDomain}/` }, cookie ? { Cookie: cookie } : {})
+      });
+      if (!page || !page.text) return null;
+      if (/Just a moment|challenges\.cloudflare\.com\/turnstile|turnstile\.render|captcha-player/.test(page.text)) {
+        console.warn("[Dood] Solveur: page toujours prot\xE9g\xE9e apr\xE8s validation");
+        return null;
+      }
+      return page.text;
+    });
+  }
+  function resolveDood(url) {
+    return __async(this, null, function* () {
+      var _a, _b;
+      try {
+        const domain = ((_a = url.match(/https?:\/\/([^\/]+)/)) == null ? void 0 : _a[1]) || "dood.to";
+        let currentUrl = url;
+        let res = yield safeFetch(currentUrl);
+        if (!res) return { url };
+        let finalUrl = res.url || currentUrl;
+        const finalDomain = ((_b = finalUrl.match(/https?:\/\/([^\/]+)/)) == null ? void 0 : _b[1]) || domain;
+        let html = yield res.text();
+        if (finalDomain !== domain) {
+          currentUrl = finalUrl;
+        }
+        res = null;
+        if (/Just a moment|cf-browser-verification|challenges\.cloudflare\.com\/turnstile|turnstile\.render|captcha-player/.test(html)) {
+          console.log("[Dood] Challenge Cloudflare/Turnstile d\xE9tect\xE9");
+          const gateSitekey = extractSitekey(html) || extractSitekey(yield freshPageText(currentUrl));
+          html = yield trySolveDoodGate(currentUrl, finalDomain, html, gateSitekey);
+          if (!html) return null;
+        }
+        if (html.includes("eval(function(p,a,c,k,e,d)")) html = unpack(html);
+        const passMatch = html.match(/\$\.get\(['"]\/pass_md5\/([^'"]+)['"]/) || html.match(/pass_md5\/([^'"\s]+)['"]/);
+        if (passMatch) {
+          const token = passMatch[1];
+          const passUrl = `https://${finalDomain}/pass_md5/${token}`;
+          const passRes = yield safeFetch(passUrl, { headers: { "Referer": currentUrl } });
+          if (passRes && passRes.ok) {
+            const content = yield passRes.text();
+            const randomStr = Math.random().toString(36).substring(2, 12);
+            return {
+              url: content + randomStr + "?token=" + token + "&expiry=" + Date.now(),
+              headers: { "Referer": `https://${finalDomain}/` }
+            };
+          }
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveOkRu(url) {
+    return __async(this, null, function* () {
+      try {
+        const idMatch = url.match(/(?:videoembed|video|live)\/(\d+)/) || url.match(/[?&]mid=(\d+)/);
+        const id = idMatch ? idMatch[1] : null;
+        const embedUrl = id ? `https://ok.ru/videoembed/${id}` : url;
+        const res = yield safeFetch(embedUrl, {
+          headers: { "User-Agent": USER_AGENT, "Referer": "https://ok.ru/" }
+        });
+        if (!res) return { url };
+        const html = yield res.text();
+        if (/data-movie-id="(?:null|)"/i.test(html)) return { url };
+        const optMatch = html.match(/data-options="([\s\S]*?)"/);
+        if (!optMatch) return { url };
+        let opts;
+        try {
+          const raw = optMatch[1].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+          opts = JSON.parse(raw);
+        } catch (e) {
+          return { url };
+        }
+        const meta = opts.flashvars && opts.flashvars.metadata || {};
+        const movie = meta.movie || {};
+        if (movie.status && movie.status !== "OK") return { url };
+        const headers = { "Referer": "https://ok.ru/", "Origin": "https://ok.ru" };
+        if (meta.hlsManifestUrl) return { url: meta.hlsManifestUrl, headers };
+        const videos = Array.isArray(meta.videos) ? meta.videos : [];
+        const RANK = ["full", "hd", "sd", "low", "mobile", "lowest"];
+        const usable = videos.filter((v) => v && typeof v.url === "string" && v.url && v.disallowed !== true);
+        usable.sort((a, b) => {
+          const ra = RANK.indexOf(String(a.name).toLowerCase());
+          const rb = RANK.indexOf(String(b.name).toLowerCase());
+          return (ra < 0 ? RANK.length : ra) - (rb < 0 ? RANK.length : rb);
+        });
+        if (usable.length) return { url: usable[0].url, headers };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveMyTV(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url, { headers: { "Referer": "https://www.myvi.ru/" } });
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("eval(function(p,a,c,k,e,d)")) html = unpack(html);
+        const match = html.match(/["'](?:file|src|url|stream_url)["']\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/) || html.match(/["'](https?:\/\/[^"']+\.(?:mp4|m3u8)[^"']*)["']/) || html.match(/source\s+src=["']([^"']+\.(?:mp4|m3u8)[^"']*)/);
+        if (match) return { url: match[1], headers: { "Referer": "https://www.myvi.ru/" } };
+        const idMatch = url.match(/\/(?:embed\/|watch\/|video\/)([a-zA-Z0-9_-]+)/);
+        if (idMatch) {
+          const apiUrl = `https://www.myvi.ru/api/video/${idMatch[1]}`;
+          const apiRes = yield safeFetch(apiUrl, { headers: { "Referer": url } });
+          if (apiRes) {
+            const data = yield apiRes.text();
+            const apiMatch = data.match(/["'](?:url|src|file)["']\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/);
+            if (apiMatch) return { url: apiMatch[1], headers: { "Referer": "https://www.myvi.ru/" } };
+          }
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveYounetu(url) {
+    return __async(this, null, function* () {
+      var _a;
+      try {
+        const origin = ((_a = url.match(/^https?:\/\/[^/]+/)) == null ? void 0 : _a[0]) || "https://younetu.org";
+        const res = yield safeFetch(url, { headers: { "Referer": origin + "/" } });
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+        const match = html.match(/src\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i) || html.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);
+        if (match) {
+          return { url: match[1], headers: { "Referer": origin + "/" } };
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveVidoza(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url, { headers: { "Referer": "https://vidoza.net/" } });
+        if (!res) return { url };
+        const html = yield res.text();
+        const match = html.match(/src\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i) || html.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i) || html.match(/["'](https?:\/\/[^"']+\.(?:mp4|m3u8)[^"']*)["']/i);
+        if (match) {
+          return { url: match[1], headers: { "Referer": "https://vidoza.net/" } };
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveXtremeStream(url) {
+    return __async(this, null, function* () {
+      var _a, _b, _c;
+      try {
+        const origin = ((_a = url.match(/^https?:\/\/[^/]+/)) == null ? void 0 : _a[0]) || "https://lecteur2.xtremestream.xyz";
+        const res = yield safeFetch(url, {
+          headers: { "Referer": "https://lecteurvideo.com/" },
+          timeout: 12e3
+        });
+        if (!res) return { url };
+        const html = yield res.text();
+        if (!html || html.length < 100) return { url };
+        const videoId = (_b = html.match(/var\s+video_id\s*=\s*[`"']([A-Za-z0-9_-]+)[`"']/)) == null ? void 0 : _b[1];
+        const loaderUrl = (_c = html.match(/var\s+m3u8_loader_url\s*=\s*[`"']([^`"']+)[`"']/)) == null ? void 0 : _c[1];
+        if (!videoId || !loaderUrl) return { url };
+        const loaderFull = loaderUrl + videoId;
+        const res2 = yield safeFetch(loaderFull, {
+          headers: { "Referer": origin + "/" },
+          timeout: 12e3
+        });
+        if (!res2) return { url };
+        const manifest = yield res2.text();
+        if (!manifest || !manifest.includes("#EXTM3U")) return { url };
+        return { url: loaderFull, headers: { "Referer": origin + "/" } };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveMoon(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url);
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("p,a,c,k,e,d")) html = unpack(html);
+        const match = html.match(/file\s*:\s*["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/);
+        if (match) return { url: match[1], headers: { "Referer": url } };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolvePackedPlayer(url) {
+    return __async(this, null, function* () {
+      var _a;
+      try {
+        const origin = ((_a = url.match(/^https?:\/\/[^/]+/)) == null ? void 0 : _a[0]) || url;
+        const res = yield safeFetch(url, { headers: { "Referer": origin + "/" } });
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+        const match = html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/sources\s*:\s*\[[^\]]*?["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i);
+        if (match) {
+          return { url: match[1], headers: { "Referer": origin + "/" } };
+        }
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveLecteurVideo(url) {
+    return __async(this, null, function* () {
+      var _a, _b;
+      try {
+        const origin = ((_a = url.match(/^https?:\/\/[^/]+/)) == null ? void 0 : _a[0]) || "https://lecteurvideo.com";
+        const refParam = ((_b = url.match(/[?&]url=([^&]+)/)) == null ? void 0 : _b[1]) || "";
+        const referrerMap = {
+          "wookafr.tel": "https://wookafr.center",
+          "wookafr.to": "https://wookafr.center",
+          "wookafr.app": "https://wookafr.center",
+          "wookafr.fyi": "https://wookafr.center"
+        };
+        const referer = referrerMap[refParam] || `https://${refParam}` || origin + "/";
+        const res = yield safeFetch(url, {
+          headers: { "Referer": referer, "Origin": referer.replace(/\/$/, "") },
+          timeout: 12e3
+        });
+        if (!res) return { url };
+        let html = yield res.text();
+        if (html.includes("p,a,c,k,e,d") || html.includes("eval(function")) html = unpack(html);
+        const directMatch = html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i) || html.match(/src\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/data-src=["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i);
+        if (directMatch) {
+          let videoUrl = directMatch[1];
+          if (videoUrl.startsWith("//")) videoUrl = "https:" + videoUrl;
+          if (!isKnownFakeDirectUrl(videoUrl)) {
+            return { url: videoUrl, headers: { "Referer": origin + "/" } };
+          }
+        }
+        const allUrls = [...html.matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)].map((m) => m[1]).concat([...html.matchAll(/["'](https?:\/\/[^"']+)["']/gi)].map((m) => m[1])).filter((u) => !u.includes("lecteurvideo.com") && !u.includes("youtube.com") && !u.includes("googlevideo.com") && !u.includes("fonts.googleapis.com") && !u.includes("jsdelivr.net") && !u.includes("cloudflareinsights.com") && !u.includes("themoviedb.org") && !u.includes("imagizer.imageshack.com") && !u.includes("cloudflare") && !u.includes("plyr."));
+        const DIRECT_VIDEO_RE = /^https?:\/\/[^"']+\.(?:m3u8|mp4|mkv|webm)(?:\?[^"']*)?$/i;
+        const directVideo = allUrls.find((u) => DIRECT_VIDEO_RE.test(u) && !isKnownFakeDirectUrl(u));
+        if (directVideo) return { url: directVideo, headers: { "Referer": origin + "/" } };
+        const directHosts = ["megaup.net", "1fichier.com"];
+        for (const host of directHosts) {
+          const found = allUrls.find((u) => u.includes(host));
+          if (found) return { url: found, headers: { "Referer": origin + "/" } };
+        }
+        const spaHosts = ["sibnet.ru", "sendvid.com", "dood.to", "listeamed.net", "voe.sx", "veev.to", "filemoon.sx"];
+        for (const host of spaHosts) {
+          const found = allUrls.find((u) => u.includes(host));
+          if (found) return { url: found, headers: { "Referer": origin + "/" } };
+        }
+        const iframeMatch = html.match(/<iframe[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+        if (iframeMatch) {
+          const iframeSrc = iframeMatch[1];
+          if (!iframeSrc.includes("lecteurvideo.com") && !iframeSrc.includes("youtube.com")) {
+            return { url: iframeSrc, headers: { "Referer": origin + "/" } };
+          }
+        }
+        const downloadLink = allUrls.find((u) => u.includes("1fichier.com") || u.includes("megaup.net") || u.includes("filemoon") || u.includes("voe.sx") || u.includes("veev.to") || u.includes("listeamed.net"));
+        if (downloadLink) return { url: downloadLink, headers: { "Referer": origin + "/" } };
+      } catch (e) {
+      }
+      return { url };
+    });
+  }
+  function resolveDownParadise(url) {
+    return __async(this, null, function* () {
+      return { url };
+    });
+  }
+  function resolveUp4fun(url) {
+    return __async(this, null, function* () {
+      try {
+        const res = yield safeFetch(url, { headers: { "Referer": "https://up4fun.top/" } });
+        if (!res) return null;
+        const html = yield res.text();
+        const videoMatch = html.match(/["'](https?:\/\/[^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i);
+        if (videoMatch) return { url: videoMatch[1], headers: { "Referer": "https://up4fun.top/" } };
+      } catch (e) {
+      }
+      return null;
+    });
+  }
+  function correctDeformedVideoUrl(url) {
+    if (!url || typeof url !== "string") return url;
+    const urlMatch = url.match(/^https?:\/\/([^\/]+)(.*)/);
+    if (!urlMatch) return url;
+    const fullDomainForWhitelist = urlMatch[1].toLowerCase();
+    if (NEVER_CORRECT_DOMAINS.some(
+      (d) => fullDomainForWhitelist === d || fullDomainForWhitelist.endsWith("." + d)
+    )) {
+      return url;
+    }
+    const fullDeformedDomain = urlMatch[1].toLowerCase();
+    const domainParts = fullDeformedDomain.split(".");
+    const deformedBase = domainParts.length >= 2 ? domainParts[domainParts.length - 2] : domainParts[0];
+    const isKnownSubdomain = KNOWN_HOST_NAMES.some(
+      (h) => fullDeformedDomain.endsWith("." + h.domain)
+    );
+    const isSubdomain = domainParts.length > 2;
+    let correctedUrl = url;
+    let domainCorrected = isKnownSubdomain;
+    if (!domainCorrected) {
+      for (const host of KNOWN_HOST_NAMES) {
+        if (deformedBase.includes(host.name)) {
+          const lenDiff = Math.abs(deformedBase.length - host.name.length);
+          if (lenDiff <= 4) {
+            if (isSubdomain) {
+              if (deformedBase === host.name) {
+                continue;
+              }
+              const prefix = domainParts[domainParts.length - 3];
+              if (/^[a-z0-9]{1,6}$/i.test(prefix)) {
+                console.log(`[Resolver] Subdomain skip (CDN prefix "${prefix}"): ${fullDeformedDomain} \u2192 NOT corrected`);
+                continue;
+              }
+            }
+            console.log(`[Resolver] Domain corrected (direct): ${fullDeformedDomain} \u2192 ${host.domain}`);
+            correctedUrl = correctedUrl.replace(fullDeformedDomain, host.domain);
+            domainCorrected = true;
+            break;
+          }
+        }
+      }
+    }
+    if (!domainCorrected && !isSubdomain) {
+      for (const host of KNOWN_HOST_NAMES) {
+        const knownBase = host.name;
+        if (knownBase.length < 5) continue;
+        let matches = 0;
+        let j = 0;
+        for (let i = 0; i < knownBase.length; i++) {
+          const target = knownBase[i];
+          while (j < deformedBase.length && deformedBase[j] !== target) {
+            j++;
+          }
+          if (j < deformedBase.length) {
+            matches++;
+            j++;
+          } else {
+            break;
+          }
+        }
+        const ratio = matches / knownBase.length;
+        if (ratio >= 0.75) {
+          const lenDiff = Math.abs(deformedBase.length - knownBase.length);
+          if (lenDiff <= 4) {
+            console.log(`[Resolver] Domain corrected (fuzzy ${Math.round(ratio * 100)}%): ${fullDeformedDomain} \u2192 ${host.domain}`);
+            correctedUrl = correctedUrl.replace(fullDeformedDomain, host.domain);
+            domainCorrected = true;
+            break;
+          }
+        }
+      }
+    }
+    const PATH_CORRECTIONS = [
+      [/get_viddeo/gi, "get_video"],
+      [/get_videeo/gi, "get_video"],
+      [/getv_video/gi, "get_video"],
+      [/gdet_video/gi, "get_video"],
+      [/gett_video/gi, "get_video"],
+      [/get_vvdo/gi, "get_video"],
+      [/get_vide0/gi, "get_video"]
+    ];
+    const beforePath = correctedUrl;
+    for (const [pattern, replacement] of PATH_CORRECTIONS) {
+      correctedUrl = correctedUrl.replace(pattern, replacement);
+    }
+    if (domainCorrected) {
+      console.log(`[Resolver] Result: ${url.slice(0, 80)} \u2192 ${correctedUrl.slice(0, 80)}`);
+    } else if (correctedUrl !== url) {
+      console.log(`[Resolver] Path corrected: ${url.slice(0, 60)}`);
+    }
+    return correctedUrl;
+  }
+  function getResponseHeader(headers, name) {
+    try {
+      if (!headers) return "";
+      if (typeof headers.get === "function") {
+        return headers.get(name) || headers.get(String(name).toLowerCase()) || "";
+      }
+      const lower = String(name).toLowerCase();
+      const keys = Object.keys(headers);
+      for (let i = 0; i < keys.length; i++) {
+        if (keys[i].toLowerCase() === lower) return String(headers[keys[i]] || "");
+      }
+    } catch (e) {
+    }
+    return "";
+  }
+  function isProbeHlsUrl(url) {
+    const u = String(url || "").toLowerCase();
+    return u.includes(".m3u8") || u.includes("/hls2/") || u.includes("/hls/");
+  }
+  function verifyPlayableUrl(_0) {
+    return __async(this, arguments, function* (url, headers = {}, opts = {}) {
+      try {
+        if (!url || typeof url !== "string" || !/^https?:\/\//i.test(url)) return "unknown";
+        const timeoutMs = opts && opts.timeoutMs > 0 ? opts.timeoutMs : 6e3;
+        const reqHeaders = __spreadValues({}, headers || {});
+        if (isProbeHlsUrl(url)) {
+          let res2 = null;
+          try {
+            res2 = yield safeFetch(url, { headers: reqHeaders, timeout: timeoutMs });
+          } catch (e) {
+            return "unknown";
+          }
+          if (!res2) return "unknown";
+          const status2 = res2.status;
+          if (status2 === 403 || status2 === 404 || status2 === 410) return "dead";
+          if (!res2.ok || status2 < 200 || status2 >= 300) return "unknown";
+          let body = "";
+          try {
+            body = yield res2.text();
+          } catch (e) {
+            return "unknown";
+          }
+          if (typeof body === "string" && body.includes("#EXTM3U")) {
+            if (/#EXT-X-STREAM-INF/i.test(body)) {
+              const lns = body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+              let selfLoop = false;
+              for (let i = 0; i < lns.length; i++) {
+                if (!lns[i].startsWith("#EXT-X-STREAM-INF")) continue;
+                const uri = lns[i + 1];
+                if (!uri || uri.startsWith("#")) continue;
+                let abs = uri;
+                try {
+                  abs = new URL(uri, url).toString();
+                } catch (e) {
+                }
+                if (abs.split("#")[0] === url.split("#")[0]) {
+                  selfLoop = true;
+                  break;
+                }
+              }
+              if (selfLoop) return "unknown";
+              const isMaster = /(vidzy|fsvid)/i.test(url) && /\/master\.m3u8$/i.test(new URL(url).pathname);
+              if (isMaster && !/#EXT-X-MEDIA/i.test(body)) {
+                const only = lns.filter((l) => !l.startsWith("#"));
+                if (only.length === 1 && /^index\.m3u8$/i.test(only[0])) return "unknown";
+              }
+            }
+            return "ok";
+          }
+          const ctype2 = getResponseHeader(res2.headers, "content-type");
+          if (/m3u8|mpegurl/i.test(ctype2)) return "ok";
+          if (typeof body === "string" && /^\s*<(!doctype|html|head|body)/i.test(body)) return "dead";
+          return "unknown";
+        }
+        let res = null;
+        try {
+          res = yield safeFetch(url, { method: "HEAD", headers: reqHeaders, timeout: timeoutMs });
+        } catch (e) {
+          return "unknown";
+        }
+        if (!res) return "unknown";
+        const status = res.status;
+        if (status === 403 || status === 404 || status === 410) return "dead";
+        if (!res.ok || status < 200 || status >= 300) return "unknown";
+        const ctype = getResponseHeader(res.headers, "content-type");
+        if (/^video\//i.test(ctype)) return "ok";
+        return "unknown";
+      } catch (e) {
+        return "unknown";
+      }
+    });
+  }
+  function findBestVideoIframe(html, pageUrl) {
+    var _a;
+    const iframeRegex = /<iframe\s+[^>]*src=["']([^"']+)["']/gi;
+    const candidates = [];
+    let match;
+    while ((match = iframeRegex.exec(html)) !== null) {
+      let iframeUrl = match[1];
+      if (iframeUrl.startsWith("//")) iframeUrl = "https:" + iframeUrl;
+      if (iframeUrl.startsWith("/")) {
+        const origin = (_a = pageUrl.match(/^https?:\/\/[^\/]+/)) == null ? void 0 : _a[0];
+        if (origin) iframeUrl = origin + iframeUrl;
+      }
+      if (!iframeUrl.startsWith("http")) continue;
+      if (iframeUrl === pageUrl) continue;
+      const lower = iframeUrl.toLowerCase();
+      const isAd = AD_IFRAME_PATTERNS.some((p) => lower.includes(p));
+      if (isAd) continue;
+      let score = 0;
+      for (const [keyword, pts] of Object.entries(VIDEO_IFRAME_SCORE)) {
+        if (lower.includes(keyword)) score += pts;
+      }
+      candidates.push({ url: iframeUrl, score });
+    }
+    if (candidates.length === 0) return null;
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0].url;
+  }
+  function resolveStream(stream, depth = 0) {
+    return __async(this, null, function* () {
+      if (depth > 1) return __spreadProps(__spreadValues({}, stream), { isDirect: false });
+      if (depth === 0) peeledUrls.clear();
+      stream.url = correctDeformedVideoUrl(stream.url);
+      const originalUrl = stream.url;
+      const urlLower = originalUrl.toLowerCase();
+      if (!originalUrl || originalUrl.includes("google-analytics") || originalUrl.includes("doubleclick")) return null;
+      if (isPlayableMediaUrl(originalUrl)) {
+        return __spreadProps(__spreadValues({}, stream), { isDirect: true });
+      }
+      try {
+        let result = null;
+        if (urlLower.includes("sibnet.ru")) result = yield resolveSibnet(originalUrl);
+        else if (urlLower.includes("vidmoly.") || urlLower.includes("voembed.") || urlLower.includes("ansembed.")) result = yield resolveVidmoly(originalUrl);
+        else if (urlLower.includes(".mail.ru")) result = yield resolveMailRu(originalUrl);
+        else if (urlLower.includes("vk.com/video_ext") || urlLower.includes("vk.com/video-") || urlLower.includes("vkvideo.ru/") || urlLower.includes("vk.com/video?") || urlLower.includes("vk.com/clip")) result = yield resolveVk(originalUrl);
+        else if (urlLower.includes("uqload.") || urlLower.includes("oneupload.")) result = yield resolveUqload(originalUrl);
+        else if (urlLower.includes("voe") || urlLower.includes("weneverbeenfree") || urlLower.includes("maryspecialwatch") || urlLower.includes("charlestoughrace") || urlLower.includes("sandratableother") || urlLower.includes("jeremyparticipantanything") || urlLower.includes("teresapoliticallearn")) result = yield resolveVoe(originalUrl);
+        else if (urlLower.includes("streamtape.com") || urlLower.includes("stape")) result = yield resolveStreamtape(originalUrl);
+        else if (urlLower.includes("ok.ru") || urlLower.includes("odnoklassniki.")) result = yield resolveOkRu(originalUrl);
+        else if (urlLower.includes("dood") || urlLower.includes("ds2play") || urlLower.includes("bigwar5") || urlLower.includes("kokoflix.") || urlLower.includes("playmogo.")) result = yield resolveDood(originalUrl);
+        else if (urlLower.includes("moonplayer") || urlLower.includes("filemoon")) result = yield resolveMoon(originalUrl);
+        else if (urlLower.includes("younetu.") || urlLower.includes("netu.")) result = yield resolveYounetu(originalUrl);
+        else if (urlLower.includes("vidoza.")) result = yield resolveVidoza(originalUrl);
+        else if (urlLower.includes("xtremestream.")) result = yield resolveXtremeStream(originalUrl);
+        else if (urlLower.includes("sendvid.") || urlLower.includes("daisukianime")) result = yield resolveSendvid(originalUrl);
+        else if (urlLower.includes("myvi.") || urlLower.includes("mytv.")) result = yield resolveMyTV(originalUrl);
+        else if (urlLower.includes("fsvid.") || urlLower.includes("vidzy.")) result = yield resolveFsvidVidzy(originalUrl);
+        else if (urlLower.includes("vidstream.pro") || urlLower.includes("vidcdn.") || urlLower.includes("kakaflix.") || urlLower.includes("vidhsareup.")) result = yield resolvePackedPlayer(originalUrl);
+        else if (urlLower.includes("luluvid.") || urlLower.includes("lulust.") || urlLower.includes("lulustream.") || urlLower.includes("luluvdo.") || // Miroirs/wrappers LuluStream (vérifié en live 2026-10 : le packer
+        // expose un master.m3u8 tnmr.org, mais 403 constaté même avec Referer
+        // (test 2026-10-10, 2 masters) — la résolution aboutit mais le CDN
+        // refuse ; les providers filtrent ces URLs en aval)
+        urlLower.includes("livavid.") || urlLower.includes("lulavid.") || urlLower.includes("livastream.") || urlLower.includes("wishonly.") || urlLower.includes("veev.")) result = yield resolvePackedPlayer(originalUrl);
+        else if (urlLower.includes("lulu.")) result = yield resolveLuluvid(originalUrl);
+        else if (urlLower.includes("lecteurvideo.")) result = yield resolveLecteurVideo(originalUrl);
+        else if (urlLower.includes("hgcloud.") || urlLower.includes("savefiles.")) result = yield resolveHGCloud(originalUrl);
+        else if (urlLower.includes("down-paradise.") || urlLower.includes("ww1.down-paradise.")) result = yield resolveDownParadise(originalUrl);
+        else if (urlLower.includes("up4fun.")) result = yield resolveUp4fun(originalUrl);
+        if (result && result.isDirect === true && result.url) {
+          return __spreadProps(__spreadValues(__spreadValues({}, stream), result), { originalUrl, isDirect: true });
+        }
+        if (result && result.url !== originalUrl && !isKnownFakeDirectUrl(result.url)) {
+          const finalUrl = correctDeformedVideoUrl(result.url);
+          if (finalUrl !== result.url) {
+            console.log(`[Resolver] Resolver output corrected: ${result.url.slice(0, 60)} \u2192 ${finalUrl.slice(0, 60)}`);
+          }
+          return __spreadProps(__spreadValues({}, stream), {
+            url: finalUrl,
+            headers: __spreadValues(__spreadValues({}, stream.headers), result.headers || {}),
+            quality: result.quality || stream.quality,
+            isDirect: true,
+            originalUrl
+          });
+        }
+        const knownSlowHost = urlLower.includes("up4fun.") || urlLower.includes("down-paradise.") || urlLower.includes("getvid.club") || urlLower.includes("vidhsareup.");
+        const deadEmbed = result && result.isDead === true;
+        if (!result || result.url === originalUrl) {
+          if (knownSlowHost || deadEmbed) {
+            return __spreadProps(__spreadValues({}, stream), { isDirect: false });
+          }
+          let skipDirectScan = result && result.url === originalUrl && depth === 0;
+          const res = yield safeFetch(originalUrl, { headers: stream.headers });
+          if (res) {
+            let html = yield res.text();
+            if (html.includes("p,a,c,k,e,d")) html = unpack(html);
+            if (!skipDirectScan) {
+              const jsRedirect = html.match(/window\.location\.replace\s*\(\s*['"]([^'"]+)['"]\s*\)/) || html.match(/(?:window|document)\.location(?:\.[a-z]+)?\s*=\s*['"]([^'"]+)['"]/) || html.match(/location\.replace\s*\(\s*['"]([^'"]+)['"]\s*\)/);
+              if (jsRedirect && jsRedirect[1] !== originalUrl) {
+                const res2 = yield safeFetch(jsRedirect[1], { headers: stream.headers });
+                if (res2) {
+                  html = yield res2.text();
+                  if (html.includes("p,a,c,k,e,d")) html = unpack(html);
+                }
+              }
+            }
+            if (/<title>\s*watch/i.test(html) && html.includes("VOE")) {
+              const voeRes = yield resolveVoe(originalUrl);
+              if (voeRes && voeRes.url !== originalUrl && voeRes.url.startsWith("http") && !isKnownFakeDirectUrl(voeRes.url)) {
+                const finalVoeUrl = correctDeformedVideoUrl(voeRes.url);
+                return __spreadProps(__spreadValues({}, stream), {
+                  url: finalVoeUrl,
+                  headers: __spreadValues(__spreadValues({}, stream.headers), voeRes.headers || {}),
+                  quality: voeRes.quality || stream.quality,
+                  isDirect: true,
+                  originalUrl
+                });
+              }
+            }
+            const iframeUrl = findBestVideoIframe(html, originalUrl);
+            if (iframeUrl && !peeledUrls.has(iframeUrl)) {
+              peeledUrls.add(iframeUrl);
+              console.log(`[Resolver] Peeling: Found nested iframe -> ${iframeUrl}`);
+              const peeledResult = yield resolveStream(__spreadProps(__spreadValues({}, stream), { url: iframeUrl }), depth + 1);
+              if (peeledResult && peeledResult.isDirect) return peeledResult;
+              if (depth > 0) {
+                skipDirectScan = false;
+              }
+            }
+            if (!skipDirectScan) {
+              const strictUrl = html.match(/file\s*:\s*["']([^"']+\.(?:m3u8|mp4)[^"']*)["']/i) || html.match(/sources\s*:\s*\[["']([^"']+\.(?:m3u8|mp4)[^"']*)["']\]/i) || html.match(/'hls'\s*:\s*'([^']+)'/) || html.match(/"hls"\s*:\s*"([^"]+)"/) || html.match(/"hls2"\s*:\s*"(https?[^"]*?\.m3u8[^"]*)"/) || html.match(/'hls2'\s*:\s*'([^']*?\.m3u8[^']*)'/);
+              if (strictUrl) {
+                let extractedUrl = strictUrl[1] || strictUrl[0];
+                if (extractedUrl.startsWith("//")) extractedUrl = "https:" + extractedUrl;
+                if (extractedUrl.includes(String.fromCharCode(92))) {
+                  extractedUrl = extractedUrl.split(String.fromCharCode(92) + "/").join("/").split(String.fromCharCode(92) + "u002F").join("/");
+                }
+                const isInvalidExtension = extractedUrl.match(/\.(css|js|html|php|jpg|png|gif|svg)(\?.*)?$/i);
+                if (extractedUrl.startsWith("http") && !extractedUrl.includes(BASE_URL_FORBIDDEN_PATTERN) && !isInvalidExtension && !isKnownFakeDirectUrl(extractedUrl)) {
+                  result = { url: extractedUrl };
+                }
+              }
+            }
+            if (!result && !skipDirectScan) {
+              const looseUrl = html.match(/https?:\/\/[^"']+\.m3u8[^"']*/) || html.match(/https?:\/\/[^"']+\.mp4[^"']*/);
+              if (looseUrl) {
+                let extractedUrl = looseUrl[0];
+                if (extractedUrl.startsWith("//")) extractedUrl = "https:" + extractedUrl;
+                if (extractedUrl.includes(String.fromCharCode(92))) {
+                  extractedUrl = extractedUrl.split(String.fromCharCode(92) + "/").join("/").split(String.fromCharCode(92) + "u002F").join("/");
+                }
+                const isInvalidExtension = extractedUrl.match(/\.(css|js|html|php|jpg|png|gif|svg)(\?.*)?$/i);
+                if (extractedUrl.startsWith("http") && !extractedUrl.includes(BASE_URL_FORBIDDEN_PATTERN) && !isInvalidExtension && !isKnownFakeDirectUrl(extractedUrl)) {
+                  console.log(`[Resolver] Loose URL match (last resort): ${extractedUrl.slice(0, 80)}`);
+                  result = { url: extractedUrl };
+                }
+              }
+            }
+          }
+        }
+        if (result && result.url !== originalUrl && result.url.startsWith("http") && !isKnownFakeDirectUrl(result.url)) {
+          const finalUrl = correctDeformedVideoUrl(result.url);
+          if (finalUrl !== result.url) {
+            console.log(`[Resolver] Generic fallback output corrected: ${result.url.slice(0, 60)} \u2192 ${finalUrl.slice(0, 60)}`);
+          }
+          return __spreadProps(__spreadValues({}, stream), {
+            url: finalUrl,
+            headers: __spreadValues(__spreadValues({}, stream.headers), result.headers || {}),
+            quality: result.quality || stream.quality,
+            isDirect: true,
+            originalUrl
+          });
+        }
+      } catch (err) {
+      }
+      return __spreadProps(__spreadValues({}, stream), { isDirect: false });
+    });
+  }
+  var PROVIDER_BUDGET_MS, MAX_STREAMS_PER_PROVIDER, MAX_SAFE_FETCH_BODY_BYTES, RUNTIME_TRUNCATION_SUFFIX, SILENT_TRUNCATION_MIN_CHARS, BUILD_HASH, HAS_NATIVE_CRYPTO, _nodeCrypto, HAS_NATIVE_TIMERS, TV_BUSY_WAIT_MAX_MS, HEADERS, USER_AGENT, BASE_HEADERS, CANONICAL_HEADER_NAMES, _atob, CODEC_PREFERENCE, TV_BUDGET_MS, STRICT_QUALITY_TIERS, DEFAULT_QUALITY_TIER, CODEC_PRIORITY, manifestCache, MANIFEST_CACHE_TTL, FETCH_CACHE_TTL, fetchCache, LANGUAGE_CODE_MAP, MAX_MANIFEST_EXPANSIONS, MAX_SIZE_PROBES, TV_MAX_MANIFEST_EXPANSIONS, TV_MAX_SIZE_PROBES, DEFAULT_FETCH_TIMEOUT, KNOWN_HOST_NAMES, NEVER_CORRECT_DOMAINS, peeledUrls, AD_IFRAME_PATTERNS, VIDEO_IFRAME_SCORE, BASE_URL_FORBIDDEN_PATTERN;
+  var init_resolvers = __esm({
+    "src/utils/resolvers.js"() {
+      init_turnstile();
+      PROVIDER_BUDGET_MS = 45e3;
+      MAX_STREAMS_PER_PROVIDER = 80;
+      MAX_SAFE_FETCH_BODY_BYTES = 1024 * 1024;
+      RUNTIME_TRUNCATION_SUFFIX = "\n...[truncated]";
+      SILENT_TRUNCATION_MIN_CHARS = 700 * 1024;
+      BUILD_HASH = true ? "d9828446" : "dev";
+      HAS_NATIVE_CRYPTO = typeof crypto !== "undefined" && typeof crypto.subtle !== "undefined" && typeof TextEncoder !== "undefined" && typeof TextDecoder !== "undefined";
+      _nodeCrypto = null;
+      try {
+        _nodeCrypto = __require("crypto");
+      } catch (_) {
+      }
+      HAS_NATIVE_TIMERS = typeof setTimeout === "function";
+      TV_BUSY_WAIT_MAX_MS = 1500;
+      HEADERS = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+      };
+      USER_AGENT = HEADERS["User-Agent"];
+      BASE_HEADERS = __spreadValues({}, HEADERS);
+      CANONICAL_HEADER_NAMES = {
+        "user-agent": "User-Agent",
+        "content-type": "Content-Type",
+        "content-length": "Content-Length",
+        "accept-encoding": "Accept-Encoding",
+        "accept-language": "Accept-Language",
+        "accept-charset": "Accept-Charset",
+        "cache-control": "Cache-Control",
+        "x-requested-with": "X-Requested-With",
+        "x-forwarded-for": "X-Forwarded-For",
+        "if-none-match": "If-None-Match",
+        "if-modified-since": "If-Modified-Since"
+      };
+      _atob = (str) => {
+        try {
+          return atob(str);
+        } catch (e) {
+          return str;
+        }
+      };
+      CODEC_PREFERENCE = ["AV1", "H.265", "H.264", "VP9"];
+      TV_BUDGET_MS = 5e4;
+      STRICT_QUALITY_TIERS = [2160, 1080, 720, 480, 360, 240];
+      DEFAULT_QUALITY_TIER = 720;
+      CODEC_PRIORITY = {
+        "avc1": "H.264",
+        "h264": "H.264",
+        "hev1": "H.265",
+        "hvc1": "H.265",
+        "h265": "H.265",
+        "av01": "AV1",
+        "av1": "AV1",
+        "vp9": "VP9",
+        "vp09": "VP9",
+        "mp4a": "AAC",
+        "ac-3": "AC3",
+        "ec-3": "EAC3",
+        "opus": "Opus"
+      };
+      manifestCache = /* @__PURE__ */ new Map();
+      MANIFEST_CACHE_TTL = 12e4;
+      FETCH_CACHE_TTL = 3e5;
+      fetchCache = /* @__PURE__ */ new Map();
+      LANGUAGE_CODE_MAP = {
+        VF: "fr",
+        VFQ: "fr",
+        VFF: "fr",
+        VFI: "fr",
+        VFK: "fr",
+        FRA: "fr",
+        FR: "fr",
+        FRENCH: "fr",
+        "FRAN\xC7AIS": "fr",
+        // VOSTFR = audio JAPONAIS + sous-titres FR → code `ja`. Un `fr` ici
+        // faisait passer le VOSTFR pour un doublage dans les filtres NuvioTV et
+        // provoquait la collision de dédup `url|language` quand la même URL est
+        // servie en VF ET en VOSTFR (le label VOSTFR disparaissait).
+        VOSTFR: "ja",
+        VOSTF: "ja",
+        VOST: "ja",
+        SUBF: "ja",
+        MULTI: "multi",
+        FAN: "multi",
+        EN: "en",
+        ENG: "en",
+        ENGLISH: "en",
+        VOA: "en",
+        VO: "ja",
+        JA: "ja",
+        JP: "ja",
+        JAP: "ja",
+        JAPANESE: "ja",
+        VOSTA: "ja"
+      };
+      MAX_MANIFEST_EXPANSIONS = 6;
+      MAX_SIZE_PROBES = 3;
+      TV_MAX_MANIFEST_EXPANSIONS = 3;
+      TV_MAX_SIZE_PROBES = 1;
+      DEFAULT_FETCH_TIMEOUT = 15e3;
+      KNOWN_HOST_NAMES = [
+        { name: "streamtape", domain: "streamtape.com" },
+        { name: "sibnet", domain: "sibnet.ru" },
+        { name: "vidmoly", domain: "vidmoly.to" },
+        { name: "uqload", domain: "uqload.co" },
+        { name: "voe", domain: "voe.sx" },
+        { name: "dood", domain: "dood.to" },
+        { name: "younetu", domain: "younetu.org" },
+        { name: "netu", domain: "netu.tv" },
+        { name: "vidoza", domain: "vidoza.net" },
+        { name: "sendvid", domain: "sendvid.com" },
+        { name: "myvi", domain: "myvi.ru" },
+        { name: "moon", domain: "filemoon.sx" },
+        { name: "luluvid", domain: "luluvid.com" },
+        { name: "fsvid", domain: "fsvid.lol" },
+        { name: "vidzy", domain: "vidzy.live" },
+        { name: "lecteurvideo", domain: "lecteurvideo.com" },
+        { name: "vidhsareup", domain: "vidhsareup.fun" },
+        { name: "hgcloud", domain: "hgcloud.xyz" },
+        { name: "up4fun", domain: "up4fun.top" },
+        { name: "lulu", domain: "luluvdo.com" }
+      ];
+      NEVER_CORRECT_DOMAINS = [
+        "voembed.net",
+        // famille VidMoly (m3u8 en clair) — PAS voe
+        "vidmoly.biz",
+        // domaine VidMoly vivant servi dans les iframes (live 2026-10)
+        "vidmoly.net",
+        // 301 → vidmoly.biz (live 2026-10) — ne pas réécrire en .to
+        "gn1r5n.org",
+        // embed "myTV" de VoirAnime
+        "streamhide.to"
+        // gate ParkLogic — PAS streamtape
+      ];
+      peeledUrls = /* @__PURE__ */ new Set();
+      AD_IFRAME_PATTERNS = [
+        "googleads",
+        "doubleclick",
+        "googlesyndication",
+        "googletagmanager",
+        "facebook.com/plugins",
+        "twitter.com/share",
+        "disqus.com",
+        "hotjar.com",
+        "analytics",
+        "tracking",
+        "pixel",
+        "gtag",
+        "adservice",
+        "adserver",
+        "ad.doubleclick",
+        "amazon-adsystem",
+        "criteo",
+        "taboola",
+        "outbrain"
+      ];
+      VIDEO_IFRAME_SCORE = {
+        "sibnet": 3,
+        "vidmoly": 3,
+        "uqload": 3,
+        "voe": 3,
+        "dood": 3,
+        "streamtape": 3,
+        "sendvid": 2,
+        "younetu": 2,
+        "netu": 2,
+        "moonplayer": 2,
+        "filemoon": 2,
+        "vidoza": 2,
+        "myvi": 2,
+        "luluvid": 2,
+        "lulu": 2,
+        "embed": 2,
+        "player": 2,
+        "video": 2,
+        "cdn": 1,
+        "hls": 3,
+        "mp4": 3,
+        "m3u8": 3
+      };
+      BASE_URL_FORBIDDEN_PATTERN = "googletagmanager";
+    }
+  });
+
+  // src/utils/metadata.js
+  function fetchTmdb(url, attempts = 2, deadline = 0) {
+    return __async(this, null, function* () {
+      for (let i = 0; i < attempts; i++) {
+        if (deadline && Date.now() >= deadline) return null;
+        const remaining = deadline ? deadline - Date.now() : 0;
+        const timeout = Math.min(8e3, Math.max(2e3, remaining));
+        const res = yield safeFetch(url, { timeout });
+        if (res && res.ok) return res;
+        if (i < attempts - 1) yield sleep(400);
+      }
+      return null;
+    });
+  }
+  function metadataCacheGet(key) {
+    const entry = METADATA_CACHE.get(key);
+    if (entry && Date.now() - entry.ts < METADATA_TTL) return entry.data;
+    if (entry) METADATA_CACHE.delete(key);
+    return null;
+  }
+  function metadataCacheSet(key, data) {
+    if (METADATA_CACHE.size >= METADATA_MAX) {
+      const oldest = [...METADATA_CACHE.entries()].sort((a, b) => a[1].ts - b[1].ts).slice(0, 100).map(([k]) => k);
+      for (const k of oldest) METADATA_CACHE.delete(k);
+    }
+    METADATA_CACHE.set(key, { data, ts: Date.now() });
+  }
+  function isLatinText(str) {
+    return /^[\x00-\x7F\u00C0-\u024F\s\-,:!.'?&()0-9]+$/.test(str);
+  }
+  function parseKitsuId(id) {
+    const strId = String(id);
+    return strId.match(/^kitsu:(\d+)(?::(\d+))?$/);
+  }
+  function parseTrackerId(id) {
+    const match = String(id || "").match(/^(mal|anilist|anidb|tvdb):(\d+)(?::(\d+))?$/i);
+    if (!match) return null;
+    return {
+      tracker: match[1].toLowerCase(),
+      externalId: match[2],
+      absEpisode: match[3] ? parseInt(match[3], 10) : null
+    };
+  }
+  function aniListMedia(tracker) {
+    return __async(this, null, function* () {
+      var _a;
+      if (!tracker || tracker.tracker === "anidb" || tracker.tracker === "tvdb") return null;
+      const isAniList = tracker.tracker === "anilist";
+      const query = isAniList ? "query($id: Int){Media(id: $id, type: ANIME){idMal title{romaji english native}}}" : "query($idMal: Int){Media(idMal: $idMal, type: ANIME){idMal title{romaji english native}}}";
+      const variables = isAniList ? { id: Number(tracker.externalId) } : { idMal: Number(tracker.externalId) };
+      if (!Number.isFinite((_a = variables.id) != null ? _a : variables.idMal)) return null;
+      try {
+        const res = yield safeFetch("https://graphql.anilist.co", {
+          method: "POST",
+          headers: {
+            "User-Agent": ANILIST_USER_AGENT,
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({ query, variables }),
+          // Timeout court : AniList est derrière Cloudflare, un challenge 403
+          // répond vite — inutile de brûler du budget TV pour un id annexe.
+          timeout: 6e3
+        });
+        if (!res || !res.ok) return null;
+        let data = null;
+        try {
+          data = yield res.json();
+        } catch (e) {
+          return null;
+        }
+        return data && data.data && data.data.Media ? data.data.Media : null;
+      } catch (e) {
+        return null;
+      }
+    });
+  }
+  function trackerTitles(tracker, mediaType, opts) {
+    return __async(this, null, function* () {
+      const media = yield aniListMedia(tracker);
+      if (!media || !media.title) {
+        console.warn(`[Metadata] Tracker ${tracker.tracker}:${tracker.externalId} non r\xE9solu (0 requ\xEAte TMDB d\xE9pens\xE9e)`);
+        return [];
+      }
+      const candidates = [media.title.english, media.title.romaji, media.title.native].map((t) => (t || "").trim()).filter(Boolean);
+      for (const candidate of candidates) {
+        const tmdbId = yield searchTmdbByTitle(candidate, mediaType);
+        if (!tmdbId) continue;
+        const titles = yield getTMDBTitlesById(String(tmdbId), mediaType, opts);
+        if (titles && titles.length > 0) {
+          console.log(`[Metadata] ${tracker.tracker}:${tracker.externalId} \u2192 TMDB ${tmdbId} via "${candidate}"`);
+          return titles;
+        }
+      }
+      console.log(`[Metadata] AniList titles used directly for ${tracker.tracker}:${tracker.externalId}`);
+      return candidates;
+    });
+  }
+  function resolveImdbToTmdb(imdbId, mediaType) {
+    return __async(this, null, function* () {
+      if (!/^tt\d+$/i.test(imdbId)) return null;
+      const url = `${TMDB_API_BASE}/find/${imdbId}?api_key=${TMDB_API_KEY}&external_source=imdb_id`;
+      const res = yield fetchTmdb(url, 1);
+      if (!res) return null;
+      let data = null;
+      try {
+        data = yield res.json();
+      } catch (e) {
+        return null;
+      }
+      const list = (mediaType === "movie" ? data && data.movie_results : data && data.tv_results) || [];
+      const first = list[0];
+      return first && first.id ? String(first.id) : null;
+    });
+  }
+  function searchTmdbByTitle(title, mediaType) {
+    return __async(this, null, function* () {
+      const type = mediaType === "movie" ? "movie" : "tv";
+      const encoded = encodeURIComponent(title);
+      const url = `${TMDB_API_BASE}/search/${type}?api_key=${TMDB_API_KEY}&query=${encoded}`;
+      const res = yield safeFetch(url);
+      if (!res) return null;
+      let data;
+      try {
+        data = yield res.json();
+      } catch (e) {
+        return null;
+      }
+      const results = data == null ? void 0 : data.results;
+      if (!results || !results.length) return null;
+      return results[0].id;
+    });
+  }
+  function getKitsuTitles(_0, _1) {
+    return __async(this, arguments, function* (kitsuId, mediaType, opts = {}) {
+      var _a, _b, _c, _d, _e, _f;
+      const url = `https://kitsu.io/api/edge/anime/${kitsuId}`;
+      const res = yield safeFetch(url);
+      if (!res) {
+        console.log(`[Metadata] Kitsu API error: failed to fetch ${kitsuId}`);
+        return [];
+      }
+      let data;
+      try {
+        data = yield res.json();
+      } catch (e) {
+        console.log(`[Metadata] Kitsu API error: invalid JSON for ${kitsuId}`);
+        return [];
+      }
+      const anime = (_a = data == null ? void 0 : data.data) == null ? void 0 : _a.attributes;
+      if (!anime) {
+        console.log(`[Metadata] Kitsu API error: no anime data for ${kitsuId}`);
+        return [];
+      }
+      const enTitle = (_c = (_b = anime.titles) == null ? void 0 : _b.en) == null ? void 0 : _c.trim();
+      if (enTitle) {
+        const foundTmdbId = yield searchTmdbByTitle(enTitle, mediaType);
+        if (foundTmdbId) {
+          console.log(`[Metadata] Kitsu ${kitsuId} -> TMDB ${foundTmdbId} via "${enTitle}"`);
+          return yield getTMDBTitlesById(String(foundTmdbId), mediaType, opts);
+        }
+      }
+      const titles = [];
+      const canonicalTitle = (_d = anime.canonicalTitle) == null ? void 0 : _d.trim();
+      if (enTitle) titles.push(enTitle);
+      if (canonicalTitle && !titles.some((t) => t.toLowerCase() === canonicalTitle.toLowerCase())) {
+        titles.push(canonicalTitle);
+      }
+      const jaTitle = (_f = (_e = anime.titles) == null ? void 0 : _e.ja_jp) == null ? void 0 : _f.trim();
+      if (jaTitle && !titles.some((t) => t.toLowerCase() === jaTitle.toLowerCase()) && isLatinText(jaTitle)) {
+        titles.push(jaTitle);
+      }
+      const abbrTitles = anime.abbreviatedTitles || [];
+      for (const t of abbrTitles) {
+        const trimmed = t == null ? void 0 : t.trim();
+        if (trimmed && !titles.some((existing) => existing.toLowerCase() === trimmed.toLowerCase()) && isLatinText(trimmed)) {
+          titles.push(trimmed);
+        }
+      }
+      const season = opts.season ? parseInt(opts.season, 10) : null;
+      if (season && season > 0) {
+        const baseTitles = [enTitle, canonicalTitle].filter(Boolean);
+        for (const baseTitle of baseTitles) {
+          for (const suffix of SEASON_SUFFIXES) {
+            const variant = `${baseTitle} ${suffix(season)}`;
+            if (!titles.some((t) => t.toLowerCase() === variant.toLowerCase())) {
+              titles.push(variant);
+            }
+          }
+        }
+      }
+      const dateStr = anime.startDate;
+      const year = dateStr && dateStr.length >= 4 && /^\d{4}/.test(dateStr) ? parseInt(dateStr.substring(0, 4), 10) : null;
+      titles._metadata = {
+        isAnime: (anime.originalLanguage || "") === "ja",
+        name: anime.canonicalTitle || "",
+        originalLanguage: anime.originalLanguage || "",
+        year
+      };
+      console.log(`[Metadata] Kitsu fallback titles for ${kitsuId}: ${titles.join(" | ")}`);
+      return titles;
+    });
+  }
+  function getTMDBTitlesById(_0, _1) {
+    return __async(this, arguments, function* (tmdbId, mediaType, opts = {}) {
+      var _a, _b, _c, _d, _e, _f;
+      const type = mediaType === "movie" ? "movie" : "tv";
+      const season = opts.season ? parseInt(opts.season, 10) : null;
+      const cacheKey = `tmdb:${tmdbId}:${type}:${season || ""}`;
+      const cached = metadataCacheGet(cacheKey);
+      if (cached) {
+        console.log(`[Metadata] Cache HIT for ${cacheKey}`);
+        return cached;
+      }
+      const titles = [];
+      let metadata = null;
+      try {
+        const mainUrl = `${TMDB_API_BASE}/${type}/${tmdbId}?api_key=${TMDB_API_KEY}&language=en-US`;
+        const altUrl = `${TMDB_API_BASE}/${type}/${tmdbId}/alternative_titles?api_key=${TMDB_API_KEY}`;
+        const transUrl = `${TMDB_API_BASE}/${type}/${tmdbId}/translations?api_key=${TMDB_API_KEY}`;
+        const deadline = Date.now() + METADATA_BUDGET_MS;
+        const mainRes = yield fetchTmdb(mainUrl, 2, deadline);
+        if (!mainRes) {
+          console.warn(`[Metadata] TMDB ${type}/${tmdbId} introuvable \u2014 0 titre (ID invalide pour ce type ou r\xE9seau)`);
+        }
+        const remaining = () => deadline - Date.now();
+        const enrichAllowed = opts.allowEnrichment !== false;
+        let altRes = null;
+        let transRes = null;
+        if (enrichAllowed && remaining() > METADATA_ALT_MIN_MS) {
+          [altRes, transRes] = yield Promise.all([
+            fetchTmdb(altUrl, 1, deadline),
+            fetchTmdb(transUrl, 1, deadline)
+          ]);
+        } else if (enrichAllowed && remaining() > METADATA_TRANS_MIN_MS) {
+          transRes = yield fetchTmdb(transUrl, 1, deadline);
+        }
+        if (mainRes) {
+          const mainJson = yield mainRes.json();
+          const data = mainJson != null ? mainJson : {};
+          const titleEn = (_a = type === "movie" ? data.title : data.name) == null ? void 0 : _a.trim();
+          const titleOriginal = (_b = type === "movie" ? data.original_title : data.original_name) == null ? void 0 : _b.trim();
+          if (data) {
+            const dateStr = type === "movie" ? data.release_date : data.first_air_date;
+            const year = dateStr && dateStr.length >= 4 && /^\d{4}/.test(dateStr) ? parseInt(dateStr.substring(0, 4), 10) : null;
+            metadata = {
+              isAnime: data.original_language === "ja" || (data.genres || []).some((g) => g.id === 16),
+              name: data.name || data.title || "",
+              originalLanguage: data.original_language || "",
+              year
+            };
+            if (type === "tv" && Array.isArray(data.seasons)) {
+              const counts = {};
+              for (const s of data.seasons) {
+                if (s && s.season_number > 0 && s.episode_count > 0) {
+                  counts[s.season_number] = s.episode_count;
+                }
+              }
+              if (Object.keys(counts).length > 0) {
+                metadata.seasonEpisodeCounts = counts;
+              }
+            }
+          }
+          if (titleEn) titles.push(titleEn);
+          if (titleOriginal && titleOriginal !== titleEn && isLatinText(titleOriginal)) {
+            titles.push(titleOriginal);
+          }
+          if (mediaType !== "movie" && opts.season) {
+            const s = parseInt(opts.season, 10);
+            if (s > 0 && titleEn) {
+              for (const suffix of SEASON_SUFFIXES) {
+                const variant = `${titleEn} ${suffix(s)}`;
+                if (!titles.includes(variant)) titles.push(variant);
+              }
+            }
+            if (s > 0 && titleOriginal && titleOriginal !== titleEn && isLatinText(titleOriginal)) {
+              for (const suffix of SEASON_SUFFIXES) {
+                const variant = `${titleOriginal} ${suffix(s)}`;
+                if (!titles.includes(variant)) titles.push(variant);
+              }
+            }
+          }
+        }
+        if (altRes) {
+          const altJson = yield altRes.json();
+          const altData = altJson != null ? altJson : {};
+          const altList = type === "movie" ? altData.titles : altData.results;
+          if (altList && Array.isArray(altList)) {
+            altList.forEach((alt) => {
+              var _a2;
+              const t = (_a2 = alt.title) == null ? void 0 : _a2.trim();
+              if (t && !titles.some((existing) => existing.toLowerCase() === t.toLowerCase()) && isLatinText(t)) {
+                titles.push(t);
+              }
+            });
+          }
+        }
+        if (transRes) {
+          const transJson = yield transRes.json();
+          const transData = transJson != null ? transJson : {};
+          const frTrans = (transData.translations || []).find((t) => t.iso_639_1 === "fr");
+          const titleFr = ((_d = (_c = frTrans == null ? void 0 : frTrans.data) == null ? void 0 : _c.name) == null ? void 0 : _d.trim()) || ((_f = (_e = frTrans == null ? void 0 : frTrans.data) == null ? void 0 : _e.title) == null ? void 0 : _f.trim());
+          if (titleFr && !titles.some((existing) => existing.toLowerCase() === titleFr.toLowerCase())) {
+            titles.splice(1, 0, titleFr);
+          }
+          if (mediaType !== "movie" && opts.season && titleFr) {
+            const s = parseInt(opts.season, 10);
+            if (s > 0) {
+              const frVar = `${titleFr} Saison ${s}`;
+              if (!titles.some((existing) => existing.toLowerCase() === frVar.toLowerCase())) {
+                const frIndex = titles.indexOf(titleFr);
+                if (frIndex !== -1) {
+                  titles.splice(frIndex + 1, 0, frVar);
+                } else {
+                  titles.splice(2, 0, frVar);
+                }
+              }
+            }
+          }
+        }
+      } catch (e) {
+        console.error(`[Metadata] TMDB API error: ${e.message}`);
+      }
+      const seen = /* @__PURE__ */ new Set();
+      const uniqueTitles = titles.filter((t) => {
+        const key = t.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      if (metadata) {
+        uniqueTitles._metadata = metadata;
+      }
+      if (uniqueTitles.length > 0 || metadata) {
+        metadataCacheSet(cacheKey, uniqueTitles);
+      }
+      console.log(`[Metadata] Titles for ${tmdbId}: ${uniqueTitles.join(" | ")}`);
+      return uniqueTitles;
+    });
+  }
+  function kitsuSearchFallback(tmdbName, mediaType, opts) {
+    return __async(this, null, function* () {
+      var _a, _b, _c, _d, _e, _f;
+      try {
+        if (!tmdbName || tmdbName.length < 3) return [];
+        const season = opts.season ? parseInt(opts.season, 10) : null;
+        const cacheKey = `kitsu-fb:${tmdbName.toLowerCase()}:${mediaType}:${season || ""}`;
+        const cached = metadataCacheGet(cacheKey);
+        if (cached) {
+          console.log(`[Metadata] Kitsu fallback cache HIT for "${tmdbName}"`);
+          return cached;
+        }
+        const url = `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(tmdbName)}&page[limit]=5`;
+        const res = yield safeFetch(url);
+        if (!res) return [];
+        const data = yield res.json();
+        if (!((_a = data == null ? void 0 : data.data) == null ? void 0 : _a.length)) return [];
+        for (const anime of data.data) {
+          const attrs = anime.attributes || {};
+          const jaTitle = (_c = (_b = attrs.titles) == null ? void 0 : _b.ja_jp) == null ? void 0 : _c.trim();
+          const canonicalTitle = (_d = attrs.canonicalTitle) == null ? void 0 : _d.trim();
+          const enTitle = ((_f = (_e = attrs.titles) == null ? void 0 : _e.en) == null ? void 0 : _f.trim()) || canonicalTitle;
+          if (!jaTitle && attrs.originalLanguage !== "ja") continue;
+          if (!enTitle) continue;
+          console.log(`[Metadata] Kitsu search: "${tmdbName}" \u2192 "${enTitle}" (ja=${!!jaTitle})`);
+          const foundTmdbId = yield searchTmdbByTitle(enTitle, mediaType);
+          if (foundTmdbId) {
+            const altTitles = yield getTMDBTitlesById(String(foundTmdbId), mediaType, opts);
+            const meta = altTitles._metadata;
+            if (meta && meta.isAnime) {
+              console.log(`[Metadata] Fallback success: TMDB ID ${foundTmdbId} for "${enTitle}"`);
+              metadataCacheSet(cacheKey, altTitles);
+              return altTitles;
+            }
+          }
+          console.log(`[Metadata] Fallback: using Kitsu titles directly for ${anime.id}`);
+          const kitsuTitles = yield getKitsuTitles(anime.id, mediaType, opts);
+          metadataCacheSet(cacheKey, kitsuTitles);
+          return kitsuTitles;
+        }
+        console.log(`[Metadata] Kitsu search: no valid results for "${tmdbName}"`);
+        return [];
+      } catch (e) {
+        console.warn(`[Metadata] Kitsu fallback error: ${e.message}`);
+        return [];
+      }
+    });
+  }
+  function getTmdbTitles(_0, _1) {
+    return __async(this, arguments, function* (id, mediaType, opts = {}) {
+      const strId = (id == null ? "" : String(id).trim()).replace(/^tmdb[:/]/i, "").replace(/^(?:movie|series)[:/]/i, "");
+      const kitsuMatch = parseKitsuId(strId);
+      let effectiveSeason = opts.season != null ? opts.season : null;
+      console.log(`[Metadata] getTmdbTitles: id="${strId}" type="${mediaType}" season=${opts.season}`);
+      if (kitsuMatch) {
+        const kitsuId = kitsuMatch[1];
+        const seasonFromId = kitsuMatch[2] ? parseInt(kitsuMatch[2], 10) : null;
+        effectiveSeason = opts.season != null ? opts.season : seasonFromId;
+        console.log(`[Metadata] Kitsu ID detected: ${kitsuId}, season=${effectiveSeason}`);
+        const titles2 = yield getKitsuTitles(kitsuId, mediaType, __spreadProps(__spreadValues({}, opts), { season: effectiveSeason }));
+        titles2.effectiveSeason = effectiveSeason;
+        return titles2;
+      }
+      if (!strId) {
+        console.error(`[Metadata] Invalid/null TMDB ID received: "${id}"`);
+        const emptyTitles = [];
+        emptyTitles.effectiveSeason = effectiveSeason;
+        return emptyTitles;
+      }
+      const tracker = parseTrackerId(strId);
+      if (tracker) {
+        if (opts.season == null && tracker.absEpisode != null) {
+          effectiveSeason = tracker.absEpisode;
+        }
+        const titles2 = yield trackerTitles(tracker, mediaType, __spreadProps(__spreadValues({}, opts), { season: effectiveSeason }));
+        titles2.effectiveSeason = effectiveSeason;
+        return titles2;
+      }
+      let contentId = strId;
+      if (!/^\d+$/.test(strId)) {
+        const imdbId = /^tt\d+$/i.test(strId) ? strId : /^imdb:/i.test(strId) ? strId.slice(5) : null;
+        const resolved = imdbId ? yield resolveImdbToTmdb(imdbId, mediaType) : null;
+        if (!resolved) {
+          console.warn(`[Metadata] ID non-TMDB non r\xE9solu: "${strId}" \u2192 aucun titre (\xE9chec rapide, 0 requ\xEAte TMDB)`);
+          const emptyTitles = [];
+          emptyTitles.effectiveSeason = effectiveSeason;
+          return emptyTitles;
+        }
+        console.log(`[Metadata] ID ${strId} \u2192 TMDB ${resolved}`);
+        contentId = resolved;
+      }
+      const titles = yield getTMDBTitlesById(contentId, mediaType, opts);
+      if (mediaType !== "movie" && titles.length > 0 && titles._metadata) {
+        const meta = titles._metadata;
+        if (!meta.isAnime) {
+          console.warn(`[Metadata] \u26A0 ID ${contentId} = "${meta.name}" (${meta.originalLanguage}) - not anime!`);
+          const hasJapaneseName = /[\u3000-\u9FFF\uF900-\uFAFF]/.test(meta.name || "");
+          const hasJapaneseLang = meta.originalLanguage === "ja";
+          if (hasJapaneseLang || hasJapaneseName) {
+            const altTitles = yield kitsuSearchFallback(titles[0], mediaType, opts);
+            if (altTitles.length > 0) {
+              console.log(`[Metadata] Fallback success: ${altTitles.length} alternative titles`);
+              altTitles.effectiveSeason = effectiveSeason;
+              return altTitles;
+            }
+            console.warn(`[Metadata] Kitsu fallback failed for "${meta.name}", using original titles`);
+          } else {
+            console.log(`[Metadata] No anime indicators, skipping Kitsu fallback for "${meta.name}"`);
+          }
+        } else {
+          console.log(`[Metadata] \u2713 ID ${contentId}: "${meta.name}" confirmed anime (${meta.originalLanguage})`);
+        }
+      }
+      titles.effectiveSeason = effectiveSeason;
+      return titles;
+    });
+  }
+  var TMDB_API_KEY, TMDB_API_BASE, METADATA_BUDGET_MS, METADATA_TRANS_MIN_MS, METADATA_ALT_MIN_MS, ANILIST_USER_AGENT, METADATA_CACHE, METADATA_TTL, METADATA_MAX, SEASON_SUFFIXES;
+  var init_metadata = __esm({
+    "src/utils/metadata.js"() {
+      init_resolvers();
+      TMDB_API_KEY = "8265bd1679663a7ea12ac168da84d2e8";
+      TMDB_API_BASE = "https://api.themoviedb.org/3";
+      METADATA_BUDGET_MS = 2e4;
+      METADATA_TRANS_MIN_MS = 4e3;
+      METADATA_ALT_MIN_MS = 8e3;
+      ANILIST_USER_AGENT = "Nuvio-Providers/1.0";
+      METADATA_CACHE = /* @__PURE__ */ new Map();
+      METADATA_TTL = 5 * 60 * 1e3;
+      METADATA_MAX = 500;
+      SEASON_SUFFIXES = [
+        (s) => `Season ${s}`,
+        (s) => `Saison ${s}`,
+        (s) => `S${s}`
+      ];
+    }
+  });
+
+  // src/animesultra/config.js
+  var SITE, USER_AGENT2, HEADERS2, STREAM_HEADERS, TIMEOUTS, BUDGET_MS, TARGET_STREAMS, MAX_SERVERS_PER_LANG;
+  var init_config = __esm({
+    "src/animesultra/config.js"() {
+      SITE = {
+        BASE: "https://ww.animesultra.space",
+        GQL: "https://ww.animesultra.space/v2/api/graphql"
+      };
+      USER_AGENT2 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+      HEADERS2 = {
+        "User-Agent": USER_AGENT2,
+        Accept: "application/json, text/plain, */*",
+        "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
+        "Content-Type": "application/json",
+        Origin: SITE.BASE,
+        Referer: `${SITE.BASE}/`
+      };
+      STREAM_HEADERS = {
+        "User-Agent": USER_AGENT2,
+        Referer: `${SITE.BASE}/`
+      };
+      TIMEOUTS = {
+        GQL: 1e4,
+        RESOLVE: 12e3,
+        PROVIDER: 45e3
+      };
+      BUDGET_MS = 4e4;
+      TARGET_STREAMS = 4;
+      MAX_SERVERS_PER_LANG = 4;
+    }
+  });
+
+  // src/animesultra/http.js
+  function timeoutSignal(ms) {
+    try {
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        return AbortSignal.timeout(ms);
+      }
+    } catch (e) {
+    }
+    return void 0;
+  }
+  function gql(_0) {
+    return __async(this, arguments, function* (query, variables = {}, ctx = {}) {
+      if (isAborted(ctx.signal)) return null;
+      const timeout = ctx.timeout || TIMEOUTS.GQL;
+      const effective = ctx.signal || timeoutSignal(timeout);
+      let res;
+      try {
+        res = yield fetch(SITE.GQL, {
+          method: "POST",
+          headers: HEADERS2,
+          body: JSON.stringify({ query, variables }),
+          signal: effective
+        });
+      } catch (e) {
+        if (!isAborted(ctx.signal)) {
+          console.log(`[AnimesUltra] r\xE9seau: ${e && e.message || "pas de r\xE9ponse"}`);
+        }
+        return null;
+      }
+      if (!res) return null;
+      let text = "";
+      try {
+        text = yield res.text();
+      } catch (e) {
+        text = "";
+      }
+      if (res.status !== 200) {
+        console.log(`[AnimesUltra] GraphQL HTTP ${res.status}`);
+        return null;
+      }
+      let payload = null;
+      try {
+        payload = JSON.parse(text);
+      } catch (e) {
+        console.log("[AnimesUltra] GraphQL: r\xE9ponse non JSON");
+        return null;
+      }
+      if (payload && payload.errors && payload.errors.length && !payload.data) {
+        console.log(`[AnimesUltra] GraphQL: ${payload.errors[0].message}`);
+        return null;
+      }
+      return payload ? payload.data : null;
+    });
+  }
+  var init_http = __esm({
+    "src/animesultra/http.js"() {
+      init_resolvers();
+      init_config();
+    }
+  });
+
+  // src/animesultra/extractor.js
+  function normalize(value) {
+    return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function stripMarkers(title) {
+    let out = String(title || "");
+    for (const re of SEASON_MARKERS) out = out.replace(re, " ");
+    return normalize(
+      out.replace(/\b(the\s+)?final\s+season\b/gi, " ").replace(/\bfinale?\b/gi, " ").replace(/\b(movie|film|ova|ona|special)\b/gi, " ")
+    );
+  }
+  function seasonMarker(title) {
+    const text = String(title || "");
+    for (const re of SEASON_MARKERS) {
+      const m = text.match(re);
+      if (m) return parseInt(m[1], 10);
+    }
+    if (/\bsaison\s+finale\b/i.test(text) || /\bthe\s+final\s+season\b/i.test(text)) return "final";
+    return null;
+  }
+  function similarity(a, b) {
+    const na = stripMarkers(a);
+    const nb = stripMarkers(b);
+    if (!na || !nb) return 0;
+    if (na === nb) return 1;
+    if (na.includes(nb) || nb.includes(na)) {
+      const long = na.length > nb.length ? na : nb;
+      const short = na.length > nb.length ? nb : na;
+      const extra = long.split(" ").length - short.split(" ").length;
+      return Math.max(0.3, 0.82 - extra * 0.06);
+    }
+    const setA = new Set(na.split(" ").filter(Boolean));
+    const setB = new Set(nb.split(" ").filter(Boolean));
+    let common = 0;
+    for (const w of setA) if (setB.has(w)) common++;
+    const union = setA.size + setB.size - common;
+    return union > 0 ? common / union : 0;
+  }
+  function bestTitleScore(candidateTitle, titles) {
+    let best = 0;
+    for (const t of titles) {
+      const s = similarity(candidateTitle, t);
+      if (s > best) best = s;
+    }
+    return best;
+  }
+  function titleScore(candidateTitle, titles) {
+    if (!titles || !titles.length) return 0;
+    const primary = similarity(candidateTitle, titles[0]);
+    return primary + bestTitleScore(candidateTitle, titles) * 0.15;
+  }
+  function isMovieFormat(format) {
+    return /movie|film/i.test(String(format || ""));
+  }
+  function getPrefs() {
+    let s = {};
+    try {
+      s = getScraperSettings() || {};
+    } catch (e) {
+      s = {};
+    }
+    const raw = String(s.language || "all").toLowerCase();
+    const language = raw === "vf" || raw === "vostfr" || raw === "vo" ? raw : "all";
+    return { language };
+  }
+  function searchQueries(titles) {
+    const list = [];
+    const add = (q) => {
+      const clean = String(q || "").replace(/\s+/g, " ").trim();
+      if (clean.length < 3) return;
+      if (!list.some((x) => x.toLowerCase() === clean.toLowerCase())) list.push(clean);
+    };
+    for (const t of titles.slice(0, 3)) add(t);
+    const words = String(titles[0] || "").replace(/[^\w\s'-]/g, " ").split(/\s+/).filter(Boolean);
+    if (words.length > 3) add(words.slice(-3).join(" "));
+    if (words.length > 4) add(words.slice(0, 2).join(" "));
+    return list.slice(0, 5);
+  }
+  function search(titles, ctx) {
+    return __async(this, null, function* () {
+      const found = /* @__PURE__ */ new Map();
+      let queries = 0;
+      for (const title of searchQueries(titles)) {
+        if (!title || queries >= 5 || isAborted(ctx.signal)) break;
+        const clean = String(title).trim();
+        if (clean.length < 3) continue;
+        queries++;
+        const data = yield gql(SEARCH_Q, { s: clean, l: 50 }, ctx);
+        const items = data && data.animes && Array.isArray(data.animes.items) ? data.animes.items : [];
+        let exact = false;
+        for (const item of items) {
+          if (!item || !item.url) continue;
+          if (!found.has(item.url)) found.set(item.url, item);
+          if (bestTitleScore(item.title, titles) >= 0.95) exact = true;
+        }
+        if (exact) break;
+      }
+      return [...found.values()];
+    });
+  }
+  function pickRoot(items, titles, mediaType) {
+    let best = null;
+    for (const item of items) {
+      const isMovie = isMovieFormat(item.format);
+      if (mediaType === "movie" && !isMovie) continue;
+      if (mediaType === "tv" && isMovie) continue;
+      const sim = titleScore(item.title, titles);
+      if (sim < 0.5) continue;
+      let score = sim * 100;
+      if (seasonMarker(item.title) === null) score += 10;
+      score += Math.min(8, Math.log10((parseInt(item.totalEpisodes, 10) || 1) + 1) * 3);
+      if (!best || score > best.score) best = { score, item };
+    }
+    return best ? best.item : null;
+  }
+  function loadEntries(root, ctx) {
+    return __async(this, null, function* () {
+      const data = yield gql(ENTRY_Q, { u: root.url }, ctx);
+      const anime = data && data.anime;
+      if (!anime) return [root];
+      const seasons = Array.isArray(anime.seasons) && anime.seasons.length ? anime.seasons : [anime];
+      return seasons.filter((s) => s && s.url);
+    });
+  }
+  function rankEntries(entries, mediaType, wantedSeason, wantedEp, meta, titles) {
+    const metaCounts = meta && meta.seasonEpisodeCounts || {};
+    const expected = mediaType === "tv" ? Number(metaCounts[wantedSeason]) || 0 : 1;
+    const pool = entries.filter(
+      (e) => mediaType === "movie" ? isMovieFormat(e.format) : !isMovieFormat(e.format) && !/\b(ova|special)\b/i.test(String(e.format || ""))
+    ).slice().sort((a, b) => (Number(a.saisonNumber) || 0) - (Number(b.saisonNumber) || 0));
+    if (!pool.length) return [];
+    if (mediaType === "movie") {
+      let best = null;
+      for (const e of pool) {
+        const sim = titleScore(e.title, titles);
+        let score = sim * 100;
+        if (meta.year && String(e.year) === String(meta.year)) score += 25;
+        if (!best || score > best.score) best = { score, entry: e };
+      }
+      if (!best || best.score < 45) return [];
+      return [{ entry: best.entry, episode: 1, score: best.score }];
+    }
+    const scored = [];
+    pool.forEach((e, idx) => {
+      const count2 = parseInt(e.totalEpisodes, 10) || 0;
+      const marker = seasonMarker(e.title);
+      let score = titleScore(e.title, titles) * 25;
+      if (idx + 1 === wantedSeason) score += 30;
+      if (marker === wantedSeason) score += 45;
+      else if (marker === "final" && wantedSeason >= 3) score += 45;
+      else if (marker === null && wantedSeason === 1) score += 40;
+      if (marker === null && wantedSeason === 1 && titles && titles[0] && stripMarkers(e.title) === stripMarkers(titles[0])) score += 30;
+      if (expected && count2) {
+        if (count2 === expected) score += 30;
+        else if (Math.abs(count2 - expected) <= 1) score += 15;
+      }
+      if (meta.year && e.year) {
+        const diff = Math.abs(Number(e.year) - Number(meta.year));
+        if (diff <= 1) score += 8;
+      }
+      scored.push({ score, entry: e });
+    });
+    scored.sort((a, b) => b.score - a.score);
+    const candidates = [];
+    const push = (entry2, episode) => {
+      if (!entry2 || !entry2.url) return;
+      if (!episode || episode < 1) return;
+      const key = `${entry2.url}#${episode}`;
+      if (candidates.some((c) => `${c.entry.url}#${c.episode}` === key)) return;
+      candidates.push({ entry: entry2, episode });
+    };
+    const primary = scored.find((s) => s.score >= 30);
+    if (!primary) return [];
+    const entry = primary.entry;
+    const count = parseInt(entry.totalEpisodes, 10) || 0;
+    if (wantedSeason === 1 && count && wantedEp > count) {
+      let rest = wantedEp;
+      for (const e of pool) {
+        const c = parseInt(e.totalEpisodes, 10) || 0;
+        if (!c) continue;
+        if (rest <= c) {
+          push(e, rest);
+          break;
+        }
+        rest -= c;
+      }
+    }
+    push(entry, wantedEp);
+    for (const s of scored) {
+      if (candidates.length >= 4) break;
+      if (s.score >= 30) push(s.entry, wantedEp);
+    }
+    if (wantedSeason > 1) {
+      let absolute = wantedEp;
+      for (let i = 0; i < wantedSeason - 1 && i < pool.length; i++) {
+        absolute += parseInt(pool[i].totalEpisodes, 10) || 0;
+      }
+      push(pool[0], absolute);
+    }
+    return candidates;
+  }
+  function pickServers(anime) {
+    if (!anime || !anime.episode) return null;
+    const servers = Array.isArray(anime.episode.servers) ? anime.episode.servers : [];
+    return servers.filter((s) => s && typeof s.serverUrl === "string" && /^https?:\/\//.test(s.serverUrl));
+  }
+  function fetchEpisode(entryUrl, episodeNumber, ctx) {
+    return __async(this, null, function* () {
+      const data = yield gql(EPISODE_Q, { u: entryUrl, e: episodeNumber }, ctx);
+      return pickServers(data && data.anime);
+    });
+  }
+  function nearestEpisode(entryUrl, wanted, ctx) {
+    return __async(this, null, function* () {
+      const data = yield gql(EPISODES_Q, { u: entryUrl }, ctx);
+      const anime = data && data.anime;
+      const list = (anime && Array.isArray(anime.episodes) ? anime.episodes : []).map((e) => parseInt(e && e.episodeNumber, 10)).filter((n) => Number.isFinite(n));
+      if (!list.length) return null;
+      if (list.includes(wanted)) return wanted;
+      const lower = list.filter((n) => n <= wanted).sort((a, b) => b - a)[0];
+      if (lower) return lower;
+      return list.sort((a, b) => a - b)[0];
+    });
+  }
+  function langOf(server) {
+    const raw = String(server.serverType || "").toLowerCase();
+    if (raw === "vf" || raw === "vff" || raw === "vfq") return "vf";
+    if (raw === "vostfr" || raw === "vostf") return "vostfr";
+    if (raw === "vo") return "vostfr";
+    return "";
+  }
+  function orderServers(servers, prefs) {
+    const valid = servers.filter((s) => {
+      const u = String(s.serverUrl || "").toLowerCase();
+      return langOf(s) && !DEAD_HOSTS.some((d) => u.includes(d));
+    });
+    const prefFirst = prefs.language === "vostfr" ? "vostfr" : "vf";
+    const rank = (s) => langOf(s) === prefFirst ? 0 : 1;
+    return valid.slice().sort((a, b) => rank(a) - rank(b));
+  }
+  function buildStream(resolved, server, episodeNumber) {
+    const lang = langOf(server);
+    const label = lang === "vf" ? "VF" : "VOSTFR";
+    const url = resolved.url;
+    const type = resolved.type || (/\.m3u8(\?|$)/i.test(url) ? "hls" : /\.mp4(\?|$)/i.test(url) ? "mp4" : void 0);
+    return __spreadProps(__spreadValues({
+      url,
+      name: `AnimesUltra \xB7 ${server.serverName || "lecteur"}`,
+      title: `[${label}] Ep ${episodeNumber}`,
+      quality: resolved.quality || "HD",
+      language: lang === "vf" ? "fr" : "ja"
+    }, type ? { type } : {}), {
+      provider: "AnimesUltra",
+      headers: __spreadValues(__spreadValues({}, STREAM_HEADERS), resolved.headers || {})
+    });
+  }
+  function resolveServers(servers, prefs, episodeNumber, startTime, ctx) {
+    return __async(this, null, function* () {
+      const streams = [];
+      const seen = /* @__PURE__ */ new Set();
+      const counts = { vf: 0, vostfr: 0 };
+      const ordered = orderServers(servers, prefs);
+      const languages = new Set(ordered.map(langOf));
+      const perLangCap = languages.size > 1 ? Math.max(2, Math.ceil(TARGET_STREAMS / languages.size)) : MAX_SERVERS_PER_LANG;
+      for (const server of ordered) {
+        if (streams.length >= TARGET_STREAMS) break;
+        if (isAborted(ctx.signal) || isBudgetExhausted(startTime, BUDGET_MS)) break;
+        const lang = langOf(server);
+        if (counts[lang] >= Math.min(perLangCap, MAX_SERVERS_PER_LANG)) continue;
+        try {
+          const resolved = yield withTimeout(
+            resolveStream({
+              url: server.serverUrl,
+              language: lang,
+              headers: __spreadValues({}, STREAM_HEADERS)
+            }),
+            TIMEOUTS.RESOLVE,
+            "animesultra-serveur"
+          );
+          counts[lang]++;
+          if (!resolved || resolved.isDirect !== true || !resolved.url) continue;
+          if (String(resolved.url).includes("[object")) continue;
+          const key = `${resolved.url}|${lang}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          streams.push(buildStream(resolved, server, episodeNumber));
+        } catch (e) {
+          counts[lang]++;
+          console.log(`[AnimesUltra] ${server.serverName || "lecteur"} en \xE9chec: ${e && e.message || e}`);
+        }
+      }
+      return streams;
+    });
+  }
+  function extractStreams(_0, _1, _2, _3) {
+    return __async(this, arguments, function* (tmdbId, mediaType, season, episode, ctx = {}) {
+      const signal = ctx.signal || null;
+      const startTime = Date.now();
+      const id = String(tmdbId == null ? "" : tmdbId).trim();
+      if (!/^\d+$/.test(id)) {
+        console.log(`[AnimesUltra] id non num\xE9rique ignor\xE9: ${tmdbId}`);
+        return [];
+      }
+      const type = mediaType === "movie" ? "movie" : "tv";
+      const wantedSeason = type === "movie" ? 1 : Math.max(1, parseInt(season, 10) || 1);
+      const wantedEp = type === "movie" ? 1 : Math.max(1, parseInt(episode, 10) || 1);
+      let titles = [];
+      try {
+        titles = (yield getTmdbTitles(id, type, { season: wantedSeason })) || [];
+      } catch (e) {
+        titles = [];
+      }
+      if (!titles.length) return [];
+      const meta = titles._metadata || {};
+      const items = yield search(titles, ctx);
+      if (!items.length) {
+        console.log(`[AnimesUltra] ${titles[0]} absent du catalogue`);
+        return [];
+      }
+      const root = pickRoot(items, titles, type);
+      if (!root) {
+        console.log(`[AnimesUltra] aucune fiche correspondant \xE0 ${titles[0]}`);
+        return [];
+      }
+      const entries = yield loadEntries(root, ctx);
+      const candidates = rankEntries(entries, type, wantedSeason, wantedEp, meta, titles);
+      if (!candidates.length) {
+        console.log(`[AnimesUltra] saison ${wantedSeason} introuvable pour ${root.url}`);
+        return [];
+      }
+      let chosen = null;
+      let servers = null;
+      for (const candidate of candidates) {
+        if (isAborted(signal) || isBudgetExhausted(startTime, BUDGET_MS)) break;
+        servers = yield fetchEpisode(candidate.entry.url, candidate.episode, ctx);
+        if (servers && servers.length) {
+          chosen = candidate;
+          break;
+        }
+        const near = yield nearestEpisode(candidate.entry.url, candidate.episode, ctx);
+        if (near && near !== candidate.episode) {
+          servers = yield fetchEpisode(candidate.entry.url, near, ctx);
+          if (servers && servers.length) {
+            chosen = { entry: candidate.entry, episode: near };
+            break;
+          }
+        }
+      }
+      if (!chosen || !servers || !servers.length) {
+        console.log(`[AnimesUltra] aucun lecteur pour ${root.url} S${wantedSeason}E${wantedEp}`);
+        return [];
+      }
+      const prefs = getPrefs();
+      const streams = yield resolveServers(servers, prefs, chosen.episode, startTime, { signal });
+      console.log(
+        `[AnimesUltra] ${type} ${id}${type === "tv" ? ` S${wantedSeason}E${wantedEp}` : ""} \u2192 ${chosen.entry.url} ep ${chosen.episode} \xB7 ${streams.length} flux`
+      );
+      return streams;
+    });
+  }
+  var SEARCH_Q, ENTRY_Q, EPISODES_Q, EPISODE_Q, SEASON_MARKERS, DEAD_HOSTS;
+  var init_extractor = __esm({
+    "src/animesultra/extractor.js"() {
+      init_resolvers();
+      init_metadata();
+      init_http();
+      init_config();
+      SEARCH_Q = `query($s:String,$l:Int){
   animes(search:$s, limit:$l){
     items { id anilistId url title year totalEpisodes saisonNumber format
             languageCounts { language episodes } }
     total
   }
-}`,or=`query($u:String){
+}`;
+      ENTRY_Q = `query($u:String){
   anime(url:$u){
     id url title year format totalEpisodes saisonNumber
     languageCounts { language episodes }
     seasons { id url title year format totalEpisodes saisonNumber }
   }
-}`,ar=`query($u:String){
+}`;
+      EPISODES_Q = `query($u:String){
   anime(url:$u){ episodes(limit:100){ episodeNumber } }
-}`,cr=`query($u:String,$e:Int!){
+}`;
+      EPISODE_Q = `query($u:String,$e:Int!){
   anime(url:$u){
     id url title totalEpisodes
     languageCounts { language episodes }
@@ -26,7 +3439,58 @@ var __provider=(()=>{var At=Object.defineProperty,Tt=Object.defineProperties;var
       servers { serverId serverType serverName serverNumber serverUrl quality streamType isDirect }
     }
   }
-}`;ht=[/\bsaison\s*(\d+)/i,/\bseason\s*(\d+)/i,/\b(\d+)(?:st|nd|rd|th)\s*season\b/i,/\bpartie\s*(\d+)/i,/\bpart\s*(\d+)/i,/\bcour\s*(\d+)/i];wr=["sendvid.com"]});var Ar=Ct((Gr,bt)=>{St();X();fe();bt.exports={getStreams:tt("AnimesUltra",vt,{timeout:J.PROVIDER,quality:{includeCodec:!0,includeFps:!0}}),onSettings:rt([{type:"header",label:"AnimesUltra"},{type:"info",label:"Aucun r\xE9glage requis : le provider lit le catalogue et les lecteurs via l'API GraphQL du site (ww.animesultra.space), puis r\xE9sout les flux HLS/MP4 directement (Ansembed, Uqload, myTV, mail.ru\u2026)."},{type:"select",key:"language",label:"Langue",description:"Ordre de priorit\xE9 des sources quand le site sert les deux versions.",defaultValue:"all",options:[{label:"VF puis VOSTFR",value:"all"},{label:"VF uniquement en premier",value:"vf"},{label:"VOSTFR uniquement en premier",value:"vostfr"}]},{type:"info",label:"La langue est une pr\xE9f\xE9rence : les deux versions restent propos\xE9es quand elles existent sur la fiche."}])}});return Ar();})();
+}`;
+      SEASON_MARKERS = [
+        /\bsaison\s*(\d+)/i,
+        /\bseason\s*(\d+)/i,
+        /\b(\d+)(?:st|nd|rd|th)\s*season\b/i,
+        /\bpartie\s*(\d+)/i,
+        /\bpart\s*(\d+)/i,
+        /\bcour\s*(\d+)/i
+      ];
+      DEAD_HOSTS = ["sendvid.com"];
+    }
+  });
+
+  // src/animesultra/index.js
+  var require_index = __commonJS({
+    "src/animesultra/index.js"(exports, module) {
+      init_extractor();
+      init_resolvers();
+      init_config();
+      module.exports = {
+        getStreams: createProvider("AnimesUltra", extractStreams, {
+          timeout: TIMEOUTS.PROVIDER,
+          quality: { includeCodec: true, includeFps: true }
+        }),
+        onSettings: createSettingsLayout([
+          { type: "header", label: "AnimesUltra" },
+          {
+            type: "info",
+            label: "Aucun r\xE9glage requis : le provider lit le catalogue et les lecteurs via l'API GraphQL du site (ww.animesultra.space), puis r\xE9sout les flux HLS/MP4 directement (Ansembed, Uqload, myTV, mail.ru\u2026)."
+          },
+          {
+            type: "select",
+            key: "language",
+            label: "Langue",
+            description: "Ordre de priorit\xE9 des sources quand le site sert les deux versions.",
+            defaultValue: "all",
+            options: [
+              { label: "VF puis VOSTFR", value: "all" },
+              { label: "VF uniquement en premier", value: "vf" },
+              { label: "VOSTFR uniquement en premier", value: "vostfr" }
+            ]
+          },
+          {
+            type: "info",
+            label: "La langue est une pr\xE9f\xE9rence : les deux versions restent propos\xE9es quand elles existent sur la fiche."
+          }
+        ])
+      };
+    }
+  });
+  return require_index();
+})();
 
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = __provider;
