@@ -1,6 +1,6 @@
 /**
  * fluneo - Built from src/fluneo/
- * Generated: 2026-12-14T21:33:39.340019316Z
+ * Generated: 2026-12-14T21:38:41.007320991Z
  */
 var __provider = (() => {
   var __create = Object.create;
@@ -2321,7 +2321,7 @@ var __provider = (() => {
       MAX_SAFE_FETCH_BODY_BYTES = 1024 * 1024;
       RUNTIME_TRUNCATION_SUFFIX = "\n...[truncated]";
       SILENT_TRUNCATION_MIN_CHARS = 700 * 1024;
-      BUILD_HASH = true ? "e1d4e327" : "dev";
+      BUILD_HASH = true ? "d9828446" : "dev";
       HAS_NATIVE_CRYPTO = typeof crypto !== "undefined" && typeof crypto.subtle !== "undefined" && typeof TextEncoder !== "undefined" && typeof TextDecoder !== "undefined";
       _nodeCrypto = null;
       try {
