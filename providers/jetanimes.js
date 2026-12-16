@@ -1,6 +1,6 @@
 /**
  * jetanimes - Built from src/jetanimes/
- * Generated: 2026-12-14T21:38:41.206321171Z
+ * Generated: 2026-12-16T23:03:12.012191981Z
  */
 var __provider = (() => {
   var __create = Object.create;
@@ -49,10 +49,6 @@ var __provider = (() => {
   };
   var __commonJS = (cb, mod) => function __require2() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-  };
-  var __export = (target, all) => {
-    for (var name in all)
-      __defProp(target, name, { get: all[name], enumerable: true });
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
@@ -12031,80 +12027,6 @@ var __provider = (() => {
   });
 
   // src/utils/resolvers.js
-  var resolvers_exports = {};
-  __export(resolvers_exports, {
-    BASE_HEADERS: () => BASE_HEADERS,
-    BUILD_ID: () => BUILD_ID,
-    DEFAULT_FETCH_TIMEOUT: () => DEFAULT_FETCH_TIMEOUT,
-    HAS_NATIVE_TIMERS: () => HAS_NATIVE_TIMERS,
-    MAX_STREAMS_PER_PROVIDER: () => MAX_STREAMS_PER_PROVIDER,
-    PROVIDER_BUDGET_MS: () => PROVIDER_BUDGET_MS,
-    RUNTIME_TRUNCATION_SUFFIX: () => RUNTIME_TRUNCATION_SUFFIX,
-    TV_BUDGET_MS: () => TV_BUDGET_MS,
-    USER_AGENT: () => USER_AGENT,
-    aesCbcDecrypt: () => aesCbcDecrypt,
-    aesCtrDecryptViaEcb: () => aesCtrDecryptViaEcb,
-    aesEcbDecrypt: () => aesEcbDecrypt,
-    canonicalizeHeaders: () => canonicalizeHeaders,
-    createAbortController: () => createAbortController,
-    createProvider: () => createProvider,
-    createProviderRateLimiter: () => createProviderRateLimiter,
-    createRateLimiter: () => createRateLimiter,
-    createSettingsLayout: () => createSettingsLayout,
-    dedupeStreams: () => dedupeStreams,
-    expandStreamQualities: () => expandStreamQualities,
-    fetchBatch: () => fetchBatch,
-    fetchVideoSize: () => fetchVideoSize,
-    fetchWithRetry: () => fetchWithRetry,
-    formatSizeBytes: () => formatSizeBytes,
-    getScraperSettings: () => getScraperSettings,
-    hmacSha256Hex: () => hmacSha256Hex,
-    isAborted: () => isAborted,
-    isBudgetExhausted: () => isBudgetExhausted,
-    isTruncatedBody: () => isTruncatedBody,
-    isTvMediaType: () => isTvMediaType,
-    md5Hex: () => md5Hex,
-    nativeCryptoAvailable: () => nativeCryptoAvailable,
-    normalizeLanguageCode: () => normalizeLanguageCode,
-    normalizeStreamFields: () => normalizeStreamFields,
-    resolveDood: () => resolveDood,
-    resolveDownParadise: () => resolveDownParadise,
-    resolveFsvidVidzy: () => resolveFsvidVidzy,
-    resolveHGCloud: () => resolveHGCloud,
-    resolveLecteurVideo: () => resolveLecteurVideo,
-    resolveLuluvid: () => resolveLuluvid,
-    resolveMailRu: () => resolveMailRu,
-    resolveMoon: () => resolveMoon,
-    resolveMyTV: () => resolveMyTV,
-    resolveOkRu: () => resolveOkRu,
-    resolvePackedPlayer: () => resolvePackedPlayer,
-    resolveSendvid: () => resolveSendvid,
-    resolveSibnet: () => resolveSibnet,
-    resolveStream: () => resolveStream,
-    resolveStreamtape: () => resolveStreamtape,
-    resolveUp4fun: () => resolveUp4fun,
-    resolveUqload: () => resolveUqload,
-    resolveVidmoly: () => resolveVidmoly,
-    resolveVidoza: () => resolveVidoza,
-    resolveVk: () => resolveVk,
-    resolveVoe: () => resolveVoe,
-    resolveXtremeStream: () => resolveXtremeStream,
-    resolveYounetu: () => resolveYounetu,
-    safeConfig: () => safeConfig,
-    safeFetch: () => safeFetch,
-    safeJson: () => safeJson,
-    sanitizeRequestUrl: () => sanitizeRequestUrl,
-    sanitizeSearchQuery: () => sanitizeSearchQuery,
-    setFetchCacheTtl: () => setFetchCacheTtl,
-    setupAbortSignal: () => setupAbortSignal,
-    sha1Hex: () => sha1Hex,
-    sha256Hex: () => sha256Hex,
-    sleep: () => sleep,
-    sortStreamsByLanguage: () => sortStreamsByLanguage,
-    unpack: () => unpack,
-    verifyPlayableUrl: () => verifyPlayableUrl,
-    withTimeout: () => withTimeout
-  });
   function isTruncatedBody(text) {
     return typeof text === "string" && text.endsWith(RUNTIME_TRUNCATION_SUFFIX);
   }
@@ -12125,134 +12047,6 @@ var __provider = (() => {
     if (!responseLooksHtml(response, bodyText)) return false;
     if (!/<html[\s>]/i.test(bodyText)) return false;
     return !/<\/html\s*>/i.test(bodyText);
-  }
-  function isTvMediaType(mediaType) {
-    return String(mediaType || "").toLowerCase() !== "movie";
-  }
-  function sha256Hex(data) {
-    return __async(this, null, function* () {
-      if (HAS_NATIVE_CRYPTO) {
-        const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
-        const hashBuffer = yield crypto.subtle.digest("SHA-256", bytes);
-        return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      }
-      if (HAS_NODE_CRYPTO) {
-        const input = typeof data === "string" ? data : Buffer.from(data);
-        return _nodeCrypto.createHash("sha256").update(input).digest("hex");
-      }
-      return CryptoJS.SHA256(typeof data === "string" ? data : CryptoJS.lib.WordArray.create(data)).toString();
-    });
-  }
-  function sha1Hex(data) {
-    return __async(this, null, function* () {
-      if (HAS_NATIVE_CRYPTO) {
-        const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
-        const hashBuffer = yield crypto.subtle.digest("SHA-1", bytes);
-        return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      }
-      if (HAS_NODE_CRYPTO) {
-        const input = typeof data === "string" ? data : Buffer.from(data);
-        return _nodeCrypto.createHash("sha1").update(input).digest("hex");
-      }
-      return CryptoJS.SHA1(typeof data === "string" ? data : CryptoJS.lib.WordArray.create(data)).toString();
-    });
-  }
-  function md5Hex(data) {
-    if (HAS_NODE_CRYPTO) {
-      const input = typeof data === "string" ? data : Buffer.from(data);
-      return _nodeCrypto.createHash("md5").update(input).digest("hex");
-    }
-    return CryptoJS.MD5(typeof data === "string" ? data : CryptoJS.lib.WordArray.create(data)).toString();
-  }
-  function hmacSha256Hex(message, secret) {
-    return __async(this, null, function* () {
-      if (HAS_NATIVE_CRYPTO) {
-        const keyData = typeof secret === "string" ? new TextEncoder().encode(secret) : secret;
-        const msgData = typeof message === "string" ? new TextEncoder().encode(message) : message;
-        const key = yield crypto.subtle.importKey("raw", keyData, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-        const sig = yield crypto.subtle.sign("HMAC", key, msgData);
-        return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      }
-      if (HAS_NODE_CRYPTO) {
-        return _nodeCrypto.createHmac("sha256", secret).update(message).digest("hex");
-      }
-      return CryptoJS.HmacSHA256(message, secret).toString();
-    });
-  }
-  function aesCbcDecrypt(_0, _1, _2) {
-    return __async(this, arguments, function* (ciphertext, key, iv, opts = {}) {
-      opts = opts || {};
-      if (HAS_NATIVE_CRYPTO) {
-        let ctBytes;
-        if (opts.base64Input) {
-          const b64 = typeof ciphertext === "string" ? ciphertext : new TextDecoder().decode(ciphertext);
-          ctBytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-        } else {
-          ctBytes = typeof ciphertext === "string" ? new TextEncoder().encode(ciphertext) : ciphertext;
-        }
-        const keyBytes = typeof key === "string" ? new TextEncoder().encode(key) : key;
-        const ivBytes = typeof iv === "string" ? new TextEncoder().encode(iv) : iv;
-        const cryptoKey = yield crypto.subtle.importKey("raw", keyBytes, "AES-CBC", false, ["decrypt"]);
-        const decrypted2 = yield crypto.subtle.decrypt({ name: "AES-CBC", iv: ivBytes }, cryptoKey, ctBytes);
-        return new Uint8Array(decrypted2);
-      }
-      const k = CryptoJS.enc.Utf8.parse(typeof key === "string" ? key : new TextDecoder().decode(key));
-      const ivParsed = CryptoJS.enc.Utf8.parse(typeof iv === "string" ? iv : new TextDecoder().decode(iv));
-      let ct;
-      if (opts.base64Input) {
-        ct = CryptoJS.enc.Base64.parse(typeof ciphertext === "string" ? ciphertext : new TextDecoder().decode(ciphertext));
-      } else {
-        ct = CryptoJS.enc.Utf8.parse(typeof ciphertext === "string" ? ciphertext : new TextDecoder().decode(ciphertext));
-      }
-      const decrypted = CryptoJS.AES.decrypt({ ciphertext: ct }, k, { iv: ivParsed, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
-      return Uint8Array.from(decrypted.toString(CryptoJS.enc.Latin1).split("").map((c) => c.charCodeAt(0)));
-    });
-  }
-  function aesEcbDecrypt(_0, _1) {
-    return __async(this, arguments, function* (ciphertext, key, opts = {}) {
-      opts = opts || {};
-      if (HAS_NODE_CRYPTO) {
-        try {
-          let ctBuf;
-          if (opts.base64Input) {
-            const b64 = typeof ciphertext === "string" ? ciphertext : new TextDecoder().decode(ciphertext);
-            ctBuf = Buffer.from(b64, "base64");
-          } else {
-            ctBuf = typeof ciphertext === "string" ? Buffer.from(ciphertext) : Buffer.from(ciphertext);
-          }
-          const keyBuf = typeof key === "string" ? Buffer.from(key) : Buffer.from(key);
-          const decipher = _nodeCrypto.createDecipheriv("aes-128-ecb", keyBuf, null);
-          const decrypted2 = Buffer.concat([decipher.update(ctBuf), decipher.final()]);
-          return new Uint8Array(decrypted2);
-        } catch (_) {
-        }
-      }
-      if (HAS_NATIVE_CRYPTO) {
-        try {
-          let ctBytes;
-          if (opts.base64Input) {
-            const b64 = typeof ciphertext === "string" ? ciphertext : new TextDecoder().decode(ciphertext);
-            ctBytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-          } else {
-            ctBytes = typeof ciphertext === "string" ? new TextEncoder().encode(ciphertext) : ciphertext;
-          }
-          const keyBytes = typeof key === "string" ? new TextEncoder().encode(key) : key;
-          const cryptoKey = yield crypto.subtle.importKey("raw", keyBytes, "AES-ECB", false, ["decrypt"]);
-          const decrypted2 = yield crypto.subtle.decrypt({ name: "AES-ECB" }, cryptoKey, ctBytes);
-          return new Uint8Array(decrypted2);
-        } catch (_) {
-        }
-      }
-      const k = CryptoJS.enc.Utf8.parse(typeof key === "string" ? key : new TextDecoder().decode(key));
-      let ct;
-      if (opts.base64Input) {
-        ct = CryptoJS.enc.Base64.parse(typeof ciphertext === "string" ? ciphertext : new TextDecoder().decode(ciphertext));
-      } else {
-        ct = CryptoJS.enc.Utf8.parse(typeof ciphertext === "string" ? ciphertext : new TextDecoder().decode(ciphertext));
-      }
-      const decrypted = CryptoJS.AES.decrypt({ ciphertext: ct }, k, { mode: CryptoJS.mode.ECB, padding: CryptoJS.pad.Pkcs7 });
-      return Uint8Array.from(decrypted.toString(CryptoJS.enc.Latin1).split("").map((c) => c.charCodeAt(0)));
-    });
   }
   function toBytes(value) {
     if (value instanceof Uint8Array) return value;
@@ -12339,87 +12133,6 @@ var __provider = (() => {
   function createProviderRateLimiter(baseDelay = 200, jitterPercent = 0.4) {
     return createRateLimiter(baseDelay, jitterPercent);
   }
-  function fetchWithRetry(_0) {
-    return __async(this, arguments, function* (fetchFn, opts = {}) {
-      var _a, _b;
-      const retries = (_a = opts.retries) != null ? _a : 2;
-      const delays = (_b = opts.delays) != null ? _b : RETRY_DELAYS;
-      let lastError;
-      for (let i = 0; i <= retries; i++) {
-        try {
-          return yield fetchFn();
-        } catch (err) {
-          lastError = err;
-          if (err.message && /HTTP error 4/.test(err.message) && !/HTTP error 429/.test(err.message)) throw err;
-          if (i === retries) throw err;
-          if (err.message && /HTTP error 429/.test(err.message)) yield sleep(4e3 + i * 2e3);
-          else if (delays[i]) yield sleep(delays[i]);
-        }
-      }
-      throw lastError;
-    });
-  }
-  function fetchBatch(_0, _1) {
-    return __async(this, arguments, function* (requests, fetchFn, opts = {}) {
-      var _a, _b, _c;
-      const concurrency = (_a = opts.concurrency) != null ? _a : 5;
-      const stopOnFirst = (_b = opts.stopOnFirst) != null ? _b : false;
-      const staggerMs = (_c = opts.staggerMs) != null ? _c : 0;
-      const results = new Array(requests.length).fill(null);
-      let completedCount = 0;
-      let firstSuccess = null;
-      let idx = 0;
-      let lastStart = 0;
-      function runNext() {
-        return __async(this, null, function* () {
-          while (idx < requests.length) {
-            if (stopOnFirst && firstSuccess) break;
-            while (staggerMs > 0) {
-              const wait = lastStart + staggerMs - Date.now();
-              if (wait <= 0) break;
-              yield sleep(wait);
-            }
-            const i = idx++;
-            lastStart = Date.now();
-            const { url, opts: reqOpts } = requests[i];
-            try {
-              const result = yield fetchFn(url, reqOpts);
-              results[i] = { url, result, error: null };
-              completedCount++;
-              if (stopOnFirst && result && !firstSuccess) {
-                firstSuccess = result;
-              }
-            } catch (err) {
-              results[i] = { url, result: null, error: err };
-              completedCount++;
-            }
-          }
-        });
-      }
-      const workers = [];
-      for (let w = 0; w < Math.min(concurrency, requests.length); w++) {
-        workers.push(runNext());
-      }
-      yield Promise.allSettled(workers);
-      return results;
-    });
-  }
-  function sortStreamsByLanguage(streams) {
-    if (!Array.isArray(streams)) return [];
-    return [...streams].sort((a, b) => {
-      const getPref = (s) => {
-        const text = ((s.name || "") + " " + (s.title || "") + " " + (s.language || "")).toUpperCase();
-        if (text.includes("VF") || text.includes("FRENCH") || text.includes("VFF") || text.includes("VFQ")) return 0;
-        if (text.includes("VOSTFR") || text.includes("VOST") || text.includes("MULTI")) return 1;
-        if (text.includes("VO")) return 2;
-        return 3;
-      };
-      return getPref(a) - getPref(b);
-    });
-  }
-  function safeJson(data) {
-    return data != null ? data : [];
-  }
   function dedupeStreams(streams) {
     const rawList = Array.isArray(streams) ? streams : [];
     const seenUrls = /* @__PURE__ */ new Set();
@@ -12436,21 +12149,6 @@ var __provider = (() => {
       out.push(s);
     }
     return out;
-  }
-  function normalizeStreamFields(streams) {
-    const list = Array.isArray(streams) ? streams : [];
-    return list.map((s) => {
-      if (!s || typeof s.url !== "string" || !s.url) return s;
-      const rawLang = inferLanguage(s) || s.language || null;
-      const lang = normalizeLanguageCode(rawLang);
-      const baseTitle = s.title || s.name || null;
-      const displayName = s.name || baseTitle;
-      return __spreadProps(__spreadValues(__spreadValues(__spreadValues({}, s), displayName ? { name: displayName } : {}), baseTitle ? { title: baseTitle } : {}), {
-        quality: buildEnrichedQuality(s),
-        type: s.type || inferType(s.url),
-        language: lang
-      });
-    });
   }
   function createProvider(name, extractFn, opts = {}) {
     const PROVIDER_TIMEOUT = safeConfig(`NUVIO_TIMEOUT_${name.toUpperCase().replace(/[^a-z0-9]/g, "_")}`, opts.timeout || PROVIDER_BUDGET_MS);
@@ -12592,9 +12290,6 @@ var __provider = (() => {
       }
     });
   }
-  function sanitizeSearchQuery(query) {
-    return (query || "").replace(/[–—]/g, " ").replace(/[''`]/g, "'").replace(/[()\[\]{}:;,!?]/g, " ").replace(/\s+/g, " ").trim();
-  }
   function isBudgetExhausted(startTime, budgetMs) {
     const elapsed = Date.now() - (startTime || 0);
     return elapsed > (budgetMs || TV_BUDGET_MS);
@@ -12698,9 +12393,6 @@ var __provider = (() => {
   }
   function setCachedManifest(key, data) {
     manifestCache.set(key, { data, ts: Date.now() });
-  }
-  function setFetchCacheTtl(ms) {
-    FETCH_CACHE_TTL = ms > 0 ? ms : 3e4;
   }
   function getCachedFetch(key) {
     const entry = fetchCache.get(key);
@@ -14468,7 +14160,7 @@ var __provider = (() => {
       return __spreadProps(__spreadValues({}, stream), { isDirect: false });
     });
   }
-  var PROVIDER_BUDGET_MS, MAX_STREAMS_PER_PROVIDER, MAX_SAFE_FETCH_BODY_BYTES, RUNTIME_TRUNCATION_SUFFIX, SILENT_TRUNCATION_MIN_CHARS, BUILD_HASH, BUILD_ID, HAS_NATIVE_CRYPTO, _nodeCrypto, HAS_NODE_CRYPTO, nativeCryptoAvailable, RETRY_DELAYS, HAS_NATIVE_TIMERS, TV_BUSY_WAIT_MAX_MS, HEADERS, USER_AGENT, BASE_HEADERS, CANONICAL_HEADER_NAMES, _atob, CODEC_PREFERENCE, TV_BUDGET_MS, STRICT_QUALITY_TIERS, DEFAULT_QUALITY_TIER, CODEC_PRIORITY, manifestCache, MANIFEST_CACHE_TTL, FETCH_CACHE_TTL, fetchCache, LANGUAGE_CODE_MAP, MAX_MANIFEST_EXPANSIONS, MAX_SIZE_PROBES, TV_MAX_MANIFEST_EXPANSIONS, TV_MAX_SIZE_PROBES, DEFAULT_FETCH_TIMEOUT, KNOWN_HOST_NAMES, NEVER_CORRECT_DOMAINS, peeledUrls, AD_IFRAME_PATTERNS, VIDEO_IFRAME_SCORE, BASE_URL_FORBIDDEN_PATTERN;
+  var PROVIDER_BUDGET_MS, MAX_STREAMS_PER_PROVIDER, MAX_SAFE_FETCH_BODY_BYTES, RUNTIME_TRUNCATION_SUFFIX, SILENT_TRUNCATION_MIN_CHARS, BUILD_HASH, HAS_NATIVE_CRYPTO, _nodeCrypto, HAS_NODE_CRYPTO, HAS_NATIVE_TIMERS, TV_BUSY_WAIT_MAX_MS, HEADERS, USER_AGENT, BASE_HEADERS, CANONICAL_HEADER_NAMES, _atob, CODEC_PREFERENCE, TV_BUDGET_MS, STRICT_QUALITY_TIERS, DEFAULT_QUALITY_TIER, CODEC_PRIORITY, manifestCache, MANIFEST_CACHE_TTL, FETCH_CACHE_TTL, fetchCache, LANGUAGE_CODE_MAP, MAX_MANIFEST_EXPANSIONS, MAX_SIZE_PROBES, TV_MAX_MANIFEST_EXPANSIONS, TV_MAX_SIZE_PROBES, DEFAULT_FETCH_TIMEOUT, KNOWN_HOST_NAMES, NEVER_CORRECT_DOMAINS, peeledUrls, AD_IFRAME_PATTERNS, VIDEO_IFRAME_SCORE, BASE_URL_FORBIDDEN_PATTERN;
   var init_resolvers = __esm({
     "src/utils/resolvers.js"() {
       init_turnstile();
@@ -14477,8 +14169,7 @@ var __provider = (() => {
       MAX_SAFE_FETCH_BODY_BYTES = 1024 * 1024;
       RUNTIME_TRUNCATION_SUFFIX = "\n...[truncated]";
       SILENT_TRUNCATION_MIN_CHARS = 700 * 1024;
-      BUILD_HASH = true ? "d9828446" : "dev";
-      BUILD_ID = BUILD_HASH;
+      BUILD_HASH = true ? "39f1cb46" : "dev";
       HAS_NATIVE_CRYPTO = typeof crypto !== "undefined" && typeof crypto.subtle !== "undefined" && typeof TextEncoder !== "undefined" && typeof TextDecoder !== "undefined";
       _nodeCrypto = null;
       try {
@@ -14486,8 +14177,6 @@ var __provider = (() => {
       } catch (_) {
       }
       HAS_NODE_CRYPTO = !!_nodeCrypto;
-      nativeCryptoAvailable = HAS_NATIVE_CRYPTO;
-      RETRY_DELAYS = [1e3, 3e3, 5e3];
       HAS_NATIVE_TIMERS = typeof setTimeout === "function";
       TV_BUSY_WAIT_MAX_MS = 1500;
       HEADERS = {
@@ -14681,7 +14370,7 @@ var __provider = (() => {
       }));
       if (!res || !res.ok) return null;
       const text = yield res.text().catch(() => "");
-      return { text, finalUrl: res.url || url, status: res.status };
+      return { text, finalUrl: res.url || url, status: res.status, headers: res.headers };
     });
   }
   function fetchJson(_0) {
@@ -14692,6 +14381,26 @@ var __provider = (() => {
       } catch (e) {
         return null;
       }
+    });
+  }
+  function fetchJsonMeta(_0) {
+    return __async(this, arguments, function* (url, options = {}) {
+      const r = yield fetchMeta(url, options).catch(() => null);
+      if (!r || !r.text) return { data: null, totalPages: 0, total: 0 };
+      let data = null;
+      try {
+        data = JSON.parse(r.text);
+      } catch (e) {
+        return { data: null, totalPages: 0, total: 0 };
+      }
+      let totalPages = 0;
+      let total = 0;
+      try {
+        totalPages = parseInt(r.headers && r.headers.get ? r.headers.get("x-wp-totalpages") : "0", 10) || 0;
+        total = parseInt(r.headers && r.headers.get ? r.headers.get("x-wp-total") : "0", 10) || 0;
+      } catch (e) {
+      }
+      return { data, totalPages, total };
     });
   }
   function postForm(_0, _1) {
@@ -14721,12 +14430,59 @@ var __provider = (() => {
       }
     });
   }
+  function postJson2(_0, _1) {
+    return __async(this, arguments, function* (url, body, options = {}) {
+      const signal = options.signal || _currentSignal;
+      if (isAborted(signal)) throw new Error("AbortError: Request aborted");
+      const _a = options, { headers: customHeaders, timeout } = _a, rest = __objRest(_a, ["headers", "timeout"]);
+      const res = yield safeFetch(url, __spreadProps(__spreadValues({}, rest), {
+        method: "POST",
+        timeout: timeout || 12e3,
+        headers: __spreadValues({
+          Accept: "*/*",
+          "Content-Type": "application/json"
+        }, customHeaders || {}),
+        body: JSON.stringify(body || {}),
+        signal
+      })).catch(() => null);
+      if (!res) return null;
+      const text = yield res.text().catch(() => "");
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (e) {
+        data = null;
+      }
+      return { ok: !!res.ok, status: res.status, data, text };
+    });
+  }
+  function getJson2(_0) {
+    return __async(this, arguments, function* (url, options = {}) {
+      const signal = options.signal || _currentSignal;
+      if (isAborted(signal)) throw new Error("AbortError: Request aborted");
+      const _a = options, { headers: customHeaders, timeout } = _a, rest = __objRest(_a, ["headers", "timeout"]);
+      const res = yield safeFetch(url, __spreadProps(__spreadValues({}, rest), {
+        timeout: timeout || 12e3,
+        headers: __spreadValues({ Accept: "*/*" }, customHeaders || {}),
+        signal
+      })).catch(() => null);
+      if (!res) return null;
+      const text = yield res.text().catch(() => "");
+      let data = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch (e) {
+        data = null;
+      }
+      return { ok: !!res.ok, status: res.status, data, text };
+    });
+  }
   var _currentSignal, rateLimit, DOMAIN, HEADERS2;
   var init_http = __esm({
     "src/jetanimes/http.js"() {
       init_resolvers();
       _currentSignal = null;
-      rateLimit = createProviderRateLimiter(350, 0.3);
+      rateLimit = createProviderRateLimiter(120, 0.3);
       DOMAIN = "on.jetanimes.com";
       HEADERS2 = {
         "User-Agent": USER_AGENT,
@@ -14761,7 +14517,7 @@ var __provider = (() => {
   }
   function unpackPlayerScript(html) {
     if (!html || html.indexOf("eval(function(") === -1) return null;
-    const m = /eval\(function\(p,a,c,k,e,[dr]?\)\{[\s\S]{0,1200}?\}\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'((?:[^'\\]|\\.)*)'\.split\('\|'\)/.exec(html);
+    const m = /eval\(function\(p,a,c,k,e,[a-z,]*\)\{[\s\S]{0,2500}?\}\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'((?:[^'\\]|\\.)*)'\.split\('\|'\)/.exec(html);
     if (!m) return null;
     const p = jsUnescape(m[1]);
     const radix = parseInt(m[2], 10);
@@ -14804,6 +14560,12 @@ var __provider = (() => {
     list.sort((a, b) => score(b) - score(a));
     return list[0] || null;
   }
+  function isVfTitle(title) {
+    const t = String(title || "");
+    if (!t) return false;
+    if (/VOSTFR/i.test(t) && !/\((?:VF|VFF|VFQ)\)|\bVF\b(?!\s*et\b)/i.test(t)) return false;
+    return /\((?:VF|VFF|VFQ)\)|\bVF\b/i.test(t) && !/VF\s*et\s*VOSTFR/i.test(t);
+  }
   function selectKeyParts(playback) {
     const parts = Array.isArray(playback.key_parts) ? playback.key_parts : [];
     const n = parseInt(playback.version, 10);
@@ -14829,7 +14591,7 @@ var __provider = (() => {
     return concatBytes(selected.map(b64urlToBytes));
   }
   function gcmCtrBlock(ivBytes) {
-    if (ivBytes.length !== 12) throw new Error(`Byse: IV ${ivBytes.length}B (12 attendu)`);
+    if (ivBytes.length !== 12) throw new Error(`Byse: IV ${ivBytes.length}B (12 expected)`);
     const block = new Uint8Array(16);
     block.set(ivBytes, 0);
     block[12] = 0;
@@ -14850,114 +14612,320 @@ var __provider = (() => {
     }
     return out;
   }
-  function resolveByseApi(pageUrl, code, fetchMetaFn, signal) {
+  function sourceFromPlayback(playback, title) {
+    if (!playback || !playback.iv || !playback.payload) return null;
+    if (String(playback.algorithm || "AES-GCM").toUpperCase().indexOf("GCM") === -1) return null;
+    let plainBytes;
+    try {
+      const keyBytes = buildKeyBytes(playback);
+      const ivBytes = b64urlToBytes(playback.iv);
+      const payloadBytes = b64urlToBytes(playback.payload);
+      if (payloadBytes.length <= 16) return null;
+      const ctBytes = payloadBytes.subarray(0, payloadBytes.length - 16);
+      plainBytes = decryptPayload(keyBytes, ivBytes, ctBytes);
+    } catch (e) {
+      return null;
+    }
+    let plain;
+    try {
+      plain = bytesToUtf8(plainBytes);
+    } catch (e) {
+      return null;
+    }
+    let sources;
+    try {
+      sources = JSON.parse(plain).sources;
+    } catch (e) {
+      return null;
+    }
+    if (!Array.isArray(sources) || !sources.length) return null;
+    const valid = sources.filter((s) => s && typeof s.url === "string" && /^https?:\/\//i.test(s.url));
+    if (!valid.length) return null;
+    const score = (s) => {
+      const lbl = String(s.label || s.quality || "").toLowerCase();
+      const mime = String(s.mime_type || "").toLowerCase();
+      const mm = /(\d{3,4})/.exec(lbl);
+      let sc = mm ? parseInt(mm[1], 10) : 0;
+      if (mime.includes("mpegurl") || lbl.includes("hls") || /\.m3u8/i.test(s.url)) sc += 1e3;
+      return sc;
+    };
+    valid.sort((a, b) => score(b) - score(a));
+    const best = valid[0];
+    return {
+      url: best.url,
+      label: String(best.label || best.quality || ""),
+      quality: String(best.label || best.quality || "HD"),
+      title: String(title || "")
+    };
+  }
+  function resolveByseLegacyApi(pageUrl, code, getJsonFn, signal) {
     return __async(this, null, function* () {
-      const apiOrigin = new URL(pageUrl).origin;
-      const apiUrl = `${apiOrigin}/api/videos/${code}`;
-      const meta = yield fetchMetaFn(apiUrl, {
+      const origin = new URL(pageUrl).origin;
+      const r = yield getJsonFn(`${origin}/api/videos/${code}`, {
         signal,
-        timeout: 12e3,
+        timeout: 1e4,
         headers: { Referer: pageUrl, Accept: "application/json" }
       }).catch(() => null);
-      if (!meta || !meta.text) return null;
-      let data;
-      try {
-        data = JSON.parse(meta.text);
-      } catch (e) {
-        return null;
-      }
+      const data = r && r.data;
       const pb = data && data.playback;
-      if (!pb || !pb.iv || !pb.payload) return null;
-      if (String(pb.algorithm || "").toUpperCase().indexOf("GCM") === -1) return null;
-      let plainBytes;
-      try {
-        const keyBytes = buildKeyBytes(pb);
-        const ivBytes = b64urlToBytes(pb.iv);
-        const payloadBytes = b64urlToBytes(pb.payload);
-        if (payloadBytes.length <= 16) return null;
-        const ctBytes = payloadBytes.subarray(0, payloadBytes.length - 16);
-        plainBytes = decryptPayload(keyBytes, ivBytes, ctBytes);
-      } catch (e) {
-        if (signal && signal.aborted) throw e;
-        return null;
-      }
-      let plain;
-      try {
-        plain = bytesToUtf8(plainBytes);
-      } catch (e) {
-        return null;
-      }
-      let sources;
-      try {
-        sources = JSON.parse(plain).sources;
-      } catch (e) {
-        return null;
-      }
-      if (!Array.isArray(sources) || !sources.length) return null;
-      const valid = sources.filter((s) => s && typeof s.url === "string" && s.url.startsWith("http"));
-      if (!valid.length) return null;
-      const score = (s) => {
-        const lbl = String(s.label || s.quality || "").toLowerCase();
-        const mm = /(\d{3,4})/.exec(lbl);
-        let sc = mm ? parseInt(mm[1], 10) : 0;
-        if (String(s.mime_type || "").includes("mpegurl") || lbl.includes("hls")) sc += 1e3;
-        return sc;
-      };
-      valid.sort((a, b) => score(b) - score(a));
-      return {
-        url: valid[0].url,
-        label: String(valid[0].label || valid[0].quality || ""),
-        title: String(data.title || "")
-      };
+      if (!pb) return null;
+      return sourceFromPlayback(pb, data.title || "");
     });
   }
-  function resolveByse(embedUrl, fetchMetaFn, signal) {
+  function powRotl(x, n) {
+    return (x << n | x >>> 32 - n) >>> 0;
+  }
+  function powImul(a, b) {
+    return Math.imul(a, b) >>> 0;
+  }
+  function powRound(t) {
+    t[0] = t[0] + t[1] >>> 0;
+    t[3] = powRotl(t[3] ^ t[0], 16);
+    t[2] = t[2] + t[3] >>> 0;
+    t[1] = powRotl(t[1] ^ t[2], 12);
+    t[0] = t[0] + t[1] >>> 0;
+    t[3] = powRotl(t[3] ^ t[0], 8);
+    t[2] = t[2] + t[3] >>> 0;
+    t[1] = powRotl(t[1] ^ t[2], 7);
+  }
+  function powHashBytes(bytes, len) {
+    const e = _powE, r = _powR, n = _powN;
+    e[0] = 1779033703;
+    e[1] = 3144134277;
+    e[2] = 1013904242;
+    e[3] = 2773480762;
+    for (let i = 0; i < len; i++) {
+      e[0] = e[0] + bytes[i] >>> 0;
+      e[0] = powRotl(e[0], 7);
+      powRound(e);
+    }
+    for (let i = 0; i < 8; i++) powRound(e);
+    for (let i = 0; i < POW_BE; i++) {
+      powRound(e);
+      r[i] = (e[0] ^ e[2]) >>> 0;
+    }
+    for (let d = 0; d < POW_DR; d++) {
+      for (let s = 0; s < POW_BE; s++) {
+        const a = r[s] & POW_LT;
+        let c = r[s] + r[a] >>> 0;
+        c = powRotl(c, 13);
+        c = (c ^ powImul(r[s + 1 & POW_LT], POW_LR)) >>> 0;
+        r[s] = c;
+        e[0] = (e[0] ^ c) >>> 0;
+        powRound(e);
+      }
+    }
+    const o = POW_BE / 8;
+    for (let i = 0; i < 8; i++) {
+      powRound(e);
+      let s = e[0];
+      const a = i * o;
+      for (let c = 0; c < o; c++) {
+        const d = r[a + c];
+        s = s + d >>> 0;
+        s = powRotl(s, 5);
+        s = (s ^ powImul(d, POW_HR)) >>> 0;
+      }
+      n[i] = (s ^ e[2]) >>> 0;
+    }
+  }
+  function powLeadingZeros() {
+    const n = _powN;
+    let c = 0;
+    for (let i = 0; i < 8; i++) {
+      const v = n[i];
+      if (v === 0) {
+        c += 32;
+        continue;
+      }
+      return c + Math.clz32(v);
+    }
+    return c;
+  }
+  function solvePow(nonce, difficulty, timeoutMs = 12e3) {
+    const diff = parseInt(difficulty, 10) || 0;
+    if (diff <= 0) return "0";
+    const prefix = String(nonce || "") + ":";
+    const maxSol = diff > 24 ? 1 << 24 : 1 << Math.min(24, diff + 2);
+    const buf = new Uint8Array(prefix.length + 10);
+    for (let i = 0; i < prefix.length; i++) buf[i] = prefix.charCodeAt(i) & 255;
+    const start = Date.now();
+    for (let s = 0; s < maxSol; s++) {
+      const str = String(s);
+      for (let i = 0; i < str.length; i++) buf[prefix.length + i] = str.charCodeAt(i) & 255;
+      powHashBytes(buf, prefix.length + str.length);
+      if (powLeadingZeros() >= diff) return str;
+      if ((s & 1023) === 1023 && Date.now() - start > timeoutMs) return null;
+    }
+    return null;
+  }
+  function byseEmbedHeaders(base, code) {
+    const origin = new URL(base).origin;
+    const pageUrl = `${origin}/e/${code}`;
+    return {
+      "User-Agent": USER_AGENT,
+      Accept: "*/*",
+      "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
+      Origin: origin,
+      Referer: pageUrl,
+      "Content-Type": "application/json",
+      "X-Embed-Origin": "https://secured.lol",
+      "X-Embed-Referer": "https://secured.lol/",
+      "X-Embed-Parent": "https://secured.lol/",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "same-origin"
+    };
+  }
+  function parseByseFrontend(url) {
+    const m = /^(https?:\/\/[^/]+)\/(?:e|v)\/([a-z0-9]+)/i.exec(String(url || ""));
+    if (!m) return null;
+    return { base: m[1], code: m[2] };
+  }
+  function resolveByseFrontend(pageUrl, code, getJsonFn, postJsonFn, signal) {
+    return __async(this, null, function* () {
+      const base = new URL(pageUrl).origin;
+      const api = `${base}/api/videos/${encodeURIComponent(code)}/embed`;
+      const headers = byseEmbedHeaders(base, code);
+      const [detailsR, settingsR, capR] = yield Promise.all([
+        getJsonFn(`${api}/details`, { headers, timeout: 1e4, signal }).catch(() => null),
+        getJsonFn(`${api}/settings`, { headers, timeout: 1e4, signal }).catch(() => null),
+        postJsonFn(`${api}/captcha`, {}, { headers, timeout: 1e4, signal }).catch(() => null)
+      ]);
+      const details = detailsR && detailsR.data || {};
+      const title = String(details.title || "");
+      const settings = settingsR && settingsR.data || {};
+      if (details.error) {
+        const legacy2 = yield resolveByseLegacyApi(pageUrl, code, getJsonFn, signal).catch(() => null);
+        return legacy2 ? __spreadProps(__spreadValues({}, legacy2), { referer: `${base}/` }) : null;
+      }
+      let captchaToken = "";
+      if (settings.captcha_required !== false) {
+        let c = capR && capR.data;
+        if (!c || !c.pow_nonce || !c.pow_token) {
+          const cap = yield postJsonFn(`${api}/captcha`, {}, { headers, timeout: 1e4, signal }).catch(() => null);
+          c = cap && cap.data;
+        }
+        if (!c || !c.pow_nonce || !c.pow_token) return null;
+        const solution = solvePow(c.pow_nonce, c.pow_difficulty, 15e3);
+        if (solution === null) return null;
+        const ver = yield postJsonFn(`${api}/captcha/verify`, {
+          pow_token: c.pow_token,
+          solution
+        }, { headers, timeout: 1e4, signal }).catch(() => null);
+        if (!ver || !ver.data || ver.data.status !== "ok" || !ver.data.token) return null;
+        captchaToken = ver.data.token;
+      }
+      const playHeaders = __spreadValues({}, headers);
+      if (captchaToken) playHeaders["X-Captcha-Token"] = captchaToken;
+      const pbR = yield postJsonFn(`${api}/playback`, { fingerprint: {} }, {
+        headers: playHeaders,
+        timeout: 12e3,
+        signal
+      }).catch(() => null);
+      const pb = pbR && pbR.data && pbR.data.playback;
+      const src = sourceFromPlayback(pb, title);
+      if (src) return __spreadProps(__spreadValues({}, src), { referer: `${base}/` });
+      const legacy = yield resolveByseLegacyApi(pageUrl, code, getJsonFn, signal);
+      return legacy ? __spreadProps(__spreadValues({}, legacy), { referer: `${base}/` }) : null;
+    });
+  }
+  function resolveByse(embedUrl, fetchMetaFn, signal, getJsonFn = null, postJsonFn = null) {
     return __async(this, null, function* () {
       if (!embedUrl) return null;
       if (signal && signal.aborted) return null;
       let url = String(embedUrl);
-      if (/secured\.lol/i.test(url)) {
-        const meta2 = yield fetchMetaFn(url, { signal, timeout: 8e3 }).catch(() => null);
+      let finalTitle = "";
+      if (/secured\.lol|bxpway/i.test(url)) {
+        let meta2 = yield fetchMetaFn(url, { signal, timeout: 9e3 }).catch(() => null);
+        if (!meta2) meta2 = yield fetchMetaFn(url, { signal, timeout: 9e3 }).catch(() => null);
         if (!meta2) return null;
         const pick = (txt) => {
           const re = /https?:\/\/([a-z0-9.-]+)\/(?:e|v)\/[a-z0-9]+/gi;
           let m;
           while ((m = re.exec(txt || "")) !== null) {
-            if (!/secured\.lol/i.test(m[1])) return m[0];
+            if (!/secured\.lol/i.test(m[1]) && !/bxpway/i.test(m[1])) return m[0];
           }
           return null;
         };
         const target = pick(meta2.finalUrl) || pick(meta2.text);
         if (!target) return null;
         url = target;
+        const hostMatch = /^https?:\/\/([^/]+)/i.exec(url);
+        const host = hostMatch ? hostMatch[1] : "";
+        if (!/hdsplay|bysedikamoum/i.test(host)) {
+          return { url, needsResolver: true, referer: `https://${host}/` };
+        }
       }
-      const meta = yield fetchMetaFn(url, {
+      const frontend = parseByseFrontend(url);
+      if (frontend && /hdsplay2|bysedikamoum/i.test(frontend.base)) {
+        if (getJsonFn && postJsonFn) {
+          const res = yield resolveByseFrontend(url, frontend.code, getJsonFn, postJsonFn, signal).catch(() => null);
+          if (res) return res;
+        }
+      }
+      let meta = yield fetchMetaFn(url, {
         signal,
-        timeout: 1e4,
+        timeout: 12e3,
         headers: { Referer: "https://secured.lol/" }
       }).catch(() => null);
+      if (!meta || !meta.text) {
+        const origin = (() => {
+          try {
+            return new URL(url).origin + "/";
+          } catch (e) {
+            return "https://secured.lol/";
+          }
+        })();
+        meta = yield fetchMetaFn(url, {
+          signal,
+          timeout: 15e3,
+          headers: { Referer: origin }
+        }).catch(() => null);
+      }
       const html = meta && meta.text;
       if (!html) return null;
+      const dm = /<meta[^>]+name="description"[^>]+content="([^"]*)"/i.exec(html);
+      const tm = /<title>([^<]*)<\/title>/i.exec(html);
+      const titleTxt = tm ? tm[1].trim() : "";
+      if (dm && dm[1]) finalTitle = dm[1];
+      else if (titleTxt) finalTitle = titleTxt;
+      if (/Byse Frontend|assets\/index-[A-Za-z0-9_-]+\.js/i.test(html)) {
+        const pf = parseByseFrontend(url);
+        if (pf && getJsonFn && postJsonFn) {
+          const res = yield resolveByseFrontend(url, pf.code, getJsonFn, postJsonFn, signal).catch(() => null);
+          if (res) return __spreadProps(__spreadValues({}, res), { title: res.title || finalTitle });
+        }
+      }
       const unpacked = unpackPlayerScript(html);
       if (unpacked) {
         const links = extractHlsLinks(unpacked);
         const best = pickBest(links);
-        if (best) return best;
+        if (best) return __spreadProps(__spreadValues({}, best), { title: finalTitle, referer: new URL(url).origin + "/" });
       }
       const raw = /https?:\/\/[^"'\s\\]+\.m3u8[^"'\s\\]*/.exec(html);
-      if (raw) return pickBest([{ url: raw[0], label: "" }]);
-      const em = /\/e\/([a-z0-9]+)/i.exec(url);
-      if (em) {
-        return resolveByseApi(url, em[1], fetchMetaFn, signal).catch(() => null);
+      if (raw) return __spreadProps(__spreadValues({}, pickBest([{ url: raw[0], label: "" }])), { title: finalTitle, referer: new URL(url).origin + "/" });
+      const em = /\/(?:e|v)\/([a-z0-9]+)/i.exec(url);
+      if (em && getJsonFn) {
+        const legacy = yield resolveByseLegacyApi(url, em[1], getJsonFn, signal).catch(() => null);
+        return legacy ? __spreadProps(__spreadValues({}, legacy), { referer: new URL(url).origin + "/" }) : null;
       }
       return null;
     });
   }
-  var PLAYER_HOSTS;
+  var PLAYER_HOSTS, POW_BE, POW_LT, POW_DR, POW_LR, POW_HR, _powE, _powR, _powN;
   var init_byse = __esm({
     "src/jetanimes/byse.js"() {
       init_resolvers();
-      PLAYER_HOSTS = ["hdsplay", "secured.lol", "sentinel", "bysedikamoum"];
+      PLAYER_HOSTS = ["hdsplay", "secured.lol", "sentinel", "bysedikamoum", "bxpway"];
+      POW_BE = 512;
+      POW_LT = POW_BE - 1;
+      POW_DR = 2;
+      POW_LR = 2654435761;
+      POW_HR = 2246822519;
+      _powE = new Uint32Array(4);
+      _powR = new Uint32Array(POW_BE);
+      _powN = new Uint32Array(8);
     }
   });
 
@@ -15542,6 +15510,11 @@ var __provider = (() => {
       return { season: 1, episode: epNum, absolute: epNum, normalized: false };
     });
   }
+  function stripSeasonSuffix(title) {
+    if (!title) return title;
+    let cleaned = title.replace(/\s+(?:Season|Saison|Stagione|Temporada)\s+\d+\s*$/i, "").replace(/\s+S\d+\s*$/i, "");
+    return cleaned.trim() || title;
+  }
   var import_cheerio_without_node_native, TMDB_API_KEY2, TMDB_API_BASE2, TITLE_NOISE_WORDS, GENERIC_TOKENS;
   var init_dle_extractor = __esm({
     "src/utils/dle-extractor.js"() {
@@ -15711,8 +15684,23 @@ var __provider = (() => {
   });
 
   // src/jetanimes/extractor.js
+  function decodeEntities(s) {
+    return String(s || "").replace(/&#(\d+);/g, (m, n) => {
+      try {
+        return String.fromCharCode(parseInt(n, 10));
+      } catch (e) {
+        return " ";
+      }
+    }).replace(/&#x([0-9a-f]+);/gi, (m, n) => {
+      try {
+        return String.fromCharCode(parseInt(n, 16));
+      } catch (e) {
+        return " ";
+      }
+    }).replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ");
+  }
   function normSlug(s) {
-    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, "and").replace(/[’'`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return decodeEntities(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/[’'`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
   function slugTokens(s) {
     return String(s || "").split("-").filter((w) => w.length >= 3);
@@ -15731,6 +15719,10 @@ var __provider = (() => {
     }
     return i >= at.length;
   }
+  function slugSeasonMarker(slug) {
+    const m = /-(?:saison|season)-(\d{1,2})$/i.exec(String(slug || ""));
+    return m ? parseInt(m[1], 10) : 0;
+  }
   function matchScore(seriesSlug, querySlug) {
     if (!querySlug) return 0;
     const exact = seriesSlug === querySlug;
@@ -15739,160 +15731,390 @@ var __provider = (() => {
     if (!exact && !qPrefix && !sPrefix) return 0;
     const qt = slugTokens(querySlug);
     const st = slugTokens(seriesSlug);
-    const stArr = st;
     let covered = 0;
     for (const w of qt) {
-      if (stArr.some((s) => tokenMatch(s, w))) covered++;
+      if (st.some((s) => tokenMatch(s, w))) covered++;
     }
     let score = (exact ? 100 : 60) + Math.round(covered / Math.max(1, qt.length) * 40);
     if (!exact && !sPrefix) {
-      const generic = (w) => /^(?:19|20)\d{2}$/.test(w) || /^hd\d*$/.test(w) || /^\d+$/.test(w);
-      const unexplained = st.filter((w) => !qt.some((q) => tokenMatch(q, w)) && !generic(w));
+      const unexplained = st.filter((w) => !qt.some((q) => tokenMatch(q, w)) && !GENERIC_TOKEN.test(w));
       const bilingual = qt.length >= 2 && seriesSlug.startsWith(`${querySlug}-`);
       if (unexplained.length && !bilingual) return 0;
     }
-    const qm = querySlug.match(/-(?:saison|season)-(\d+)$/);
-    if (qm) {
-      const sm = seriesSlug.match(/-(?:saison|season)-(\d+)$/);
-      if (sm) score += sm[1] === qm[1] ? 30 : -25;
-    }
     return score;
   }
-  function searchSeriesRest(query, signal) {
+  function searchCptRest(cpt, query, signal) {
     return __async(this, null, function* () {
       const data = yield fetchJson(
-        `${SITE}/wp-json/wp/v2/tvshows?search=${encodeURIComponent(query)}&per_page=10&_fields=slug,title,link`,
-        { signal, timeout: 1e4 }
+        `${SITE}/wp-json/wp/v2/${cpt}?search=${encodeURIComponent(query)}&per_page=20&_fields=slug,title,link,id`,
+        { signal, timeout: 9e3 }
       ).catch(() => null);
       if (!Array.isArray(data)) return [];
       return data.filter((e) => e && typeof e.slug === "string").map((e) => ({
+        id: e.id || null,
         slug: e.slug,
-        title: String(e.title && e.title.rendered || e.slug.replace(/-/g, " ")).replace(/<[^>]+>/g, "").trim(),
-        href: `${SITE}/serie/${e.slug}/`
+        title: decodeEntities(e.title && e.title.rendered || e.slug.replace(/-/g, " ")).replace(/<[^>]+>/g, "").trim(),
+        href: e.link || `${SITE}/serie/${e.slug}/`
       }));
     });
   }
-  function searchSeries(query, signal) {
+  function searchGateway(query, signal) {
     return __async(this, null, function* () {
-      return withCache(`search_${query}`, () => __async(null, null, function* () {
-        const out = [];
-        const seen = /* @__PURE__ */ new Set();
-        for (const q of [...new Set([query, query.split(/[\s:'’]/)[0]].filter((x) => x && x.length >= 3))]) {
-          if (out.length >= 5) break;
-          try {
-            for (const f of yield searchSeriesRest(q, signal)) {
-              if (seen.has(f.href)) continue;
-              seen.add(f.href);
-              out.push(f);
-            }
-            if (out.length) break;
-            const html = yield fetchText(`${GATEWAY}/?s=${encodeURIComponent(q)}`, { signal, timeout: 15e3 });
-            if (!html) continue;
-            const $ = import_cheerio_without_node_native2.default.load(html);
-            let anchors = $(".result-item .details .title a[href]");
-            if (!anchors || anchors.length === 0) anchors = $('.result-item a[href*="/serie/"]');
-            anchors.each((_, el) => {
-              const href = $(el).attr("href") || "";
-              const m = /^https?:\/\/on\.jetanimes\.com\/serie\/([^/"#?]+)\//.exec(href);
-              if (!m || seen.has(href)) return;
-              const title = $(el).text().trim() || $(el).find("img").attr("alt") || "";
-              seen.add(href);
-              out.push({ slug: m[1], title: title.trim(), href });
-            });
-          } catch (e) {
-            if (isAborted(signal)) throw e;
-          }
-        }
-        return out;
+      const html = yield fetchText(`${GATEWAY}/?s=${encodeURIComponent(query)}`, { signal, timeout: 1e4 }).catch(() => null);
+      if (!html) return [];
+      const $ = import_cheerio_without_node_native2.default.load(html);
+      const out = [];
+      const seen = /* @__PURE__ */ new Set();
+      let anchors = $(".result-item .details .title a[href]");
+      if (!anchors || anchors.length === 0) anchors = $('.result-item a[href*="/serie/"]');
+      anchors.each((_, el) => {
+        const href = $(el).attr("href") || "";
+        const m = /^https?:\/\/on\.jetanimes\.com\/(serie|films)\/([^/"#?]+)\//.exec(href);
+        if (!m || seen.has(href)) return;
+        seen.add(href);
+        const title = $(el).text().trim() || $(el).find("img").attr("alt") || "";
+        out.push({ id: null, slug: m[2], title: title.trim(), href });
+      });
+      return out;
+    });
+  }
+  function searchRestCached(cpt, query, signal) {
+    return __async(this, null, function* () {
+      const key = `search_${cpt}_${query.toLowerCase()}`;
+      return withCache(key, () => searchCptRest(cpt, query, signal), { successTtl: 12e4, failureTtl: 3e4 });
+    });
+  }
+  function searchGatewayCached(cpt, query, signal) {
+    return __async(this, null, function* () {
+      const key = `gw_${cpt}_${query.toLowerCase()}`;
+      return withCache(key, () => __async(null, null, function* () {
+        const gw = yield searchGateway(query, signal);
+        return gw.filter((e) => cpt === "movies" ? e.href.includes("/films/") : e.href.includes("/serie/"));
       }), { successTtl: 12e4, failureTtl: 3e4 });
     });
   }
-  function parseFiche(html) {
-    const out = { postId: null, episodes: [] };
-    if (!html) return out;
-    let m = /rel="shortlink"\s+href="[^"]*\?p=(\d+)"/.exec(html) || /postid-(\d+)/.exec(html) || /"post_id":\s*(\d+)/.exec(html);
-    if (m) out.postId = m[1];
-    const epRe = /href=['"](https?:\/\/on\.jetanimes\.com\/episodes\/([^/'"]+))\/?['"]/g;
-    while ((m = epRe.exec(html)) !== null) {
-      if (!out.episodes.includes(m[1])) out.episodes.push(m[1]);
+  function buildTitleVariants(primary, titles) {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    const push = (t) => {
+      const raw = decodeEntities(String(t || "")).split(" (")[0].trim();
+      const slug = normSlug(raw);
+      if (!raw || raw.length < 2 || !slug || seen.has(slug)) return;
+      seen.add(slug);
+      out.push({ raw, slug });
+    };
+    push(primary);
+    for (const t of Array.isArray(titles) ? titles : []) {
+      if (typeof t !== "string" || t.length < 3) continue;
+      push(t);
+      const stripped = stripSeasonSuffix(t);
+      if (stripped && stripped !== t) push(stripped);
     }
     return out;
   }
-  function episodeSlugCandidates(ficheSlug, season, episode) {
+  function buildSearchQueries(variants) {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    const push = (q) => {
+      const s = String(q || "").replace(/\s+/g, " ").trim();
+      if (!s || s.length < 2) return;
+      const k = s.toLowerCase();
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push(s);
+    };
+    for (const v of variants.slice(0, 8)) {
+      push(v.raw.replace(/[:;,!?]/g, " "));
+      const words = v.slug.split("-").filter(Boolean);
+      if (words.length >= 2) push(words.join(" "));
+      if (words.length > 2) {
+        push(words.slice(0, 2).join(" "));
+        if (words[0].length >= 4) push(words[0]);
+      }
+    }
+    return out;
+  }
+  function scoreEntry(entry, primaryVariant, variants, season) {
+    const slug = normSlug(entry.slug);
+    const titleSlug = normSlug(decodeEntities(entry.title));
+    const bestOf = (v) => Math.max(matchScore(slug, v), matchScore(titleSlug, v));
+    const primaryScore = bestOf(primaryVariant.slug);
+    let altScore = 0;
+    for (const v of variants) altScore = Math.max(altScore, bestOf(v.slug));
+    const score = primaryScore * 1e3 + altScore;
+    if (score <= 0) return -1;
+    const sm = slugSeasonMarker(slug);
+    let seasonBonus = 0;
+    if (sm) {
+      if (season > 0 && sm !== season) return -1;
+      if (season > 0 && sm === season) seasonBonus = 500;
+    }
+    const brevity = -Math.min(50, Math.max(0, slug.length - primaryVariant.slug.length));
+    return score + seasonBonus + brevity;
+  }
+  function getTmdbSeasonCounts(tmdbId, signal) {
+    return __async(this, null, function* () {
+      const data = yield fetchJson(
+        `https://api.themoviedb.org/3/tv/${tmdbId}?api_key=${TMDB_KEY}&language=fr-FR`,
+        { signal, timeout: 7e3 }
+      ).catch(() => null);
+      const seasons = [];
+      if (data && Array.isArray(data.seasons)) {
+        for (const s of data.seasons) {
+          const n = parseInt(s && s.season_number, 10);
+          const c = parseInt(s && s.episode_count, 10);
+          if (n > 0 && c > 0) seasons.push({ number: n, count: c });
+        }
+      }
+      seasons.sort((a, b) => a.number - b.number);
+      const total = seasons.reduce((sum, s) => sum + s.count, 0);
+      return { seasons, total };
+    });
+  }
+  function computeAbsolute(counts, S, E) {
+    if (!counts || !counts.seasons.length) return null;
+    const current = counts.seasons.find((s) => s.number === S);
+    if (!current) return null;
+    let before = 0;
+    for (const s of counts.seasons) {
+      if (s.number < S) before += s.count;
+    }
+    const a = before + E;
+    return a > 0 ? a : null;
+  }
+  function parseEpisodeSlug(slug) {
+    const s = String(slug || "");
+    let m = /-(?:saison|season)-(\d{1,2})-episode-(\d+)(?:-(.+))?$/i.exec(s);
+    if (m) {
+      return {
+        stem: s.slice(0, m.index),
+        season: parseInt(m[1], 10),
+        ep: parseInt(m[2], 10),
+        suffix: m[3] || ""
+      };
+    }
+    m = /-episode-(\d+)(?:-(.+))?$/i.exec(s);
+    if (m) {
+      return {
+        stem: s.slice(0, m.index),
+        season: null,
+        ep: parseInt(m[1], 10),
+        suffix: m[2] || ""
+      };
+    }
+    return null;
+  }
+  function ficheStems(slug) {
+    const out = [];
+    const push = (s) => {
+      if (s && s.length >= 2 && !out.includes(s)) out.push(s);
+    };
+    const base = String(slug || "").replace(/-(?:saison|season)-\d{1,2}$/i, "");
+    push(base);
+    push(base.replace(/-(?:19|20)\d{2}(?=-|$)/g, "").replace(/-+/g, "-").replace(/^-|-$/g, ""));
+    push(base.replace(/-hd\d*$/i, ""));
+    return out;
+  }
+  function episodeRelevant(slug, ficheSlug) {
+    const stem = parseEpisodeSlug(slug);
+    if (!stem) return false;
+    const fTokens = slugTokens(normSlug(ficheSlug)).filter((w) => !GENERIC_TOKEN.test(w) && !/^(?:saison|season)$/.test(w));
+    if (!fTokens.length) return true;
+    const sTokens = slugTokens(normSlug(stem.stem));
+    if (!sTokens.length) return false;
+    return fTokens.some((t) => sTokens.some((w) => tokenMatch(w, t) || w.includes(t) || t.includes(w)));
+  }
+  function buildSlugGuesses(ficheSlug, S, E, absolute) {
     const out = [];
     const push = (s) => {
       if (s && !out.includes(s)) out.push(s);
     };
-    const n = String(episode);
-    const nn = episode < 10 ? `0${episode}` : String(episode);
-    const stem = ficheSlug.replace(/-(?:saison|season)-\d{1,2}$/, "");
-    const stemNoYear = stem.replace(/-(?:19|20)\d{2}$/, "").replace(/-(?:19|20)\d{2}(?=-)/, "");
-    const stems = [.../* @__PURE__ */ new Set([stem, stemNoYear, ficheSlug])];
-    for (const s of stems) {
-      push(`${s}-saison-${season}-episode-${n}`);
-      push(`${s}-saison-${season}-episode-${nn}`);
-      if (season === 1) {
-        push(`${s}-episode-${n}`);
-        push(`${s}-episode-${nn}`);
+    const stems = ficheStems(ficheSlug);
+    const nums = [];
+    if (absolute && absolute !== E) nums.push(absolute);
+    nums.push(E);
+    for (const stem of stems) {
+      for (const n of nums) {
+        const nn = n < 10 ? `0${n}` : String(n);
+        push(`${stem}-saison-${S}-episode-${n}`);
+        push(`${stem}-saison-${S}-episode-${nn}`);
+        if (S === 1) {
+          push(`${stem}-episode-${n}`);
+          push(`${stem}-episode-${nn}`);
+        }
       }
     }
     return out;
   }
-  function slugMatchesEpisode(slug, season, episode) {
-    if (!slug) return false;
-    const withSeason = /-saison-(\d+)-episode-(\d+)(?:-\d+)?$/i.exec(slug);
-    if (withSeason) return parseInt(withSeason[1], 10) === season && parseInt(withSeason[2], 10) === episode;
-    const bare = /-episode-(\d+)(?:-\d+)?$/i.exec(slug);
-    if (bare) return season === 1 && parseInt(bare[1], 10) === episode;
-    return false;
-  }
-  function findEpisodeUrl(fiche, season, episode, signal) {
+  function lookupExactSlugs(slugs, signal) {
     return __async(this, null, function* () {
-      const fromList = (urls) => urls.find((u) => {
-        const slug = String(u).replace(/\/+$/, "").split("/episodes/")[1] || "";
-        return slugMatchesEpisode(slug, season, episode);
-      }) || null;
-      const stem = fiche.slug.replace(/-(?:saison|season)-\d{1,2}$/, "");
-      const tokens = stem.split("-").filter((w) => w.length >= 4);
-      const queries = [...new Set([
-        stem.replace(/-/g, " "),
-        tokens.slice(-3).join(" "),
-        tokens.reduce((a, b) => b.length > a.length ? b : a, "")
-      ].filter((q) => q && q.length >= 4))];
-      let data = null;
-      for (const q of queries) {
-        const res = yield fetchJson(
-          `${SITE}/wp-json/wp/v2/episodes?search=${encodeURIComponent(q)}&per_page=100&_fields=slug,link,id&orderby=date&order=asc`,
-          { signal, timeout: 12e3 }
-        ).catch(() => null);
-        if (Array.isArray(res) && res.length > 0) {
-          data = res;
-          break;
+      if (!slugs.length) return [];
+      const chunks = [];
+      for (let i = 0; i < slugs.length && i < 16; i += 8) chunks.push(slugs.slice(i, i + 8));
+      const settled = yield Promise.allSettled(chunks.map((group) => {
+        const qs = group.map((s) => `slug[]=${encodeURIComponent(s)}`).join("&");
+        return fetchJson(
+          `${SITE}/wp-json/wp/v2/episodes?${qs}&per_page=20&_fields=slug,id,link,title,date`,
+          { signal, timeout: 8e3 }
+        );
+      }));
+      const out = [];
+      const seen = /* @__PURE__ */ new Set();
+      for (const s of settled) {
+        const arr = s.status === "fulfilled" && Array.isArray(s.value) ? s.value : [];
+        for (const e of arr) {
+          if (!e || !e.slug || seen.has(e.slug)) continue;
+          seen.add(e.slug);
+          out.push({
+            slug: e.slug,
+            id: e.id || null,
+            link: e.link || `${SITE}/episodes/${e.slug}/`,
+            title: decodeEntities(e.title && e.title.rendered || "")
+          });
         }
       }
-      if (!Array.isArray(data) || data.length === 0) {
-        const html = yield fetchText(fiche.href, { signal, timeout: 12e3 }).catch(() => null);
-        if (html) {
-          const hit = fromList(parseFiche(html).episodes);
-          if (hit) return { url: hit, postId: null };
-        }
-        return null;
-      }
-      const candidates = data.filter((e) => {
-        if (!e || typeof e.slug !== "string") return false;
-        if (!slugMatchesEpisode(e.slug, season, episode)) return false;
-        if (!tokens.length) return true;
-        return tokens.some((t) => e.slug.includes(t));
-      });
-      if (!candidates.length) return null;
-      candidates.sort((a, b) => {
-        const sa = tokens.filter((t) => a.slug.includes(t)).length;
-        const sb = tokens.filter((t) => b.slug.includes(t)).length;
-        return sb - sa || a.slug.length - b.slug.length;
-      });
-      const winner = candidates[0];
-      return { url: `${SITE}/episodes/${winner.slug}/`, postId: winner.id || null };
+      return out;
     });
+  }
+  function fetchSiteEpisodes(fiche, signal) {
+    return __async(this, null, function* () {
+      const key = `episodes_${fiche.slug}`;
+      return withCache(key, () => __async(null, null, function* () {
+        const tokens = slugTokens(normSlug(fiche.slug)).filter((w) => !GENERIC_TOKEN.test(w) && !/^(?:saison|season)$/.test(w));
+        if (!tokens.length) return [];
+        const queries = [];
+        const push = (q) => {
+          if (q && !queries.includes(q)) queries.push(q);
+        };
+        push(tokens.join(" "));
+        if (tokens.length > 2) push(tokens.slice(-2).join(" "));
+        const baseUrl = (q, page) => `${SITE}/wp-json/wp/v2/episodes?search=${encodeURIComponent(q)}&per_page=100&page=${page}&_fields=slug,id,link,title,date&orderby=date&order=asc`;
+        let all = [];
+        for (const q of queries) {
+          const first = yield fetchJsonMeta(baseUrl(q, 1), { signal, timeout: 9e3 }).catch(() => null);
+          if (!first || !Array.isArray(first.data) || !first.data.length) continue;
+          const list = first.data.slice();
+          const totalPages = Math.min(5, first.totalPages || (list.length === 100 ? 2 : 1));
+          if (totalPages > 1) {
+            const pages = [];
+            for (let p = 2; p <= totalPages; p++) pages.push(p);
+            const settled = yield Promise.allSettled(pages.map((p) => fetchJson(baseUrl(q, p), { signal, timeout: 9e3 }).catch(() => null)));
+            for (const s of settled) {
+              if (s.status === "fulfilled" && Array.isArray(s.value)) list.push(...s.value);
+            }
+          }
+          all = list;
+          if (all.length) break;
+        }
+        const out = [];
+        const seen = /* @__PURE__ */ new Set();
+        for (const e of all) {
+          if (!e || !e.slug || seen.has(e.slug)) continue;
+          if (!episodeRelevant(e.slug, fiche.slug)) continue;
+          seen.add(e.slug);
+          out.push({
+            slug: e.slug,
+            id: e.id || null,
+            link: e.link || `${SITE}/episodes/${e.slug}/`,
+            title: decodeEntities(e.title && e.title.rendered || "")
+          });
+        }
+        return out;
+      }), { successTtl: 18e4, failureTtl: 3e4 });
+    });
+  }
+  function groupSiteEpisodes(episodes) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const e of episodes) {
+      const p = parseEpisodeSlug(e.slug);
+      if (!p || !p.ep) continue;
+      const sKey = p.season == null ? 0 : p.season;
+      if (!groups.has(sKey)) groups.set(sKey, /* @__PURE__ */ new Map());
+      const g = groups.get(sKey);
+      if (!g.has(p.ep)) g.set(p.ep, []);
+      g.get(p.ep).push(__spreadProps(__spreadValues({}, e), { parsed: p }));
+    }
+    const seasons = Array.from(groups.keys()).filter((k) => k > 0).sort((a, b) => a - b);
+    if (groups.has(0)) seasons.push(0);
+    return { groups, seasons };
+  }
+  function sortDuplicatePosts(list) {
+    return list.slice().sort((a, b) => {
+      const sa = a.parsed && a.parsed.suffix ? a.parsed.suffix.length : 0;
+      const sb = b.parsed && b.parsed.suffix ? b.parsed.suffix.length : 0;
+      if (sa !== sb) return sa - sb;
+      return (parseInt(b.id, 10) || 0) - (parseInt(a.id, 10) || 0);
+    });
+  }
+  function toCandidates(postList) {
+    return sortDuplicatePosts(postList).map((e) => ({
+      url: e.link || `${SITE}/episodes/${e.slug}/`,
+      postId: e.id || null,
+      slug: e.slug
+    }));
+  }
+  function chooseEpisodeCandidates(episodes, fiche, S, E, absolute, tmdbCounts) {
+    const { groups, seasons } = groupSiteEpisodes(episodes);
+    const findGroup = (s) => groups.get(s) || null;
+    let siteTotal = 0;
+    let maxSiteEp = 0;
+    for (const s of seasons) {
+      if (s === 0) continue;
+      let maxEp = 0;
+      for (const n of groups.get(s).keys()) if (n > maxEp) maxEp = n;
+      siteTotal += maxEp;
+      if (maxEp > maxSiteEp) maxSiteEp = maxEp;
+    }
+    const tmdbTotal = tmdbCounts && tmdbCounts.total > 0 ? tmdbCounts.total : 0;
+    const aligned = !!(tmdbTotal && siteTotal === tmdbTotal);
+    const absoluteStyle = !!(tmdbTotal && !aligned && siteTotal > tmdbTotal * 1.5);
+    if (aligned && absolute > 0) {
+      let cum = 0;
+      for (const s of seasons) {
+        if (s === 0) continue;
+        let count = 0;
+        for (const n of groups.get(s).keys()) if (n > count) count = n;
+        if (absolute > cum && absolute <= cum + count) {
+          const local = absolute - cum;
+          const g = findGroup(s);
+          if (g && g.has(local)) {
+            const list = toCandidates(g.get(local));
+            if (list.length) return list;
+          }
+          return [];
+        }
+        cum += count;
+      }
+      return [];
+    }
+    if (absolute > 0 && (absoluteStyle || absolute > maxSiteEp)) {
+      const absMatches = [];
+      for (const s of seasons) {
+        const g = groups.get(s);
+        if (g && g.has(absolute)) absMatches.push(...g.get(absolute));
+      }
+      if (absMatches.length) return toCandidates(absMatches);
+    }
+    const sg = findGroup(S);
+    if (sg && sg.has(E)) {
+      const list = toCandidates(sg.get(E));
+      if (list.length) return list;
+    }
+    const bare = findGroup(0);
+    if (bare && bare.has(E)) {
+      const list = toCandidates(bare.get(E));
+      if (list.length) return list;
+    }
+    const guesses = buildSlugGuesses(fiche.slug, S, E, absolute);
+    const matched = episodes.filter((e) => guesses.includes(e.slug) && episodeRelevant(e.slug, fiche.slug));
+    if (matched.length) {
+      return matched.map((e) => ({
+        url: e.link || `${SITE}/episodes/${e.slug}/`,
+        postId: e.id || null,
+        slug: e.slug
+      }));
+    }
+    return [];
   }
   function extractEmbedUrl(html) {
     if (!html) return null;
@@ -15900,86 +16122,160 @@ var __provider = (() => {
     if (m && m[1]) return m[1];
     m = /<iframe[^>]*data-litespeed-src="(https?:\/\/[^"]+)"/i.exec(html);
     if (m && m[1]) return m[1];
-    m = /["'](https?:\/\/[^"']*(?:embed|secured\.lol|hdsplay)[^"']*)["']/i.exec(html);
+    m = /["'](https?:\/\/[^"']*(?:embed|secured\.lol|hdsplay|bxpway)[^"']*)["']/i.exec(html);
     return m ? m[1] : null;
   }
   function extractNonce(html) {
     const m = /"linksnonce":"([a-f0-9]+)"/.exec(html || "");
     return m ? m[1] : null;
   }
-  function extractEpisodePostId(html) {
-    const m = /rel="shortlink"\s+href="[^"]*\?p=(\d+)"/.exec(html) || /postid-(\d+)/.exec(html) || /"post_id":\s*(\d+)/.exec(html);
+  function extractPostId(html) {
+    const m = /rel="shortlink"\s+href="[^"]*\?p=(\d+)"/.exec(html || "") || /postid-(\d+)/.exec(html || "") || /"post_id":\s*(\d+)/.exec(html || "");
     return m ? m[1] : null;
   }
-  function extractPlayerType(html) {
+  function extractPlayerType(html, fallback = "tv") {
     const m = /dooplay_player_option[^>]*data-type=['"]([a-z]+)['"]/i.exec(html || "");
-    return m ? m[1] : "tv";
+    return m ? m[1] : fallback;
   }
-  function fetchEmbeds(postId, nonce, ptype, epUrl, signal) {
+  function fetchEmbeds(postId, nonce, ptype, pageUrl, signal) {
     return __async(this, null, function* () {
       if (!postId) return [];
-      const attempts = [1, 2].map((nume) => postForm(
+      const attempts = [1, 2, 3, 4].map((nume) => postForm(
         `${SITE}/wp-admin/admin-ajax.php`,
         `action=doo_player_ajax&post=${postId}&nume=${nume}&nonce=${nonce || ""}&type=${ptype}`,
-        { signal, timeout: 1e4, headers: { Referer: epUrl } }
+        { signal, timeout: 12e3, headers: { Referer: pageUrl } }
       ).catch(() => null));
       const settled = yield Promise.allSettled(attempts);
       const embeds = [];
       for (const s of settled) {
         const u = s.status === "fulfilled" && s.value && s.value.embed_url;
-        if (u && typeof u === "string" && u.startsWith("http") && !embeds.includes(u)) embeds.push(u);
+        if (u && typeof u === "string" && /^https?:\/\//i.test(u) && !embeds.includes(u)) embeds.push(u);
       }
       return embeds;
     });
   }
-  function resolveEpisodePage(epUrl, baseStream, signal, knownPostId = null) {
+  function collectEmbeds(pageUrl, postId, ptype, signal) {
     return __async(this, null, function* () {
       let embeds = [];
       let html = null;
-      if (knownPostId) {
-        embeds = yield fetchEmbeds(knownPostId, "", "tv", epUrl, signal);
+      if (postId) {
+        embeds = yield fetchEmbeds(postId, "", ptype, pageUrl, signal);
       }
       if (!embeds.length) {
-        html = yield fetchText(epUrl, { signal, timeout: 12e3 }).catch(() => null);
-        if (!html) return null;
-        embeds = yield fetchEmbeds(extractEpisodePostId(html), extractNonce(html), extractPlayerType(html), epUrl, signal);
+        html = yield fetchText(pageUrl, { signal, timeout: 1e4 }).catch(() => null);
+        if (!html) return [];
+        embeds = yield fetchEmbeds(
+          extractPostId(html) || postId,
+          extractNonce(html),
+          extractPlayerType(html, ptype),
+          pageUrl,
+          signal
+        );
         if (!embeds.length) {
           const embed = extractEmbedUrl(html);
           if (embed) embeds.push(embed);
         }
       }
-      if (!embeds.length) return null;
-      const results = [];
-      const settleList = yield Promise.allSettled(embeds.map((emb) => (() => __async(null, null, function* () {
-        if (isByseUrl(emb) || /secured\.lol/.test(emb)) {
-          return resolveByse(emb, fetchMeta, signal).catch(() => null);
+      return embeds;
+    });
+  }
+  function resolveOneEmbed(emb, baseStream, signal) {
+    return __async(this, null, function* () {
+      try {
+        if (isByseUrl(emb) || /secured\.lol|bxpway/i.test(emb)) {
+          const r2 = yield resolveByse(emb, fetchMeta, signal, getJson2, postJson2);
+          if (r2 && r2.needsResolver && r2.url) {
+            const gr = yield resolveStream(__spreadProps(__spreadValues({}, baseStream), { url: r2.url }), 0);
+            if (!gr || !gr.url || gr.isDirect === false) return null;
+            return {
+              url: gr.url,
+              quality: gr.quality || gr.label || "HD",
+              label: gr.label || "",
+              type: gr.type || void 0,
+              title: String(gr.title || ""),
+              referer: r2.referer || "",
+              headers: gr.headers || null
+            };
+          }
+          if (!r2 || !r2.url) return null;
+          return {
+            url: r2.url,
+            quality: r2.quality || r2.label || "HD",
+            label: r2.label || r2.quality || "",
+            type: /\.m3u8/i.test(r2.url) ? "hls" : r2.type || void 0,
+            title: r2.title || "",
+            referer: r2.referer || ""
+          };
         }
-        const { resolveStream: resolveStream2 } = yield Promise.resolve().then(() => (init_resolvers(), resolvers_exports));
-        const r = yield resolveStream2(__spreadProps(__spreadValues({}, baseStream), { url: emb }), 0).catch(() => null);
+        const r = yield resolveStream(__spreadProps(__spreadValues({}, baseStream), { url: emb }), 0);
         if (r && r.url && r.isDirect !== false && !r.url.includes("[object")) {
           delete r.isDirect;
           delete r.originalUrl;
-          return r;
+          return {
+            url: r.url,
+            quality: r.quality || r.label || "HD",
+            label: r.label || "",
+            type: r.type || void 0,
+            title: String(r.title || ""),
+            referer: "",
+            headers: r.headers || null
+          };
         }
         return null;
-      }))()));
+      } catch (e) {
+        return null;
+      }
+    });
+  }
+  function resolveEmbeds(embeds, baseStream, signal) {
+    return __async(this, null, function* () {
+      const results = [];
       const seen = /* @__PURE__ */ new Set();
-      for (let i = 0; i < settleList.length && results.length < 2; i++) {
-        const r = settleList[i].status === "fulfilled" ? settleList[i].value : null;
-        if (!r || !r.url || seen.has(r.url)) continue;
+      let notifyFirst = null;
+      const firstSuccess = new Promise((resolve) => {
+        notifyFirst = resolve;
+      });
+      const tasks = embeds.map((emb) => __async(null, null, function* () {
+        const r = yield resolveOneEmbed(emb, baseStream, signal);
+        if (!r || !r.url || seen.has(r.url)) return null;
         seen.add(r.url);
         const title = String(r.title || "");
+        const vf = isVfTitle(title);
         results.push(__spreadProps(__spreadValues({}, baseStream), {
           url: r.url,
-          quality: r.label || r.quality || "HD",
-          type: r.type || "hls",
-          // Langue réelle : l'API Byse renseigne « (VF) » / « VOSTFR ».
-          // Détection uniquement quand le marqueur est explicite.
-          _vf: /(?:\(|\[)\s*VF\s*(?:\)|\])/i.test(title)
+          quality: r.quality || "HD",
+          type: r.type || (/\.m3u8/i.test(r.url) ? "hls" : "mp4"),
+          headers: r.headers || (r.referer ? { Referer: r.referer, "User-Agent": USER_AGENT } : void 0),
+          _vf: vf,
+          _title: title
         }));
-      }
-      return results.length ? results : null;
+        if (notifyFirst) {
+          const fn = notifyFirst;
+          notifyFirst = null;
+          fn();
+        }
+        return r;
+      }));
+      yield Promise.race([
+        Promise.allSettled(tasks),
+        firstSuccess
+      ]).catch(() => null);
+      const out = results.slice().sort((a, b) => (b._vf ? 1 : 0) - (a._vf ? 1 : 0));
+      return out;
     });
+  }
+  function resolvePage(pageUrl, postId, ptype, baseStream, signal) {
+    return __async(this, null, function* () {
+      if (signal && isAborted(signal)) return [];
+      const embeds = yield collectEmbeds(pageUrl, postId, ptype, signal);
+      if (!embeds.length) return [];
+      return resolveEmbeds(embeds, baseStream, signal);
+    });
+  }
+  function getWantedLanguages() {
+    const s = getScraperSettings() || {};
+    const v = String(s.language || "all").toLowerCase();
+    return v === "vf" || v === "vostfr" ? v : "all";
   }
   function extractStreams(_0, _1, _2, _3) {
     return __async(this, arguments, function* (tmdbId, mediaType, season, episode, options = {}) {
@@ -15987,87 +16283,126 @@ var __provider = (() => {
       if (isAborted(signal)) return [];
       setCurrentSignal(signal);
       const startTime = Date.now();
-      if (mediaType === "movie") return [];
-      const se = yield resolveSeasonEpisodeInputs(season, episode, tmdbId, { mediaType: "tv" });
+      const isTv = mediaType !== "movie";
+      const se = yield resolveSeasonEpisodeInputs(season, episode, tmdbId, { mediaType: isTv ? "tv" : "movie" });
       const epNum = Math.max(1, se.episode);
       const seasonNum = Math.max(1, se.season);
-      const titles = yield getTmdbTitles(tmdbId, "tv", { season: seasonNum });
+      const wantLang = getWantedLanguages();
+      const titles = yield getTmdbTitles(tmdbId, isTv ? "tv" : "movie", isTv ? { season: seasonNum } : void 0);
       if (!titles || titles.length === 0) return [];
-      const primary = String(titles._metadata && titles._metadata.name || titles[0] || "");
+      const primary = decodeEntities(String(titles._metadata && titles._metadata.name || titles[0] || "")).trim();
       if (!primary) return [];
-      const titleVariants = [...new Set(
-        [primary, ...titles.filter((t) => typeof t === "string" && t.length >= 3)].map((t) => normSlug(String(t).split(" (")[0])).filter(Boolean)
-      )];
-      const searchVariants = titleVariants.slice(0, 6);
-      let fiches = [];
-      if (!isAborted(signal) && !isBudgetExhausted(startTime, BUDGET_MS)) {
-        const rawVariants = [primary, ...titles.filter((t) => typeof t === "string" && t.length >= 3)].map((t) => String(t).split(" (")[0].trim()).filter((t) => t.length >= 3).slice(0, 6);
-        const slugQueries = searchVariants.map((v) => v.replace(/-/g, " "));
-        const allQueries = [...rawVariants, ...slugQueries];
-        const seenQ = /* @__PURE__ */ new Set();
-        for (const q of allQueries) {
-          if (isAborted(signal) || isBudgetExhausted(startTime, BUDGET_MS)) break;
-          const key = q.toLowerCase();
-          if (seenQ.has(key)) continue;
-          seenQ.add(key);
-          fiches = yield searchSeries(q, signal);
-          console.log(`[Jetanimes] Search "${q}" \u2192 ${fiches.length} fiche(s)`);
-          if (fiches.length) break;
-        }
-      }
-      if (!fiches.length) return [];
+      const variants = buildTitleVariants(primary, titles);
+      if (!variants.length) return [];
+      const primaryVariant = variants[0];
+      const queries = buildSearchQueries(variants);
+      const cpt = isTv ? "tvshows" : "movies";
       let best = null;
-      let bestScore = 0;
-      for (const f of fiches) {
-        let sc = 0;
-        for (const v of titleVariants) {
-          sc = Math.max(sc, matchScore(f.slug, v), matchScore(normSlug(f.title), v));
+      let bestScore = -1;
+      const scoreEntries = (entries) => {
+        for (const f of entries || []) {
+          const sc = scoreEntry(f, primaryVariant, variants, isTv ? seasonNum : 0);
+          if (sc > bestScore) {
+            bestScore = sc;
+            best = f;
+          }
         }
-        if (sc > bestScore) {
-          bestScore = sc;
-          best = f;
+      };
+      const restQueries = queries.slice(0, 8);
+      const restSettled = yield Promise.allSettled(restQueries.map((q) => searchRestCached(cpt, q, signal).catch(() => [])));
+      for (const s of restSettled) {
+        if (s.status === "fulfilled") scoreEntries(s.value);
+      }
+      if (!best && !isAborted(signal)) {
+        for (const q of queries.slice(0, 3)) {
+          if (isAborted(signal) || isBudgetExhausted(startTime, BUDGET_MS - 12e3)) break;
+          const entries = yield searchGatewayCached(cpt, q, signal).catch(() => []);
+          scoreEntries(entries);
+          if (best) break;
         }
       }
-      if (!best || bestScore <= 0) return [];
-      const baseStream = {
-        name: "Jetanimes",
-        // VOSTFR = audio japonais : `normalizeLanguageCode('VOSTFR')` renvoie
-        // 'fr' (code de la piste de sous-titres), ce qui classait à tort les
-        // flux en VF dans les filtres NuvioTV.
-        language: "ja",
-        quality: "HD"
-      };
-      const emit = (streams, isVf) => {
-        const tag = isVf ? "VF" : "VOSTFR";
-        for (const s of streams) {
-          s.title = `${primary} S${seasonNum}E${epNum} [${tag}]`;
-          s.language = isVf ? "fr" : "ja";
-          delete s._vf;
+      if (!best || bestScore <= 0) {
+        console.log(`[Jetanimes] Entry not found for "${primary}"`);
+        return [];
+      }
+      const baseStream = { name: "Jetanimes", quality: "HD" };
+      const emit = (rawStreams, seriesTitle2) => {
+        const out = [];
+        const seen = /* @__PURE__ */ new Set();
+        for (const s of rawStreams) {
+          if (!s || !s.url) continue;
+          const vf = s._vf === true;
+          if (wantLang === "vf" && !vf) continue;
+          if (wantLang === "vostfr" && vf) continue;
+          const tag = vf ? "VF" : "VOSTFR";
+          const key = `${s.url}|${tag}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const label = isTv ? ` S${seasonNum}E${epNum}` : "";
+          out.push(__spreadValues({
+            name: "Jetanimes",
+            provider: "jetanimes",
+            url: s.url,
+            quality: s.quality || "HD",
+            type: s.type || (/\.m3u8/i.test(s.url) ? "hls" : "mp4"),
+            language: vf ? "fr" : "ja",
+            title: `${seriesTitle2 || primary}${label} [${tag}]`
+          }, s.headers ? { headers: s.headers } : {}));
         }
-        return streams;
+        return out;
       };
-      const resolved = yield findEpisodeUrl(best, seasonNum, epNum, signal).catch(() => null);
-      console.log(`[Jetanimes] Episode URL: ${resolved && resolved.url || "introuvable"} (fiche ${best.slug}, id ${resolved && resolved.postId})`);
-      if (resolved && resolved.url && !isAborted(signal) && !isBudgetExhausted(startTime, BUDGET_MS)) {
-        const streams = yield resolveEpisodePage(resolved.url, baseStream, signal, resolved.postId).catch(() => null);
-        if (streams && streams.length) {
-          return emit(streams, streams.some((s) => s._vf));
+      if (!isTv) {
+        if (isAborted(signal) || isBudgetExhausted(startTime, BUDGET_MS - 6e3)) return [];
+        const streams = yield resolvePage(best.href, best.id || null, "movie", baseStream, signal).catch(() => []);
+        if (!streams.length) {
+          console.log(`[Jetanimes] Film "${best.slug}": no playable stream`);
+          return [];
+        }
+        return emit(streams, best.title || primary);
+      }
+      const absolutePromise = getTmdbSeasonCounts(tmdbId, signal).catch(() => null);
+      const episodesPromise = fetchSiteEpisodes(best, signal).catch(() => []);
+      const [tmdbCounts, siteEpisodesRaw] = yield Promise.all([absolutePromise, episodesPromise]);
+      const absolute = computeAbsolute(tmdbCounts, seasonNum, epNum);
+      const siteEpisodes = siteEpisodesRaw.slice();
+      let candidates = chooseEpisodeCandidates(siteEpisodes, best, seasonNum, epNum, absolute, tmdbCounts);
+      if (!candidates.length) {
+        const guesses = buildSlugGuesses(best.slug, seasonNum, epNum, absolute);
+        const exact = yield lookupExactSlugs(guesses, signal).catch(() => []);
+        const have = new Set(siteEpisodes.map((e) => e.slug));
+        for (const e of exact) {
+          if (!have.has(e.slug) && episodeRelevant(e.slug, best.slug)) {
+            have.add(e.slug);
+            siteEpisodes.push(e);
+          }
+        }
+        if (exact.length) {
+          candidates = chooseEpisodeCandidates(siteEpisodes, best, seasonNum, epNum, absolute, tmdbCounts);
         }
       }
-      if (isAborted(signal) || Date.now() - startTime > 25e3) return [];
-      const probes = episodeSlugCandidates(best.slug, seasonNum, epNum).slice(0, 2);
-      for (const slug of probes) {
+      console.log(
+        `[Jetanimes] Entry ${best.slug} (${best.title}) \xB7 abs=${absolute || "-"} \xB7 siteEps=${siteEpisodes.length} \xB7 candidates=${candidates.length}` + (candidates[0] ? ` (${candidates[0].slug})` : "")
+      );
+      if (!candidates.length) {
+        console.log(`[Jetanimes] Episode S${seasonNum}E${epNum} not found on site`);
+        return [];
+      }
+      const seriesTitle = primary;
+      for (const cand of candidates.slice(0, 3)) {
         if (isAborted(signal) || isBudgetExhausted(startTime, BUDGET_MS)) break;
-        const epUrl = `${SITE}/episodes/${slug}/`;
-        const streams = yield resolveEpisodePage(epUrl, baseStream, signal).catch(() => null);
-        if (streams && streams.length) {
-          return emit(streams, streams.some((s) => s._vf));
+        const pageType = "tv";
+        const streams = yield resolvePage(cand.url, cand.postId, pageType, baseStream, signal).catch(() => []);
+        const final = emit(streams, seriesTitle);
+        if (final.length) {
+          console.log(`[Jetanimes] ${final.length} stream(s) via ${cand.slug} in ${Date.now() - startTime}ms`);
+          return final;
         }
       }
+      console.log(`[Jetanimes] No playable stream for ${best.slug} S${seasonNum}E${epNum}`);
       return [];
     });
   }
-  var import_cheerio_without_node_native2, withCache, GATEWAY, SITE, BUDGET_MS;
+  var import_cheerio_without_node_native2, withCache, GATEWAY, SITE, BUDGET_MS, TMDB_KEY, GENERIC_TOKEN;
   var init_extractor = __esm({
     "src/jetanimes/extractor.js"() {
       import_cheerio_without_node_native2 = __toESM(require_cheerio_without_node_native());
@@ -16081,6 +16416,8 @@ var __provider = (() => {
       GATEWAY = "https://jetanimes.com";
       SITE = "https://on.jetanimes.com";
       BUDGET_MS = 45e3;
+      TMDB_KEY = typeof globalThis !== "undefined" && globalThis.TMDB_API_KEY || "8265bd1679663a7ea12ac168da84d2e8";
+      GENERIC_TOKEN = /^(?:19|20)\d{2}$|^hd\d*$|^\d+$|^(?:vf|vostfr|vosta|fr|multi)$/;
     }
   });
 
@@ -16089,7 +16426,36 @@ var __provider = (() => {
     "src/jetanimes/index.js"(exports, module) {
       init_extractor();
       init_resolvers();
-      module.exports = { getStreams: createProvider("Jetanimes", extractStreams) };
+      module.exports = {
+        getStreams: createProvider("Jetanimes", extractStreams),
+        // Settings UI — NuvioMobile.
+        // The site publishes mostly VOSTFR; a few episodes have a real VF dub
+        // (detected from the player title). The filter only hides one language
+        // when both exist.
+        onSettings: createSettingsLayout([
+          { type: "header", label: "Jetanimes" },
+          {
+            type: "info",
+            label: "Le plugin lit le catalogue de on.jetanimes.com (s\xE9ries, \xE9pisodes et films) et r\xE9sout les lecteurs VidHide et Byse (captcha PoW + flux chiffr\xE9)."
+          },
+          {
+            type: "select",
+            key: "language",
+            label: "Langue",
+            description: "Limite les sources \xE0 une version quand elle existe.",
+            defaultValue: "all",
+            options: [
+              { label: "Tout (VF + VOSTFR)", value: "all" },
+              { label: "VF uniquement", value: "vf" },
+              { label: "VOSTFR uniquement", value: "vostfr" }
+            ]
+          },
+          {
+            type: "info",
+            label: "La VF n'est propos\xE9e que si le site publie un doublage fran\xE7ais pour l'\xE9pisode demand\xE9 ; sinon le plugin renvoie la VOSTFR."
+          }
+        ])
+      };
     }
   });
   return require_index();
