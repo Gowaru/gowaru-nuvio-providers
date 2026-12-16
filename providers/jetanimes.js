@@ -1,6 +1,6 @@
 /**
  * jetanimes - Built from src/jetanimes/
- * Generated: 2026-12-16T23:03:12.012191981Z
+ * Generated: 2026-12-16T23:33:54.521034492Z
  */
 var __provider = (() => {
   var __create = Object.create;
@@ -14169,7 +14169,7 @@ var __provider = (() => {
       MAX_SAFE_FETCH_BODY_BYTES = 1024 * 1024;
       RUNTIME_TRUNCATION_SUFFIX = "\n...[truncated]";
       SILENT_TRUNCATION_MIN_CHARS = 700 * 1024;
-      BUILD_HASH = true ? "39f1cb46" : "dev";
+      BUILD_HASH = true ? "a0a07c9b" : "dev";
       HAS_NATIVE_CRYPTO = typeof crypto !== "undefined" && typeof crypto.subtle !== "undefined" && typeof TextEncoder !== "undefined" && typeof TextDecoder !== "undefined";
       _nodeCrypto = null;
       try {
