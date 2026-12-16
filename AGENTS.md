@@ -187,6 +187,8 @@ Differences worth knowing before optimizing a provider (sources: `zonetest/Nuvio
 - **Provider size limit**: 5 MB download limit
 
 ## Code Conventions
+- **Code comments must always be written in English** (JSDoc, inline comments, section headers) — user-facing strings (logs, stream titles, settings labels) stay in French
+- **Update `README.md` after every modification** (provider table, notes, counts, declared version) so the docs stay in sync with `manifest.json`
 - Use `cheerio-without-node-native` (or `require('cheerio')`) for HTML parsing
   - No DOM manipulation (`.parent()` returns an empty collection)
 - Use per-provider `http.js` wrappers instead of raw `fetch` (adds required headers)

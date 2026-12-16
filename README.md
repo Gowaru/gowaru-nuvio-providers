@@ -1,9 +1,10 @@
 # 🚀 Nuvio French Providers Bundle
 
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.2.4-green.svg)](manifest.json)
-[![Providers](https://img.shields.io/badge/providers-37-brightgreen.svg)](manifest.json)
-[![Runtime](https://img.shields.io/badge/runtime-QuickJS-orange.svg)](#-quickjs-runtime)
+<div align="center">
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE) [![Version](https://img.shields.io/badge/version-1.2.4-green.svg)](manifest.json) [![Providers](https://img.shields.io/badge/providers-42-brightgreen.svg)](manifest.json) [![Runtime](https://img.shields.io/badge/runtime-QuickJS-orange.svg)](#-quickjs-runtime)
+
+</div>
 
 An optimized collection of French streaming plugins for the **Nuvio** app. This bundle covers anime (VF/VOSTFR), movies and series with a direct-link resolution system for smooth playback on mobile **and TV**.
 
@@ -22,56 +23,61 @@ An optimized collection of French streaming plugins for the **Nuvio** app. This 
 
 ---
 
-## 🇫🇷 Included providers (37)
+## 🇫🇷 Included providers (42)
 
-This bundle ships **37 providers** covering the French streaming landscape — anime, movies & series, in VF and VOSTFR.
+This bundle ships **42 providers** covering the French streaming landscape — anime, movies & series, in VF and VOSTFR.
 
-### 📊 Anime (25)
+### 📊 Anime (28)
 
 | # | Provider | 🎬 Content | 🌐 Lang | 💾 Formats | 📱 App | 📺 TV | 🏷️ Ver. |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :-: |
 | 1 | **Anime-Sama** | 🎬📺 | VF / VOSTFR | MP4, MKV | ✅ | ✅ | 1.2.1 |
-| 2 | **AnimeSite** | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.1 |
-| 3 | **Anime-Ultime** ¹ | 🎬📺 | VF / VOSTFR | MP4 | ✅ | ✅ | 0.0.6 |
-| 4 | **AnimeVOST.fr** | 📺 _only_ | VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.2.0 |
-| 5 | **AnimeVOSTFR** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 1.1.55 |
-| 6 | **AnimesUltra** ⁹ | 🎬📺 | VF / VOSTFR | MP4, MKV | ❌ | ❌ | 1.0.41 |
-| 7 | **AnimeSama.co (DLE Mirror)** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ❌ | ❌ | 1.0.16 |
+| 2 | **AnimeSama.co (DLE Mirror)** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ❌ | ❌ | 1.0.16 |
+| 3 | **AnimeSite** | 🎬📺 | VF / VOSTFR | — | ✅ | ✅ | 0.3.1 |
+| 4 | **AnimesUltra ⁹** | 🎬📺 | VF / VOSTFR | M3U8, MP4 | ✅ | ✅ | 2.0.0 |
+| 5 | **Anime-Ultime ¹** | 🎬📺 | VF / VOSTFR | MP4 | ✅ | ✅ | 0.0.6 |
+| 6 | **AnimeVOST.fr** | 📺 _only_ | VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.2.0 |
+| 7 | **AnimeVOSTFR** | 🎬📺 | VF / VOSTFR | MP4, MKV | ✅ | ✅ | 1.1.55 |
 | 8 | **AnimoFlix** | 🎬📺 | VF / VOSTFR | MP4, MKV | ✅ | ✅ | 1.0.20 |
 | 9 | **Aniverse** | 🎬📺 | VF / VOSTFR | M3U8 | ✅ | ✅ | 0.3.0 |
-| 10 | **Franime** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.0 |
-| 11 | **FullAnime** | 🎬📺 | VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.5 |
-| 12 | **French-Anime** | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.1 |
-| 13 | **French-Manga** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.16 |
-| 14 | **Jetanimes** | 📺 _only_ | VOSTFR | — | ✅ | ✅ | 0.2.0 |
-| 15 | **Mugiwara-no-Streaming** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 1.0.21 |
-| 16 | **Neko-Sama** ⁷ | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.6 |
-| 17 | **SenAnimes** ⁶ | 🎬📺 | FR / JA | — | ⚠️ | ⚠️ | 0.1.3 |
-| 18 | **Sekai** ² | 🎬📺 | VOSTFR | MP4, MKV | ✅ | ⚠️ | 1.0.27 |
-| 19 | **VoirAnime** ³ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ⚠️ | 1.3.2 |
-| 20 | **VoirAnime.homes** _DLE_ | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ✅ | 0.3.2 |
-| 21 | **VoirAnime (Anisama)** ⁸ | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.2.0 |
-| 22 | **VoirAnime.rip** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.18 |
-| 23 | **VoiranimeBE** | 🎬📺 | VOSTFR / JA | — | ✅ | ✅ | 0.1.2 |
-| 24 | **Vostfree** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 1.3.2 |
-| 25 | **WaveAnime** ⁴ | 🎬📺 | VF / VOSTFR | DASH | ✅ | ✅ | 0.0.12 |
+| 10 | **DessinAnime** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.0 |
+| 11 | **Fluneo ¹¹ ⚙️** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.1.0 |
+| 12 | **Franime** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.0 |
+| 13 | **French-Anime ⚙️** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.3.1 |
+| 14 | **French-Manga** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.16 |
+| 15 | **FullAnime** | 🎬📺 | VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.5 |
+| 16 | **Jetanimes ⚙️** | 🎬📺 | VF / VOSTFR | M3U8 | ✅ | ✅ | 0.3.0 |
+| 17 | **Mugiwara-no-Streaming** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 1.0.21 |
+| 18 | **Neko-Sama ⁷** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.6 |
+| 19 | **Sekai ²** | 🎬📺 | VOSTFR | MP4, MKV | ✅ | ⚠️ | 1.0.27 |
+| 20 | **SenAnimes ⁶** | 🎬📺 | FR / JA | — | ⚠️ | ⚠️ | 0.1.3 |
+| 21 | **ToonAnime ¹² ⚙️** | 🎬📺 | VF / VOSTFR | M3U8, MP4 | ✅ | ✅ | 0.1.0 |
+| 22 | **VoirAnime ³** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ⚠️ | 1.3.2 |
+| 23 | **VoirAnime (Anisama) ⁸** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.2.0 |
+| 24 | **VoiranimeBE** | 🎬📺 | VOSTFR / JA | — | ✅ | ✅ | 0.1.2 |
+| 25 | **VoirAnime.homes _DLE_ ⚙️** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.3.2 |
+| 26 | **VoirAnime.rip** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.18 |
+| 27 | **Vostfree** | 🎬📺 | VF / VOSTFR | MP4, MKV | ✅ | ✅ | 1.3.2 |
+| 28 | **WaveAnime ⁴** | 🎬📺 | VF / VOSTFR | DASH | ✅ | ✅ | 0.0.12 |
 
-### 🎬 Movies & Series (12)
+### 🎬 Movies & Series (14)
 
 | # | Provider | 🎬 Content | 🌐 Lang | 💾 Formats | 📱 App | 📺 TV | 🏷️ Ver. |
 | :-: | :--- | :---: | :---: | :---: | :---: | :---: | :-: |
-| 26 | **Coflix** ⁵ | 🎬📺 | VF / VOSTFR | HLS, MP4 | ✅ | ⚠️ | 2.2.1 |
-| 27 | **DuLourd** | 📺 _only_ | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.14 |
-| 28 | **Flemmix** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.14 |
-| 29 | **Frenchstream** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 2.0.24 |
-| 30 | **MovieBox** ¹⁰ | 🎬📺 | VF / VOSTFR / VA | MP4, M3U8 | ✅ | ✅ | 0.1.0 |
-| 31 | **Movix** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 0.1.6 |
-| 32 | **Nakios** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.1.1 |
-| 33 | **Papadustream** | 🎬📺 | FR / EN | M3U8 | ✅ | ✅ | 1.1.2 |
-| 34 | **StreamZo** | 🎬📺 | VF / VOSTFR | M3U8 | ✅ | ✅ | 1.0.7 |
-| 35 | **Voirdrama** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.4 |
-| 36 | **Webflix** ⚙️ | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.4 |
-| 37 | **Wookafr** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.15 |
+| 1 | **1jour1film ⚙️** | 🎬📺 | VF | M3U8, MP4 | ✅ | ✅ | 0.1.0 |
+| 2 | **Coflix ⁵ ⚙️** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 2.2.1 |
+| 3 | **DuLourd** | 📺 _only_ | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.14 |
+| 4 | **Flemmix** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.14 |
+| 5 | **FlixVision ⚙️** | 🎬📺 | VF / VO | M3U8 | ✅ | ✅ | 0.1.0 |
+| 6 | **Frenchstream ⚙️** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 2.0.24 |
+| 7 | **MovieBox ¹⁰** | 🎬📺 | VF / VOSTFR / VA | MP4, M3U8 | ✅ | ✅ | 0.1.0 |
+| 8 | **Movix ⚙️** | 🎬📺 | VF / VOSTFR | MP4, MKV, M3U8 | ✅ | ✅ | 0.1.6 |
+| 9 | **Nakios** | 🎬📺 | VF / VOSTFR | MP4 | ✅ | ✅ | 1.1.1 |
+| 10 | **Papadustream** | 🎬📺 | FR / EN | M3U8 | ✅ | ✅ | 1.1.2 |
+| 11 | **StreamZo** | 🎬📺 | VF / VOSTFR | M3U8 | ✅ | ✅ | 1.0.7 |
+| 12 | **Voirdrama** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.0.4 |
+| 13 | **Webflix ⚙️** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 0.1.4 |
+| 14 | **Wookafr** | 🎬📺 | VF / VOSTFR | MP4, M3U8 | ✅ | ✅ | 1.0.15 |
 
 > **Legend:**
 > - 🎬📺 = Movies & Series | 📺 _only_ = Series only
@@ -89,8 +95,10 @@ This bundle ships **37 providers** covering the French streaming landscape — a
 > - ⁶ **SenAnimes**: since 2026-10 the site requires a server-side Cloudflare Turnstile check (`403 {"error":"verification-humaine"}` on `/api/episode/source`, whatever the headers sent) — no source can be resolved from a plugin runtime, so the provider is kept for its catalogue/mapping logic but returns no stream. It detects the gate, exits in < 2 s and logs the reason instead of wasting the budget.
 > - ⁷ **Neko-Sama**: catalogue récupéré via le sitemap WordPress (1440 fiches, 1 requête) → plus de sondage de slugs à l'aveugle ni de faux matches ; les arcs One Piece en numérotation absolue sont remappés (`saga-2` = 62..143) ; jusqu'à 2 hébergeurs distincts par langue (vidmoly, sendvid…). Le site ne publie en général que de la VOSTFR (groupes `SUB:`). Titres absents du site : 0 stream en ~2 s.
 > - ⁸ **VoirAnime (Anisama)**: le moteur a déménagé de `voiranime.one` (Next.js, DNS mort) vers **`anisama.fr`** (Laravel) — recherche `/recherche/?q=`, fiches `/catalogue/{slug}/` (saisons, sagas One Piece à numérotation absolue via TMDB, films `/film/episode-1/`), lecteurs `ansembed.net` (clone uqload, master HLS). Les faux lecteurs `jeremyparticipantanything` (dood) et `Smoothpre` (EarnVids) sont filtrés. Le provider sonde toujours `CANDIDATE_HOSTS` à l'exécution pour suivre un futur changement de domaine.
-> - ⁹ **AnimesUltra**: site hors service depuis 2026-11 — l'origin renvoie `525 SSL handshake failed` en continu et les rares `200` servent un template cassé (cartes et bouton « Regarder » en `href="/"`, aucune page épisode, `/index.php?do=search` en 404). Aucun lecteur n'est atteignable : provider désactivé, il sonde les hôtes connus et repart automatiquement si le site est réparé.
+> - ⁹ **AnimesUltra**: remis en service le 2026-12 sur le nouveau site `ww.animesultra.space` (API GraphQL, liaison saison TMDB, lecteurs Ansembed/Uqload/myTV/mail.ru → HLS/MP4).
 > - ¹⁰ **MovieBox**: two surfaces — the mobile API (HMAC-signed, Bearer guest token) is the only one that can search, the web BFF (`h5-api`, Referer of the player domain) is the only one that serves files. The web catalogue and the mobile index disagree: `/detail` returns `404 TARGET_NOT_FOUND` for many slugs the search returns, and several parallel entries exist per title (one published page, one mobile-only). The provider keeps such a candidate and reads it through `/subject/play`, which accepts slugs `/detail` refuses, taking its audio tracks from the mobile API. Audio is selected by the **`detailPath` of each dub**, not by `subjectId` (passing only `subjectId` returns the page's own file for every track). The guest mobile player only ever returns a 23 s extract, so streams shorter than 120 s are dropped.
+> - ¹¹ **Fluneo**: tout `myfluneo.eu` (pages, `/api`, `/_next/static`, `/storage`) est derrière un challenge Cloudflare : lecture via un lecteur web (`r.jina.ai`) par défaut (réglage désactivable, clé API optionnelle), cookie `cf_clearance` optionnel pour la voie directe. Saisons, VF/VOSTFR et lecteurs (vidmoly/VOE/streamtape) sont lus dans le payload RSC ; les `.mkv` du domaine (`/storage`) restent injouables et sont ignorés.
+> - ¹² **ToonAnime**: catalogue AniList (`/api/search`), arcs remappés par épisode absolu (TMDB S4 d'Attack on Titan → « Season 3 Part 2 »…). Les groupes VF/VOSTFR sont lus sur la page de l'épisode : la VF n'apparaît que si le site publie un doublage FR pour cet épisode (sinon la VOSTFR est servie ; repli HLS avec sous-titres français via l'API du lecteur). Pages > 1 MiB (One Piece : 1 180 épisodes) : seule la div lecteurs est relue via `r.jina.ai` (sélecteur ciblé).
 
 ---
 
@@ -103,7 +111,7 @@ This bundle ships **37 providers** covering the French streaming landscape — a
 - **HLS quality expansion**: HLS masters are expanded into selectable resolutions (`2160p`, `1080p`, `720p`, `480p`, `360p`).
 - **Direct-Only Safety**: strictly outputs direct links (`.m3u8`, `.mp4`…) to reduce ExoPlayer errors; unresolved HTML embeds (`isDirect:false`) are **never** returned.
 - **Episode-mismatch guard**: strict season/episode validation first; when the requested season is missing from the site, an explicit fallback serves the available season with the real season and episode number written in the stream title (never a silent substitution). ArmSync for absolute numbering, anti-fan-edit and anti-homonym safeguards (title scoring).
-- **Per-provider settings**: in-app UI (header/info/text/select/toggle) via `SCRAPER_SETTINGS` — driving providers: Frenchstream, Movix, Webflix.
+- **Per-provider settings**: in-app UI (header/info/text/select/toggle) via `SCRAPER_SETTINGS` — 1jour1film, Coflix, FlixVision, Fluneo, French-Anime, Frenchstream, Movix, ToonAnime, VoirAnime.homes, Webflix.
 - **QuickJS-optimized**: string ops + `atob`/`btoa` polyfills, no `Buffer`/`setTimeout`/`process`, in-house time budgets (60 s plugin).
 
 ### 🔧 Environment variables

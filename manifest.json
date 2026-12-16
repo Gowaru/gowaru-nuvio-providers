@@ -521,21 +521,24 @@
     {
       "id": "jetanimes",
       "name": "Jetanimes",
-      "description": "Animes VOSTFR sur Jetanimes (gros catalogue, ~25 000 épisodes, joueurs VidHide/Byse résolus nativement, sans crypto côté runtime).",
-      "version": "0.2.0",
+      "description": "Animes, films et séries sur Jetanimes (gros catalogue, ~25 000 épisodes ; VOSTFR et VF quand disponible ; lecteurs VidHide et Byse avec captcha PoW résolus nativement).",
+      "version": "0.3.0",
       "author": "Gowaru",
       "supportedTypes": [
-        "tv"
+        "tv",
+        "movie"
       ],
       "filename": "providers/jetanimes.js",
       "enabled": true,
       "logo": "https://on.jetanimes.com/wp-content/uploads/2023/11/cropped-favicon-32x32-1.png",
       "contentLanguage": [
-        "ja"
+        "ja",
+        "fr"
       ],
       "categories": [
         "anime",
-        "tv"
+        "tv",
+        "movies"
       ]
     },
     {
@@ -985,6 +988,31 @@
       "formats": [
         "mp4",
         "m3u8"
+      ],
+      "limited": false,
+      "disabledPlatforms": [],
+      "supportsExternalPlayer": false
+    },
+    {
+      "id": "toonanime",
+      "name": "ToonAnime",
+      "description": "Anime VF et VOSTFR sur v3.toonanimetv.com (catalogue AniList, lecteurs voembed/my.mail.ru + flux HLS avec sous-titres français).",
+      "version": "0.1.0",
+      "hasSettings": true,
+      "author": "Gowaru",
+      "supportedTypes": [
+        "movie",
+        "tv"
+      ],
+      "filename": "providers/toonanime.js",
+      "enabled": true,
+      "logo": "https://v3.toonanimetv.com/favicon.ico",
+      "contentLanguage": [
+        "fr"
+      ],
+      "formats": [
+        "m3u8",
+        "mp4"
       ],
       "limited": false,
       "disabledPlatforms": [],
